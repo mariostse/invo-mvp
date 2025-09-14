@@ -1,0 +1,15 @@
+CREATE TABLE payments (
+    id SERIAL PRIMARY KEY,
+    "invoiceId" INTEGER NOT NULL,
+    "customerId" INTEGER NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    "paymentDate" DATE DEFAULT CURRENT_DATE,
+    "paymentMethod" VARCHAR(50),
+    status VARCHAR(20) DEFAULT 'pending',
+    reference VARCHAR(100),
+    notes TEXT,
+    "createdAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY ("invoiceId") REFERENCES invoices(id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    FOREIGN KEY ("customerId") REFERENCES customers(id) ON UPDATE CASCADE ON DELETE RESTRICT
+);

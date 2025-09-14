@@ -1,0 +1,378 @@
+import React, { useState, useEffect } from 'react';
+import { motion } from 'motion/react';
+import { 
+  Building2, 
+  Calendar, 
+  DollarSign, 
+  Mail, 
+  Phone, 
+  MapPin,
+  FileText,
+  CreditCard,
+  Smartphone,
+  Monitor
+} from 'lucide-react';
+import { Invoice } from '../../types/invoice';
+import { CompanySettings } from '../../hooks/useCompanySettings';
+
+interface InvoiceLivePreviewProps {
+  invoice: Invoice;
+  companySettings: CompanySettings;
+  formattedAddress?: string;
+}
+
+export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
+  invoice,
+  companySettings,
+  formattedAddress
+}) => {
+  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [logoError, setLogoError] = useState(false);
+
+  // Debug logging
+  console.log('InvoiceLivePreview - Company settings:', {
+    companyName: companySettings.companyName,
+    logo: companySettings.logo,
+    logoError
+  });
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: invoice.currency
+    }).format(amount);
+  };
+
+  const formatDate = (date: Date) => {
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'draft': return 'bg-neutral-600 text-neutral-200';
+      case 'sent': return 'bg-blue-600 text-blue-100';
+      case 'paid': return 'bg-green-600 text-green-100';
+      case 'overdue': return 'bg-red-600 text-red-100';
+      default: return 'bg-neutral-600 text-neutral-200';
+    }
+  };
+
+  const previewScale = previewMode === 'mobile' ? 'scale-75 origin-top' : 'scale-100';
+  const previewWidth = previewMode === 'mobile' ? 'max-w-sm mx-auto' : 'max-w-4xl mx-auto';
+
+  return (
+    <div className="h-full bg-card p-6 overflow-y-auto">
+      {/* Preview Controls */}
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="text-lg font-semibold text-foreground">Live Preview</h2>
+        <div className="flex items-center space-x-2 bg-secondary rounded-lg p-1">
+          <button
+            onClick={() => setPreviewMode('desktop')}
+            className={`p-2 rounded transition-colors ${
+              previewMode === 'desktop'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+            title="Desktop Preview"
+          >
+            <Monitor className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => setPreviewMode('mobile')}
+            className={`p-2 rounded transition-colors ${
+              previewMode === 'mobile'
+                ? 'bg-primary text-primary-foreground'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+            title="Mobile Preview"
+          >
+            <Smartphone className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Invoice Preview */}
+      <motion.div
+        layout
+        className={`${previewWidth} ${previewScale} transition-transform duration-300`}
+      >
+        <div className="bg-white text-black shadow-2xl rounded-lg overflow-hidden">
+          {/* Invoice Header */}
+          <div className="bg-gradient-to-r from-neutral-50 to-neutral-100 p-8 border-b border-neutral-200">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
+              {/* Company Info */}
+              <div className="flex items-start space-x-4">
+                {companySettings.logo && !logoError ? (
+                  <img
+                    src={companySettings.logo}
+                    alt={companySettings.companyName}
+                    className="w-16 h-16 object-contain"
+                    onError={() => {
+                      console.log('Logo failed to load:', companySettings.logo);
+                      setLogoError(true);
+                    }}
+                    onLoad={() => {
+                      console.log('Logo loaded successfully:', companySettings.logo);
+                    }}
+                  />
+                ) : (
+                  <div className="w-16 h-16 bg-[#96ff01] text-black rounded-lg flex items-center justify-center">
+                    <Building2 className="w-8 h-8" />
+                  </div>
+                )}
+                
+                <div>
+                  <h1 className="text-2xl font-bold text-neutral-800">
+                    {companySettings.companyName}
+                  </h1>
+                  {formattedAddress && (
+                    <div className="text-sm text-neutral-600 mt-1 whitespace-pre-line">
+                      {formattedAddress}
+                    </div>
+                  )}
+                  {companySettings.phone && (
+                    <div className="text-sm text-neutral-600 mt-1">
+                      <Phone className="w-3 h-3 inline mr-1" />
+                      {companySettings.phone}
+                    </div>
+                  )}
+                  {companySettings.email && (
+                    <div className="text-sm text-neutral-600 mt-1">
+                      <Mail className="w-3 h-3 inline mr-1" />
+                      {companySettings.email}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Invoice Details */}
+              <div className="text-right lg:text-left">
+                <h2 className="text-4xl font-bold text-neutral-800 mb-4">INVOICE</h2>
+                <div className="space-y-2">
+                  <div>
+                    <span className="text-sm text-neutral-600">Invoice Number:</span>
+                    <div className="font-mono text-lg font-semibold text-neutral-800">
+                      {invoice.invoiceNumber}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-sm text-neutral-600">Status:</span>
+                    <div>
+                      <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium capitalize ${getStatusColor(invoice.status)}`}>
+                        {invoice.status}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Invoice Dates and Client */}
+          <div className="p-8 border-b border-neutral-200">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Bill To */}
+              <div>
+                <h3 className="text-lg font-semibold text-neutral-800 mb-4">Bill To:</h3>
+                {invoice.client ? (
+                  <div className="space-y-2">
+                    <div className="font-semibold text-neutral-800 text-lg">
+                      {invoice.client.name}
+                    </div>
+                    {invoice.client.email && (
+                      <div className="flex items-center space-x-2 text-neutral-600">
+                        <Mail className="w-4 h-4" />
+                        <span>{invoice.client.email}</span>
+                      </div>
+                    )}
+                    {invoice.client.phone && (
+                      <div className="flex items-center space-x-2 text-neutral-600">
+                        <Phone className="w-4 h-4" />
+                        <span>{invoice.client.phone}</span>
+                      </div>
+                    )}
+                    {invoice.client.address && (
+                      <div className="flex items-start space-x-2 text-neutral-600">
+                        <MapPin className="w-4 h-4 mt-0.5" />
+                        <div className="whitespace-pre-line">
+                          {[
+                            invoice.client.address.street,
+                            [invoice.client.address.city, invoice.client.address.state, invoice.client.address.zipCode].filter(Boolean).join(', '),
+                            invoice.client.address.country
+                          ].filter(Boolean).join('\n')}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="text-neutral-400 italic">No client selected</div>
+                )}
+              </div>
+
+              {/* Invoice Dates */}
+              <div>
+                <div className="space-y-4">
+                  <div>
+                    <label className="text-sm text-neutral-600">Issue Date:</label>
+                    <div className="font-semibold text-neutral-800">
+                      <Calendar className="w-4 h-4 inline mr-2" />
+                      {formatDate(invoice.issueDate)}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm text-neutral-600">Due Date:</label>
+                    <div className="font-semibold text-neutral-800">
+                      <Calendar className="w-4 h-4 inline mr-2" />
+                      {formatDate(invoice.dueDate)}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm text-neutral-600">Payment Terms:</label>
+                    <div className="font-semibold text-neutral-800">
+                      {invoice.paymentTerms === 0 ? 'Due on receipt' : `Net ${invoice.paymentTerms} days`}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Invoice Items */}
+          <div className="p-8 border-b border-neutral-200">
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-neutral-300">
+                    <th className="text-left py-3 px-4 font-semibold text-neutral-800">Description</th>
+                    <th className="text-right py-3 px-4 font-semibold text-neutral-800 w-20">Qty</th>
+                    <th className="text-right py-3 px-4 font-semibold text-neutral-800 w-24">Rate</th>
+                    <th className="text-right py-3 px-4 font-semibold text-neutral-800 w-24">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {invoice.items.map((item, index) => (
+                    <motion.tr
+                      key={item.id}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="border-b border-neutral-100 hover:bg-neutral-50 transition-colors"
+                    >
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-neutral-800">
+                          {item.description || <span className="italic text-neutral-400">No description</span>}
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono text-neutral-700">
+                        {item.quantity}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono text-neutral-700">
+                        {formatCurrency(item.rate)}
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold text-neutral-800">
+                        {formatCurrency(item.amount)}
+                      </td>
+                    </motion.tr>
+                  ))}
+                  
+                  {invoice.items.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-8 text-center text-neutral-400 italic">
+                        No items added yet
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Invoice Totals */}
+          <div className="p-8 bg-neutral-50">
+            <div className="flex justify-end">
+              <div className="w-full max-w-sm space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-neutral-600">Subtotal:</span>
+                  <span className="font-mono font-semibold text-neutral-800">
+                    {formatCurrency(invoice.totals.subtotal)}
+                  </span>
+                </div>
+                
+                {invoice.totals.discountRate > 0 && (
+                  <div className="flex justify-between items-center text-red-600">
+                    <span>Discount ({invoice.totals.discountRate}%):</span>
+                    <span className="font-mono font-semibold">
+                      -{formatCurrency(invoice.totals.discountAmount)}
+                    </span>
+                  </div>
+                )}
+                
+                {invoice.totals.taxRate > 0 && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-neutral-600">Tax ({invoice.totals.taxRate}%):</span>
+                    <span className="font-mono font-semibold text-neutral-800">
+                      {formatCurrency(invoice.totals.taxAmount)}
+                    </span>
+                  </div>
+                )}
+                
+                <div className="border-t border-neutral-300 pt-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xl font-semibold text-neutral-800">Total:</span>
+                    <span className="text-2xl font-bold text-[#96ff01] font-mono">
+                      {formatCurrency(invoice.totals.total)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Notes and Payment Instructions */}
+          {(invoice.notes || invoice.paymentInstructions) && (
+            <div className="p-8 space-y-6">
+              {invoice.notes && (
+                <div>
+                  <h4 className="font-semibold text-neutral-800 mb-2 flex items-center">
+                    <FileText className="w-4 h-4 mr-2" />
+                    Notes
+                  </h4>
+                  <div className="text-neutral-700 whitespace-pre-wrap bg-neutral-50 p-4 rounded-lg">
+                    {invoice.notes}
+                  </div>
+                </div>
+              )}
+              
+              {invoice.paymentInstructions && (
+                <div>
+                  <h4 className="font-semibold text-neutral-800 mb-2 flex items-center">
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Payment Instructions
+                  </h4>
+                  <div className="text-neutral-700 whitespace-pre-wrap bg-neutral-50 p-4 rounded-lg">
+                    {invoice.paymentInstructions}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Footer */}
+          <div className="bg-neutral-800 text-white p-6 text-center">
+            <div className="text-sm">
+              Thank you for your business!
+            </div>
+            {companySettings.website && (
+              <div className="text-xs text-neutral-300 mt-1">
+                {companySettings.website}
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};

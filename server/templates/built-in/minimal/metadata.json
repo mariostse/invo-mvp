@@ -1,0 +1,33 @@
+{
+  "id": "minimal",
+  "name": "Minimal",
+  "description": "A clean, minimalist invoice template with plenty of white space and modern typography",
+  "category": "minimal",
+  "version": "1.0.0",
+  "author": "Invo System",
+  "lastModified": "2024-01-01T00:00:00.000Z",
+  "isDefault": false,
+  "isCustom": false,
+  "features": [
+    "Clean, minimalist design",
+    "Plenty of white space",
+    "Modern sans-serif typography",
+    "Simple color scheme",
+    "Centered header layout",
+    "Subtle borders and shadows",
+    "Watermark support for drafts"
+  ],
+  "customization": {
+    "primaryColor": "#3b82f6",
+    "secondaryColor": "#6b7280",
+    "fontFamily": "inter",
+    "logoPosition": "center",
+    "showTaxNumber": true,
+    "showPaymentTerms": true
+  },
+  "compatibility": {
+    "paperSizes": ["a4", "letter", "legal"],
+    "browsers": ["chrome", "firefox", "safari", "edge"],
+    "printQuality": ["draft", "standard", "high"]
+  }
+}

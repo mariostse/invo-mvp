@@ -1,0 +1,41 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Rounded square background with lime/green gradient and glow effect -->
+  <defs>
+    <!-- Main gradient for the background -->
+    <linearGradient id="backgroundGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#CFFF80;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#C1F17E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0DC44A;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Text gradient -->
+    <linearGradient id="textGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#66B233;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#5A9C2E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#4D8A28;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Glow effect -->
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge> 
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Subtle shadow -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000000" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+  
+  <!-- Glow effect background -->
+  <rect x="10" y="10" width="180" height="180" rx="45" fill="url(#backgroundGradient)" opacity="0.3" filter="url(#glow)"/>
+  
+  <!-- Main rounded square background -->
+  <rect x="10" y="10" width="180" height="180" rx="45" fill="url(#backgroundGradient)" filter="url(#shadow)"/>
+  
+  <!-- Text "invo" -->
+  <text x="100" y="125" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" text-anchor="middle" fill="url(#textGradient)">invo</text>
+</svg>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{invoiceNumber}}</title>
+    <style>
+        {{css}}
+        
+        /* Classic template specific styles - Updated with green theme */
+        .classic-header {
+            border-bottom: 3px solid #10b981;
+            padding-bottom: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .classic-logo {
+            width: 100px;
+            height: 100px;
+            border: 3px solid #10b981;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #10b981;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);
+        }
+        
+        .classic-invoice-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #10b981;
+            text-align: right;
+            margin: 0;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .classic-invoice-number {
+            font-size: 1.1rem;
+            color: #059669;
+            text-align: right;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+        
+        .classic-section {
+            border: 1px solid #d1d5db;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #fafafa;
+        }
+        
+        .classic-section-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            border-bottom: 2px solid #10b981;
+            padding-bottom: 0.5rem;
+        }
+        
+        .classic-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            border: 1px solid #d1d5db;
+        }
+        
+        .classic-table th {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: bold;
+            border: 1px solid #d1d5db;
+        }
+        
+        .classic-table td {
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            background: white;
+        }
+        
+        .classic-table tr:nth-child(even) td {
+            background: #f9fafb;
+        }
+        
+        .classic-totals {
+            border: 2px solid #10b981;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            background: #f8fffe;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+        }
+        
+        .classic-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .classic-total-row:last-child {
+            border-bottom: none;
+            border-top: 2px solid #10b981;
+            padding-top: 1rem;
+            margin-top: 1rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #10b981;
+        }
+        
+        .classic-footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            border-top: 1px solid #d1d5db;
+            color: #059669;
+            font-style: italic;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .classic-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 6rem;
+            color: rgba(0, 0, 0, 0.08);
+            z-index: -1;
+            pointer-events: none;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+        }
+        
+        .classic-status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border: 2px solid #10b981;
+            border-radius: 8px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+        }
+        
+        .classic-status.paid {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .classic-status.overdue {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+        
+        .classic-status.draft {
+            background: #f59e0b;
+            color: white;
+            border-color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    {{#if customization.includeWatermark}}
+    <div class="classic-watermark">DRAFT</div>
+    {{/if}}
+    
+    <!-- Header Section -->
+    <div class="classic-header">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                {{#if showLogo}}
+                <div class="classic-logo">
+                    {{companyInitials}}
+                </div>
+                {{/if}}
+                <div>
+                    <h1 style="margin: 0; font-size: 2.2rem; font-weight: bold; color: #10b981; font-family: 'Times New Roman', serif;">
+                        {{companyName}}
+                    </h1>
+                    <p style="margin: 0.75rem 0 0 0; color: #059669; font-size: 1rem;">
+                        {{companyAddress}}<br>
+                        {{companyCity}}, {{companyState}} {{companyPostalCode}}<br>
+                        {{companyPhone}} • {{companyEmail}}
+                        {{#if companyTaxNumber}}<br>Tax ID: {{companyTaxNumber}}{{/if}}
+                    </p>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <h1 class="classic-invoice-title">INVOICE</h1>
+                <p class="classic-invoice-number">#{{invoiceNumber}}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Invoice Details Section -->
+    <div class="classic-section">
+        <h2 class="classic-section-title">Invoice Details</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+            <div>
+                <h3 style="color: #10b981; margin-bottom: 1rem; font-size: 1.1rem; text-transform: uppercase;">
+                    Bill To:
+                </h3>
+                <p style="margin: 0.75rem 0; line-height: 1.8;">
+                    <strong style="font-size: 1.1rem;">{{customerName}}</strong><br>
+                    {{#if customerCompany}}<strong>{{customerCompany}}</strong><br>{{/if}}
+                    {{customerAddress}}<br>
+                    {{customerCity}}, {{customerState}} {{customerPostalCode}}<br>
+                    {{#if customerCountry}}{{customerCountry}}{{/if}}
+                </p>
+            </div>
+            <div style="text-align: right;">
+                <div style="margin-bottom: 1rem; line-height: 1.8;">
+                    <strong>Issue Date:</strong><br>
+                    <span style="color: #059669;">{{issueDate}}</span>
+                </div>
+                <div style="margin-bottom: 1rem; line-height: 1.8;">
+                    <strong>Due Date:</strong><br>
+                    <span style="color: #059669;">{{dueDate}}</span>
+                </div>
+                {{#if showPaymentTerms}}
+                <div style="margin-bottom: 1rem; line-height: 1.8;">
+                    <strong>Payment Terms:</strong><br>
+                    <span style="color: #059669;">{{paymentTerms}}</span>
+                </div>
+                {{/if}}
+                <div style="margin-bottom: 1rem; line-height: 1.8;">
+                    <strong>Status:</strong><br>
+                    <span class="classic-status {{status}}">{{status}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Line Items Section -->
+    <div class="classic-section">
+        <h2 class="classic-section-title">Items & Services</h2>
+        <table class="classic-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Description</th>
+                    <th>Quantity</th>
+                    <th>Unit Price</th>
+                    <th>Amount</th>
+                    {{#if showTaxNumber}}
+                    <th>Tax</th>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#eachWithIndex lineItems}}
+                <tr>
+                    <td style="text-align: center; font-weight: bold;">{{index}}</td>
+                    <td>{{description}}</td>
+                    <td style="text-align: center;">{{formatNumber quantity 3}}</td>
+                    <td style="text-align: right;">{{formatCurrency unitPrice}}</td>
+                    <td style="text-align: right; font-weight: bold;">{{formatCurrency amount}}</td>
+                    {{#if ../showTaxNumber}}
+                    <td style="text-align: right;">{{formatCurrency tax}}</td>
+                    {{/if}}
+                </tr>
+                {{/eachWithIndex}}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Totals Section -->
+    <div class="classic-totals">
+        <div class="classic-total-row">
+            <span><strong>Subtotal:</strong></span>
+            <span><strong>{{formatCurrency subtotal}}</strong></span>
+        </div>
+        {{#if discountAmount}}
+        <div class="classic-total-row">
+            <span>Discount:</span>
+            <span>-{{formatCurrency discountAmount}}</span>
+        </div>
+        {{/if}}
+        {{#if taxAmount}}
+        <div class="classic-total-row">
+            <span>Tax ({{taxRate}}%):</span>
+            <span>{{formatCurrency taxAmount}}</span>
+        </div>
+        {{/if}}
+        <div class="classic-total-row">
+            <span>TOTAL:</span>
+            <span>{{formatCurrency total}}</span>
+        </div>
+    </div>
+    
+    <!-- Additional Information -->
+    {{#if notes}}
+    <div class="classic-section">
+        <h2 class="classic-section-title">Notes</h2>
+        <p style="line-height: 1.8; color: #059669;">{{notes}}</p>
+    </div>
+    {{/if}}
+    
+    {{#if termsAndConditions}}
+    <div class="classic-section">
+        <h2 class="classic-section-title">Terms & Conditions</h2>
+        <p style="line-height: 1.8; color: #059669;">{{termsAndConditions}}</p>
+    </div>
+    {{/if}}
+    
+    <!-- Footer -->
+    <div class="classic-footer">
+        <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">Thank you for your business!</p>
+        <p style="font-size: 0.9rem;">
+            This invoice was generated electronically on {{issueDate}}<br>
+            Please remit payment within the specified terms.
+        </p>
+    </div>
+</body>
+</html>

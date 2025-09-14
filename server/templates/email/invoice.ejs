@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice from <%= company.name %></title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .header {
+      background: <%= customization?.primaryColor || '#4F46E5' %>;
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+    }
+    .header img {
+      max-height: 60px;
+      margin-bottom: 15px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+    }
+    .content {
+      padding: 40px 30px;
+      background: #ffffff;
+    }
+    .greeting {
+      font-size: 18px;
+      margin-bottom: 25px;
+      color: #2d3748;
+    }
+    .invoice-details {
+      background: #f8fafc;
+      padding: 25px;
+      border-radius: 8px;
+      margin: 25px 0;
+      border-left: 4px solid <%= customization?.primaryColor || '#4F46E5' %>;
+    }
+    .invoice-details h3 {
+      margin-top: 0;
+      color: <%= customization?.primaryColor || '#4F46E5' %>;
+      font-size: 20px;
+    }
+    .invoice-details ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .invoice-details li {
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+    }
+    .invoice-details li:last-child {
+      border-bottom: none;
+    }
+    .invoice-details .label {
+      font-weight: 600;
+      color: #4a5568;
+    }
+    .invoice-details .value {
+      color: #2d3748;
+    }
+    .amount {
+      font-size: 24px;
+      font-weight: bold;
+      color: <%= customization?.primaryColor || '#4F46E5' %>;
+    }
+    .payment-button {
+      display: inline-block;
+      background: <%= customization?.primaryColor || '#4F46E5' %>;
+      color: white;
+      padding: 15px 30px;
+      text-decoration: none;
+      border-radius: 8px;
+      margin: 20px 0;
+      font-weight: 600;
+      text-align: center;
+      transition: background-color 0.3s ease;
+    }
+    .payment-button:hover {
+      background: <%= customization?.secondaryColor || '#3730A3' %>;
+    }
+    .notes {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 6px;
+      padding: 15px;
+      margin: 20px 0;
+    }
+    .notes strong {
+      color: #856404;
+    }
+    .footer {
+      text-align: center;
+      color: #718096;
+      font-size: 14px;
+      padding: 30px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+    }
+    .footer a {
+      color: <%= customization?.primaryColor || '#4F46E5' %>;
+      text-decoration: none;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+    .contact-info {
+      margin-top: 15px;
+      line-height: 1.8;
+    }
+    @media (max-width: 600px) {
+      .container {
+        margin: 0;
+        box-shadow: none;
+      }
+      .content {
+        padding: 20px 15px;
+      }
+      .header {
+        padding: 20px 15px;
+      }
+      .invoice-details {
+        padding: 20px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <% if (company.logoUrl) { %>
+        <img src="<%= company.logoUrl %>" alt="<%= company.name %>" style="max-height: 60px;">
+      <% } %>
+      <h1><%= company.name %></h1>
+    </div>
+    
+    <div class="content">
+      <div class="greeting">
+        <h2>Hello <%= customer.contactPerson %>,</h2>
+        <p>I hope this email finds you well. Please find attached your invoice for the services/products provided.</p>
+      </div>
+      
+      <div class="invoice-details">
+        <h3>📋 Invoice Details</h3>
+        <ul>
+          <li>
+            <span class="label">Invoice Number:</span>
+            <span class="value"><strong><%= invoice.invoiceNumber %></strong></span>
+          </li>
+          <li>
+            <span class="label">Issue Date:</span>
+            <span class="value"><%= formatDate(invoice.issueDate) %></span>
+          </li>
+          <li>
+            <span class="label">Due Date:</span>
+            <span class="value"><strong><%= formatDate(invoice.dueDate) %></strong></span>
+          </li>
+          <li>
+            <span class="label">Total Amount:</span>
+            <span class="value amount"><%= formatCurrency(invoice.totalAmount, invoice.currency) %></span>
+          </li>
+        </ul>
+      </div>
+      
+      <% if (invoice.paymentLink) { %>
+        <div style="text-align: center;">
+          <a href="<%= invoice.paymentLink %>" class="payment-button">
+            💳 Pay Invoice Online
+          </a>
+        </div>
+      <% } %>
+      
+      <% if (invoice.notes) { %>
+        <div class="notes">
+          <strong>📝 Notes:</strong><br>
+          <%= invoice.notes %>
+        </div>
+      <% } %>
+      
+      <p>If you have any questions about this invoice, please don't hesitate to contact us. We're here to help!</p>
+      
+      <p>Thank you for your business!</p>
+      
+      <p>Best regards,<br>
+      <strong>The <%= company.name %> Team</strong></p>
+    </div>
+    
+    <div class="footer">
+      <div class="contact-info">
+        <strong><%= company.name %></strong><br>
+        📧 <a href="mailto:<%= company.email %>"><%= company.email %></a>
+        <% if (company.phone) { %>
+          | 📞 <a href="tel:<%= company.phone %>"><%= company.phone %></a>
+        <% } %>
+        <br>
+        📍 <%= company.addressLine1 %><% if (company.addressLine2) { %>, <%= company.addressLine2 %><% } %><br>
+        <%= company.city %>, <%= company.state %> <%= company.postalCode %><br>
+        <%= company.country %>
+        <% if (company.website) { %>
+          <br>🌐 <a href="<%= company.website %>"><%= company.website %></a>
+        <% } %>
+      </div>
+      
+      <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+        <p style="margin: 0; font-size: 12px; color: #a0aec0;">
+          This is an automated invoice email. Please do not reply to this email.<br>
+          If you need assistance, please contact us using the information above.
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
