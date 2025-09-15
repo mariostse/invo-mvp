@@ -49,17 +49,12 @@ const FloatingTabBar = () => {
   const searchRef = useRef(null);
   const notificationsRef = useRef(null);
 
-  // Navigation items matching current structure
+  // Navigation items - streamlined to 3 tabs
   const navigationTabs = [
     { 
-      path: '/dashboard', 
-      icon: ReportsIcon, 
-      label: 'Dashboard'
-    },
-    { 
-      path: '/customers', 
-      icon: UsersIcon, 
-      label: 'Customers'
+      path: '/', 
+      icon: Plus, 
+      label: 'Create Invoice'
     },
     { 
       path: '/invoices', 
@@ -67,22 +62,15 @@ const FloatingTabBar = () => {
       label: 'Invoices'
     },
     { 
-      path: '/payments', 
-      icon: PaymentIcon, 
-      label: 'Payments'
-    },
-    { 
-      path: '/reports', 
+      path: '/templates', 
       icon: DashboardIcon, 
-      label: 'Analytics'
+      label: 'Templates'
     }
   ];
 
   // Search data state
   const [searchData, setSearchData] = useState({
-    customers: [],
-    invoices: [],
-    payments: []
+    invoices: []
   });
 
   // Fetch real-time notifications
@@ -192,22 +180,6 @@ const FloatingTabBar = () => {
     console.log('Fetching search data...');
     setSearchLoading(true);
     try {
-      // Try to fetch customers
-      try {
-        const customersResult = await api.get('/customers?limit=100&includeAnalytics=false');
-        console.log('Customers response:', customersResult);
-        if (customersResult.success) {
-          // Handle different possible response structures
-          const customerData = customersResult.data?.customers || customersResult.data || [];
-          setSearchData(prev => ({
-            ...prev,
-            customers: Array.isArray(customerData) ? customerData : []
-          }));
-        }
-      } catch (customerError) {
-        console.error('Customer fetch error:', customerError);
-      }
-
       // Try to fetch invoices
       try {
         const invoicesResult = await api.get('/invoices?limit=100');
@@ -223,45 +195,17 @@ const FloatingTabBar = () => {
         console.error('Invoice fetch error:', invoiceError);
       }
 
-      // Try to fetch payments
-      try {
-        const paymentsResult = await api.get('/payments?limit=100');
-        if (paymentsResult.success) {
-          // Handle different possible response structures
-          const paymentData = paymentsResult.data?.payments || paymentsResult.data || [];
-          setSearchData(prev => ({
-            ...prev,
-            payments: Array.isArray(paymentData) ? paymentData : []
-          }));
-        }
-      } catch (paymentError) {
-        console.error('Payment fetch error:', paymentError);
-      }
-
       // Fallback to mock data if no API data is available
       const currentData = searchData;
-      const hasCustomers = Array.isArray(currentData.customers) && currentData.customers.length > 0;
       const hasInvoices = Array.isArray(currentData.invoices) && currentData.invoices.length > 0;
-      const hasPayments = Array.isArray(currentData.payments) && currentData.payments.length > 0;
       
-      if (!hasCustomers && !hasInvoices && !hasPayments) {
+      if (!hasInvoices) {
         console.log('Using fallback mock data');
         setSearchData({
-          customers: [
-            { id: 1, name: 'Acme Corporation', email: 'billing@acme.com', phone: '+1-555-0101', address: '123 Business St, New York, NY 10001', website: 'www.acme.com' },
-            { id: 2, name: 'TechStart Inc', email: 'accounts@techstart.com', phone: '+1-555-0102', address: '456 Innovation Ave, San Francisco, CA 94105', website: 'www.techstart.com' },
-            { id: 3, name: 'Global Solutions Ltd', email: 'finance@globalsolutions.com', phone: '+1-555-0103', address: '789 Global Way, London, UK', website: 'www.globalsolutions.com' },
-            { id: 4, name: 'TechCorp Solutions', email: 'john.smith@techcorp.com', phone: '+1-555-0104', address: '321 Tech Blvd, Austin, TX 78701', website: 'www.techcorp.com' },
-            { id: 5, name: 'Global Marketing Agency', email: 'sarah.j@globalmarketing.com', phone: '+1-555-0105', address: '654 Marketing St, Chicago, IL 60601', website: 'www.globalmarketing.com' }
-          ],
           invoices: [
             { id: 1, invoice_number: 'INV-001', customer: { name: 'Acme Corporation', email: 'billing@acme.com' }, total: 1500, status: 'Paid', created_at: '2024-01-15' },
             { id: 2, invoice_number: 'INV-002', customer: { name: 'TechStart Inc', email: 'accounts@techstart.com' }, total: 2500, status: 'Sent', created_at: '2024-01-16' },
             { id: 3, invoice_number: 'INV-003', customer: { name: 'Global Solutions Ltd', email: 'finance@globalsolutions.com' }, total: 3200, status: 'Overdue', created_at: '2024-01-17' }
-          ],
-          payments: [
-            { id: 1, invoice: { invoice_number: 'INV-001' }, customer: { name: 'Acme Corporation', email: 'billing@acme.com' }, amount: 1500, payment_method: 'Credit Card', status: 'Completed', payment_date: '2024-01-15' },
-            { id: 2, invoice: { invoice_number: 'INV-002' }, customer: { name: 'TechStart Inc', email: 'accounts@techstart.com' }, amount: 2500, payment_method: 'Bank Transfer', status: 'Pending', payment_date: '2024-01-16' }
           ]
         });
       }
@@ -293,38 +237,6 @@ const FloatingTabBar = () => {
     const results = [];
     const lowerQuery = query.toLowerCase();
 
-    // Search customers - comprehensive search across multiple fields
-    (searchData.customers || []).forEach(customer => {
-      const searchFields = [
-        customer.name,
-        customer.email,
-        customer.address,
-        customer.phone,
-        customer.website,
-        customer.taxNumber,
-        customer.notes
-      ].filter(Boolean); // Remove null/undefined values
-
-      const matches = searchFields.some(field => 
-        field.toLowerCase().includes(lowerQuery)
-      );
-
-      if (matches) {
-        results.push({
-          type: 'customer',
-          id: customer.id,
-          title: customer.name,
-          subtitle: customer.email,
-          email: customer.email,
-          phone: customer.phone,
-          address: customer.address,
-          website: customer.website,
-          icon: UsersIcon,
-          action: () => navigate(`/customers/${customer.id}`)
-        });
-      }
-    });
-
     // Search invoices - comprehensive search
     (searchData.invoices || []).forEach(invoice => {
       const searchFields = [
@@ -352,39 +264,6 @@ const FloatingTabBar = () => {
           customerEmail: invoice.customer?.email,
           icon: InvoiceIcon,
           action: () => navigate(`/invoices/${invoice.id}`)
-        });
-      }
-    });
-
-    // Search payments - comprehensive search
-    (searchData.payments || []).forEach(payment => {
-      const searchFields = [
-        payment.invoice?.invoice_number,
-        payment.payment_method,
-        payment.status,
-        payment.notes,
-        payment.customer?.name,
-        payment.customer?.email,
-        payment.amount?.toString()
-      ].filter(Boolean);
-
-      const matches = searchFields.some(field => 
-        field.toLowerCase().includes(lowerQuery)
-      );
-
-      if (matches) {
-        results.push({
-          type: 'payment',
-          id: payment.id,
-          title: payment.invoice ? payment.invoice.invoice_number : 'Payment',
-          subtitle: payment.customer ? payment.customer.name : 'Unknown Customer',
-          amount: payment.amount,
-          method: payment.payment_method,
-          status: payment.status,
-          date: payment.payment_date,
-          customerEmail: payment.customer?.email,
-          icon: PaymentIcon,
-          action: () => navigate(`/payments`)
         });
       }
     });
@@ -449,16 +328,12 @@ const FloatingTabBar = () => {
   // Set active tab based on current location
   useEffect(() => {
     const currentPath = location.pathname;
-    if (currentPath === '/' || currentPath === '/dashboard') {
-      setActiveTab('/dashboard');
+    if (currentPath === '/' || currentPath.startsWith('/invoices/new')) {
+      setActiveTab('/');
     } else if (currentPath.startsWith('/invoices')) {
       setActiveTab('/invoices');
-    } else if (currentPath.startsWith('/customers')) {
-      setActiveTab('/customers');
-    } else if (currentPath.startsWith('/payments')) {
-      setActiveTab('/payments');
-    } else if (currentPath.startsWith('/reports')) {
-      setActiveTab('/reports');
+    } else if (currentPath.startsWith('/templates')) {
+      setActiveTab('/templates');
     }
   }, [location.pathname]);
 
@@ -584,7 +459,7 @@ const FloatingTabBar = () => {
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="Search customers, invoices, payments..."
+                    placeholder="Search invoices..."
                     value={searchQuery}
                     onChange={handleSearchChange}
                     className="bg-transparent text-white placeholder-gray-400 text-sm outline-none flex-1 min-w-0 focus:outline-none focus:ring-0 focus:border-transparent"
@@ -730,7 +605,7 @@ const FloatingTabBar = () => {
                   >
                     <div className="text-center text-gray-400">
                       <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                      <p className="text-sm">Start typing to search customers, invoices, and payments</p>
+                      <p className="text-sm">Start typing to search invoices</p>
                     </div>
                   </motion.div>
                 ) : (

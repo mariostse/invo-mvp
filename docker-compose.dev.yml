@@ -4,7 +4,7 @@ services:
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
-    container_name: invo-postgres-dev
+    container_name: invo-mvp-postgres-dev
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -28,7 +28,7 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile.dev
-    container_name: invo-server-dev
+    container_name: invo-mvp-server-dev
     restart: unless-stopped
     working_dir: /app
     environment:
@@ -87,7 +87,7 @@ services:
     build:
       context: ./client
       dockerfile: Dockerfile.dev
-    container_name: invo-client-dev
+    container_name: invo-mvp-client-dev
     restart: unless-stopped
     working_dir: /app
     environment:
@@ -136,4 +136,4 @@ volumes:
 # Network configuration
 networks:
   default:
-    name: invo-dev-network
+    name: invo-mvp-dev-network

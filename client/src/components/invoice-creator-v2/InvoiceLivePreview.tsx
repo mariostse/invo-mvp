@@ -19,12 +19,27 @@ interface InvoiceLivePreviewProps {
   invoice: Invoice;
   companySettings: CompanySettings;
   formattedAddress?: string;
+  customization?: {
+    primaryColor: string;
+    secondaryColor: string;
+    fontFamily: string;
+    logoPosition: string;
+    showLogo: boolean;
+    showTaxNumber: boolean;
+    showPaymentTerms: boolean;
+    showNotes: boolean;
+    showItemCodes: boolean;
+    showCompanyAddress: boolean;
+    showWebsite: boolean;
+    showContactInfo: boolean;
+  };
 }
 
 export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   invoice,
   companySettings,
-  formattedAddress
+  formattedAddress,
+  customization
 }) => {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [logoError, setLogoError] = useState(false);
@@ -50,6 +65,19 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       day: 'numeric'
     });
   };
+
+  // Apply customization styles
+  const getCustomStyles = () => {
+    if (!customization) return {};
+    
+    return {
+      fontFamily: customization.fontFamily,
+      primaryColor: customization.primaryColor,
+      secondaryColor: customization.secondaryColor,
+    };
+  };
+
+  const customStyles = getCustomStyles();
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -100,9 +128,17 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         layout
         className={`${previewWidth} ${previewScale} transition-transform duration-300`}
       >
-        <div className="bg-white text-black shadow-2xl rounded-lg overflow-hidden">
+        <div 
+          className="bg-white text-black shadow-2xl rounded-lg overflow-hidden"
+          style={{ fontFamily: customStyles.fontFamily || 'Inter, sans-serif' }}
+        >
           {/* Invoice Header */}
-          <div className="bg-gradient-to-r from-neutral-50 to-neutral-100 p-8 border-b border-neutral-200">
+          <div 
+            className="p-8 border-b border-neutral-200"
+            style={{ 
+              background: `linear-gradient(to right, ${customStyles.primaryColor || '#3B82F6'}15, ${customStyles.primaryColor || '#3B82F6'}25)`
+            }}
+          >
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
               {/* Company Info */}
               <div className="flex items-start space-x-4">
@@ -151,16 +187,31 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
               {/* Invoice Details */}
               <div className="text-right lg:text-left">
-                <h2 className="text-4xl font-bold text-neutral-800 mb-4">INVOICE</h2>
+                <h2 
+                  className="text-4xl font-bold mb-4"
+                  style={{ color: customStyles.primaryColor || '#3B82F6' }}
+                >
+                  INVOICE
+                </h2>
                 <div className="space-y-2">
                   <div>
-                    <span className="text-sm text-neutral-600">Invoice Number:</span>
+                    <span 
+                      className="text-sm"
+                      style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                    >
+                      Invoice Number:
+                    </span>
                     <div className="font-mono text-lg font-semibold text-neutral-800">
                       {invoice.invoiceNumber}
                     </div>
                   </div>
                   <div>
-                    <span className="text-sm text-neutral-600">Status:</span>
+                    <span 
+                      className="text-sm"
+                      style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                    >
+                      Status:
+                    </span>
                     <div>
                       <span className={`inline-block px-3 py-1 rounded-full text-sm font-medium capitalize ${getStatusColor(invoice.status)}`}>
                         {invoice.status}
@@ -177,7 +228,12 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Bill To */}
               <div>
-                <h3 className="text-lg font-semibold text-neutral-800 mb-4">Bill To:</h3>
+                <h3 
+                  className="text-lg font-semibold mb-4"
+                  style={{ color: customStyles.primaryColor || '#3B82F6' }}
+                >
+                  Bill To:
+                </h3>
                 {invoice.client ? (
                   <div className="space-y-2">
                     <div className="font-semibold text-neutral-800 text-lg">
@@ -217,21 +273,36 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div>
                 <div className="space-y-4">
                   <div>
-                    <label className="text-sm text-neutral-600">Issue Date:</label>
+                    <label 
+                      className="text-sm"
+                      style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                    >
+                      Issue Date:
+                    </label>
                     <div className="font-semibold text-neutral-800">
                       <Calendar className="w-4 h-4 inline mr-2" />
                       {formatDate(invoice.issueDate)}
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm text-neutral-600">Due Date:</label>
+                    <label 
+                      className="text-sm"
+                      style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                    >
+                      Due Date:
+                    </label>
                     <div className="font-semibold text-neutral-800">
                       <Calendar className="w-4 h-4 inline mr-2" />
                       {formatDate(invoice.dueDate)}
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm text-neutral-600">Payment Terms:</label>
+                    <label 
+                      className="text-sm"
+                      style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                    >
+                      Payment Terms:
+                    </label>
                     <div className="font-semibold text-neutral-800">
                       {invoice.paymentTerms === 0 ? 'Due on receipt' : `Net ${invoice.paymentTerms} days`}
                     </div>

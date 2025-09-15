@@ -1,15 +1,14 @@
-# Invo - Complete Invoicing Application
+# Invo - Invoice Customization Tool
 
-A full-stack JavaScript application with Node.js, Express, PostgreSQL backend and React frontend for managing invoices, customers, and payments.
+A focused invoice customization and creation tool with Node.js, Express, PostgreSQL backend and React frontend for creating and customizing professional invoices.
 
 ## 🚀 Features
 
 - **User Authentication** - Secure login/register system with JWT
-- **Customer Management** - Add, edit, and manage customer information
 - **Invoice Creation** - Design and generate professional invoices
-- **Payment Tracking** - Monitor payment status and history
-- **Email Notifications** - Automated reminders and payment confirmations
-- **Reporting** - Generate reports and analytics
+- **Invoice Customization** - Customize templates, colors, fonts, and layouts
+- **Template Management** - Built-in templates with customization options
+- **PDF Generation** - Generate professional PDF invoices
 - **Responsive Design** - Modern UI built with React and Tailwind CSS
 
 ## 🏗️ Architecture
@@ -18,8 +17,6 @@ A full-stack JavaScript application with Node.js, Express, PostgreSQL backend an
 - **Backend**: Node.js/Express with RESTful API
 - **Database**: PostgreSQL with Sequelize ORM
 - **Authentication**: JWT with Passport.js
-- **Email**: Nodemailer with SMTP
-- **Payments**: Stripe integration
 - **File Generation**: PDF generation with Puppeteer
 
 ## 📦 Installation

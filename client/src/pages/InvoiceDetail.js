@@ -10,7 +10,6 @@ import {
   Printer,
   Share2,
   Calendar,
-  DollarSign,
   User,
   FileText,
   Clock,
@@ -18,22 +17,14 @@ import {
   Check,
   X,
   Mail,
-  Phone,
   MapPin,
   Building,
-  CreditCard,
-  Settings,
   Trash2
 } from 'lucide-react';
 import Layout from '../components/NewLayout';
 import Logo from '../components/Logo';
-import PaymentModal from '../components/PaymentModal';
 import StatusBadge from '../components/StatusBadge';
 import { useCurrency } from '../contexts/CurrencyContext';
-import { useStripeConnect } from '../hooks/useStripeConnect';
-import ConnectedPaymentForm from '../components/connect/ConnectedPaymentForm';
-import PaymentMethodSelector from '../components/connect/PaymentMethodSelector';
-import { Modal } from '../common/components/ui/Modal';
 import { ConfirmationModal } from '../common/components/ui/ConfirmationModal';
 import { shareInvoicePDF } from '../common/utils/shareInvoice';
 
@@ -45,17 +36,11 @@ const InvoiceDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [showConnectPaymentModal, setShowConnectPaymentModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('stripe');
   const [showSendConfirmModal, setShowSendConfirmModal] = useState(false);
   const [showPaidConfirmModal, setShowPaidConfirmModal] = useState(false);
   const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState(false);
   const [pdfUrl, setPdfUrl] = useState(null);
   const [pdfLoading, setPdfLoading] = useState(false);
-
-  // Stripe Connect integration
-  const { canAcceptPayments, isSetupComplete } = useStripeConnect();
 
   useEffect(() => {
     fetchInvoice();
@@ -389,35 +374,14 @@ const InvoiceDetail = () => {
               )}
               
               {canMarkAsPaid() && (
-                <div className="flex space-x-2">
-                  {canAcceptPayments ? (
-                    <button
-                      onClick={() => setShowConnectPaymentModal(true)}
-                      disabled={actionLoading}
-                      className="btn btn-primary flex items-center space-x-2"
-                    >
-                      <CreditCard className="h-4 w-4" />
-                      <span>Collect Payment</span>
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => navigate('/settings/payments')}
-                      disabled={actionLoading}
-                      className="btn btn-outline flex items-center space-x-2"
-                    >
-                      <Settings className="h-4 w-4" />
-                      <span>Enable Payments</span>
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setShowPaymentModal(true)}
-                    disabled={actionLoading}
-                    className="btn btn-outline flex items-center space-x-2"
-                  >
-                    <DollarSign className="h-4 w-4" />
-                    <span>Record Manual</span>
-                  </button>
-                </div>
+                <button
+                  onClick={() => setShowPaidConfirmModal(true)}
+                  disabled={actionLoading}
+                  className="btn btn-success flex items-center space-x-2"
+                >
+                  <CheckCircle className="h-4 w-4" />
+                  <span>Mark as Paid</span>
+                </button>
               )}
               
               {canEditInvoice() && (
@@ -783,41 +747,6 @@ const InvoiceDetail = () => {
           </motion.div>
         </div>
       </div>
-
-      {/* Connect Payment Modal */}
-      <Modal
-        isOpen={showConnectPaymentModal}
-        onClose={() => setShowConnectPaymentModal(false)}
-        title="Collect Payment"
-        size="lg"
-      >
-        <PaymentMethodSelector
-          invoice={invoice}
-          customer={invoice?.customer}
-          onPaymentSuccess={(payment) => {
-            // Refresh invoice data to show updated status
-            fetchInvoice();
-            setShowConnectPaymentModal(false);
-          }}
-          onPaymentError={(error) => {
-            console.error('Payment error:', error);
-            // Error is handled within the payment components
-          }}
-        />
-      </Modal>
-
-      {/* Payment Modal */}
-      <PaymentModal
-        isOpen={showPaymentModal}
-        onClose={() => setShowPaymentModal(false)}
-        invoice={invoice}
-        customer={invoice?.customer}
-        onPaymentSuccess={(payment) => {
-          // Refresh invoice data to show updated status
-          fetchInvoice();
-          setShowPaymentModal(false);
-        }}
-      />
 
       {/* Send Invoice Confirmation Modal */}
       <ConfirmationModal

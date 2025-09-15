@@ -8,7 +8,16 @@ export type PaymentStatus = 'unpaid' | 'partially_paid' | 'paid' | 'refunded';
 export interface InvoiceAttributes {
   id: number;
   userId: number;
-  customerId: number;
+  
+  // Customer Information (embedded)
+  customerName: string;
+  customerEmail: string;
+  customerPhone?: string;
+  customerAddress?: string;
+  customerCity?: string;
+  customerState?: string;
+  customerZipCode?: string;
+  customerCountry?: string;
   
   // Invoice Identity
   invoiceNumber: string;
@@ -75,7 +84,16 @@ export interface InvoiceDuplicationOptions {
 class Invoice extends Model<InvoiceAttributes, InvoiceCreationAttributes> implements InvoiceAttributes {
   public id!: number;
   public userId!: number;
-  public customerId!: number;
+  
+  // Customer Information (embedded)
+  public customerName!: string;
+  public customerEmail!: string;
+  public customerPhone?: string;
+  public customerAddress?: string;
+  public customerCity?: string;
+  public customerState?: string;
+  public customerZipCode?: string;
+  public customerCountry?: string;
   
   // Invoice Identity
   public invoiceNumber!: string;
@@ -529,15 +547,62 @@ export const initInvoiceModel = (sequelize: Sequelize): typeof Invoice => {
       onUpdate: 'CASCADE',
       onDelete: 'CASCADE'
     },
-    customerId: {
-      type: DataTypes.INTEGER,
+    
+    // Customer Information (embedded)
+    customerName: {
+      type: DataTypes.STRING(255),
       allowNull: false,
-      references: {
-        model: 'customers',
-        key: 'id'
-      },
-      onUpdate: 'CASCADE',
-      onDelete: 'RESTRICT'
+      validate: {
+        notEmpty: true,
+        len: [1, 255]
+      }
+    },
+    customerEmail: {
+      type: DataTypes.STRING(255),
+      allowNull: false,
+      validate: {
+        isEmail: true,
+        len: [1, 255]
+      }
+    },
+    customerPhone: {
+      type: DataTypes.STRING(50),
+      allowNull: true,
+      validate: {
+        len: [0, 50]
+      }
+    },
+    customerAddress: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    customerCity: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+      validate: {
+        len: [0, 100]
+      }
+    },
+    customerState: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+      validate: {
+        len: [0, 100]
+      }
+    },
+    customerZipCode: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      validate: {
+        len: [0, 20]
+      }
+    },
+    customerCountry: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+      validate: {
+        len: [0, 100]
+      }
     },
     
     // Invoice Identity

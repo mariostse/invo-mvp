@@ -2,27 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
+  ArrowLeft,
   Save, 
   Eye, 
   EyeOff, 
   Plus, 
   Trash2, 
-  Search, 
-  UserPlus,
   Send,
   ChevronDown,
   CheckCircle,
   User,
   FileText,
   ShoppingCart,
-  Calendar
+  Calendar,
+  Smartphone,
+  Monitor,
+  Settings,
+  AlertCircle
 } from 'lucide-react';
-import { useCustomers } from '../contexts/CustomerContext';
 import { useCompany } from '../contexts/CompanyContext';
+import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
 import { useCurrency } from '../contexts/CurrencyContext';
 import Layout from '../components/NewLayout';
 import { formatDate } from '../common/utils/dateUtils';
+import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
 
 // Calendar Picker Component
 const CalendarPicker = ({ selectedDate, onDateSelect }) => {
@@ -182,14 +186,21 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
 
 const InvoiceDesigner = () => {
   const navigate = useNavigate();
-  const { customers, fetchCustomers } = useCustomers();
   const { companyProfile } = useCompany();
-  const { settings: companySettings, loading: settingsLoading } = useCompanySettings();
+  const { updateCurrentInvoice, updateCompanySettings, updateFormattedAddress } = useInvoice();
+  const { settings: companySettings, loading: settingsLoading, isComplete: settingsComplete } = useCompanySettings();
   const { getSupportedCurrencies, getCurrencySymbol, changeCurrency, selectedCurrency } = useCurrency();
   
   // Form state
   const [formData, setFormData] = useState({
-    customerId: '',
+    customerName: '',
+    customerEmail: '',
+    customerPhone: '',
+    customerAddress: '',
+    customerCity: '',
+    customerState: '',
+    customerZipCode: '',
+    customerCountry: '',
     dueDate: '',
     notes: '',
     currency: companySettings?.defaultCurrency || 'USD',
@@ -200,21 +211,21 @@ const InvoiceDesigner = () => {
 
   // UI state
   const [showPreview, setShowPreview] = useState(true);
-  const [customerSearch, setCustomerSearch] = useState('');
-  const [showCustomerDropdown, setShowCustomerDropdown] = useState(false);
+  const [viewMode, setViewMode] = useState('desktop'); // desktop or mobile
+  const [mobileTab, setMobileTab] = useState('edit'); // edit or preview for mobile
   const [nextItemMode, setNextItemMode] = useState('hourly'); // controls mode for the next item to be added
   const [activeItemId, setActiveItemId] = useState(null); // tracks which item is active
   const [saving, setSaving] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [validationErrors, setValidationErrors] = useState({});
   // Stable preview invoice tag (only for UI). Real number is assigned by backend on save
   const [previewInvoiceTag] = useState(() => `#${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
 
 
 
   useEffect(() => {
-    fetchCustomers();
     // Set default due date to 30 days from now
     const defaultDueDate = new Date();
     defaultDueDate.setDate(defaultDueDate.getDate() + 30);
@@ -235,14 +246,61 @@ const InvoiceDesigner = () => {
     
     // Set the first item as active by default
     setActiveItemId(1);
-  }, [fetchCustomers, companySettings, changeCurrency, selectedCurrency]);
+  }, [companySettings, changeCurrency, selectedCurrency]);
+
+  // Update invoice context whenever invoice data changes
+  useEffect(() => {
+    if (companySettings && companyProfile) {
+      const invoiceData = convertToInvoiceFormat();
+      updateCurrentInvoice(invoiceData);
+      updateCompanySettings(companySettings);
+      updateFormattedAddress(`${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}`);
+    }
+  }, [formData, companySettings, companyProfile, updateCurrentInvoice, updateCompanySettings, updateFormattedAddress]);
+
+  // Responsive layout logic
+  const isMobile = window.innerWidth < 1024;
+  
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = window.innerWidth < 1024;
+      if (mobile && viewMode === 'desktop') {
+        setViewMode('mobile');
+      } else if (!mobile && viewMode === 'mobile') {
+        setViewMode('desktop');
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    handleResize(); // Initial check
+    
+    return () => window.removeEventListener('resize', handleResize);
+  }, [viewMode]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey)) {
+        if (e.key === 's') {
+          e.preventDefault();
+          handleSaveDraft();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          handleSaveAndSend();
+        } else if (e.key === 'p') {
+          e.preventDefault();
+          setShowPreview(!showPreview);
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showPreview]);
 
   // Close dropdowns when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (!event.target.closest('.customer-dropdown')) {
-        setShowCustomerDropdown(false);
-      }
       if (!event.target.closest('[data-currency-dropdown]')) {
         setShowCurrencyDropdown(false);
       }
@@ -344,39 +402,18 @@ const InvoiceDesigner = () => {
     }));
   };
 
-  // Apply pricing mode (global switch)
-  const applyPricingMode = (mode) => {
-    setNextItemMode(mode);
-    // Update all existing line items to match the new mode
-    setFormData(prev => ({
-      ...prev,
-      lineItems: prev.lineItems.map(item => {
-        const updatedItem = { ...item, mode, showHours: mode === 'hourly' };
-        // Recalculate amount based on new mode
-        updatedItem.amount = (mode === 'hourly') 
-          ? (updatedItem.quantity * updatedItem.rate) 
-          : updatedItem.rate;
-        return updatedItem;
-      })
-    }));
-  };
 
   // Customer handlers
-  const selectCustomer = (customer) => {
-    setFormData(prev => ({ ...prev, customerId: customer.id }));
-    setCustomerSearch(customer.name);
-    setShowCustomerDropdown(false);
+  const updateCustomerField = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    setHasUnsavedChanges(true);
   };
 
-  const addNewCustomer = () => {
-    // This would typically open a modal or navigate to customer creation
-    alert('Customer creation feature would be implemented here');
-  };
 
   // Save draft functionality
   const handleSaveDraft = async () => {
-    if (!formData.customerId) {
-      alert('Please select a customer');
+    if (!formData.customerName || !formData.customerEmail) {
+      alert('Please enter customer name and email');
       return;
     }
 
@@ -396,7 +433,14 @@ const InvoiceDesigner = () => {
 
       // Prepare data in the format expected by the backend
       const invoiceData = {
-        customerId: parseInt(formData.customerId),
+        customerName: formData.customerName.trim(),
+        customerEmail: formData.customerEmail.trim(),
+        customerPhone: formData.customerPhone?.trim() || '',
+        customerAddress: formData.customerAddress?.trim() || '',
+        customerCity: formData.customerCity?.trim() || '',
+        customerState: formData.customerState?.trim() || '',
+        customerZipCode: formData.customerZipCode?.trim() || '',
+        customerCountry: formData.customerCountry?.trim() || '',
         templateId: 'default', // Use default template
         dueDate: formData.dueDate,
         notes: formData.notes && formData.notes.trim() !== '' ? formData.notes.trim() : '',
@@ -435,8 +479,8 @@ const InvoiceDesigner = () => {
 
   // Save and send functionality
   const handleSaveAndSend = async () => {
-    if (!formData.customerId) {
-      alert('Please select a customer');
+    if (!formData.customerName || !formData.customerEmail) {
+      alert('Please enter customer name and email');
       return;
     }
 
@@ -456,7 +500,14 @@ const InvoiceDesigner = () => {
 
       // Prepare data in the format expected by the backend
       const invoiceData = {
-        customerId: parseInt(formData.customerId),
+        customerName: formData.customerName.trim(),
+        customerEmail: formData.customerEmail.trim(),
+        customerPhone: formData.customerPhone?.trim() || '',
+        customerAddress: formData.customerAddress?.trim() || '',
+        customerCity: formData.customerCity?.trim() || '',
+        customerState: formData.customerState?.trim() || '',
+        customerZipCode: formData.customerZipCode?.trim() || '',
+        customerCountry: formData.customerCountry?.trim() || '',
         templateId: 'default', // Use default template
         dueDate: formData.dueDate,
         notes: formData.notes && formData.notes.trim() !== '' ? formData.notes.trim() : '',
@@ -517,6 +568,14 @@ const InvoiceDesigner = () => {
     setHasUnsavedChanges(true);
   };
 
+  const handleGoBack = () => {
+    if (hasUnsavedChanges) {
+      const confirmed = window.confirm('You have unsaved changes. Are you sure you want to leave?');
+      if (!confirmed) return;
+    }
+    navigate('/invoices');
+  };
+
   // Calendar helper functions
   const formatDateForDisplay = (dateString) => {
     return formatDate(dateString, 'display');
@@ -552,10 +611,47 @@ const InvoiceDesigner = () => {
     }));
   };
 
+  // Convert form data to Invoice format for live preview
+  const convertToInvoiceFormat = () => {
+    const totals = calculateTotals();
+    
+    return {
+      invoiceNumber: previewInvoiceTag,
+      issueDate: new Date(),
+      dueDate: new Date(formData.dueDate),
+      status: 'draft',
+      client: {
+        name: formData.customerName || '',
+        email: formData.customerEmail || '',
+        phone: formData.customerPhone || '',
+        address: formData.customerAddress || '',
+        city: formData.customerCity || '',
+        state: formData.customerState || '',
+        zipCode: formData.customerZipCode || '',
+        country: formData.customerCountry || ''
+      },
+      items: formData.lineItems.map(item => ({
+        id: item.id.toString(),
+        description: item.description,
+        quantity: item.quantity,
+        rate: item.rate,
+        amount: item.amount
+      })),
+      totals: {
+        subtotal: totals.subtotal,
+        taxRate: 10, // Default 10% tax rate
+        taxAmount: totals.taxAmount,
+        discountRate: 0,
+        discountAmount: 0,
+        total: totals.total
+      },
+      paymentTerms: 30,
+      currency: formData.currency,
+      paymentInstructions: '',
+      notes: formData.notes || ''
+    };
+  };
 
-
-
-  const selectedCustomer = customers.find(c => c.id === formData.customerId);
   const totals = calculateTotals();
 
   if (settingsLoading) {
@@ -573,42 +669,57 @@ const InvoiceDesigner = () => {
 
   return (
     <Layout>
-      <div className="p-8">
-        {/* Header Controls */}
+      <div className="min-h-screen flex flex-col">
+        {/* Page Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <button
-                onClick={() => navigate(-1)}
-                className="btn btn-outline btn-sm flex items-center space-x-2"
+                onClick={handleGoBack}
+                className="btn btn-ghost btn-sm"
               >
-                <span>←</span>
-                <span>Back</span>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
               </button>
               
-              <div className="flex items-center space-x-3">
-                <h1 className="text-2xl font-bold text-white">Create New Invoice</h1>
-                <div className="text-gray-400 text-sm">
-                  {previewInvoiceTag}
-                </div>
+              <div>
+                <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
+                <p className="text-sm text-muted-foreground">{previewInvoiceTag}</p>
               </div>
             </div>
             
+            {/* Right Side Controls */}
             <div className="flex items-center space-x-4">
-              {/* Saved Status */}
-              <div className="flex items-center space-x-2">
-                {hasUnsavedChanges ? (
-                  <div className="flex items-center space-x-2 text-orange-400">
-                    <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
+              {/* Company Setup Warning */}
+              {!settingsLoading && !settingsComplete && (
+                <div className="flex items-center space-x-2 text-warning">
+                  <AlertCircle className="w-4 h-4" />
+                  <span className="text-sm">Complete company setup</span>
+                  <button
+                    onClick={() => navigate('/account')}
+                    className="btn btn-outline btn-sm text-warning border-warning hover:bg-warning hover:text-black focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0"
+                    style={{ outline: 'none', boxShadow: 'none' }}
+                  >
+                    <Settings className="w-4 h-4 mr-1" />
+                    Settings
+                  </button>
+                </div>
+              )}
+
+              {/* Save Status */}
+              {hasUnsavedChanges && (
+                <div className="flex items-center space-x-2 text-warning">
+                  <div className="w-2 h-2 bg-warning rounded-full"></div>
                     <span className="text-sm">Unsaved changes</span>
                   </div>
-                ) : (
+              )}
+              
+              {!hasUnsavedChanges && !saving && (
                   <div className="flex items-center space-x-2 text-primary">
                     <CheckCircle className="w-4 h-4" />
                     <span className="text-sm">Saved</span>
                   </div>
                 )}
-              </div>
               
               {/* Currency Selector */}
               <div className="relative" data-currency-dropdown>
@@ -649,7 +760,7 @@ const InvoiceDesigner = () => {
                 </AnimatePresence>
               </div>
 
-              {/* Hide Preview Button */}
+              {/* View Mode Toggle */}
               <button
                 onClick={() => setShowPreview(!showPreview)}
                 className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
@@ -673,7 +784,7 @@ const InvoiceDesigner = () => {
                 
                 <button
                   onClick={handleSaveAndSend}
-                  disabled={saving || !formData.customerId || formData.lineItems.length === 0}
+                  disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
                   className="btn btn-primary btn-sm"
                 >
                   <Send className="w-4 h-4 mr-2" />
@@ -684,10 +795,41 @@ const InvoiceDesigner = () => {
           </div>
         </div>
 
-        {/* Main Content - Two Pane Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          
-          {/* Left Pane - Form */}
+        {/* Mobile Tab Navigation */}
+        {viewMode === 'mobile' && (
+          <div className="bg-card border border-border rounded-lg mb-6 flex">
+            <button
+              onClick={() => setMobileTab('edit')}
+              className={`flex-1 px-4 py-3 text-sm font-medium border-b-2 ${
+                mobileTab === 'edit'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Edit Invoice
+            </button>
+            <button
+              onClick={() => setMobileTab('preview')}
+              className={`flex-1 px-4 py-3 text-sm font-medium border-b-2 ${
+                mobileTab === 'preview'
+                  ? 'border-primary text-primary'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Preview
+            </button>
+          </div>
+        )}
+
+        {/* Main Content Area */}
+        <div className="flex-1 flex overflow-hidden">
+          {viewMode === 'desktop' ? (
+            /* Desktop Split Screen Layout */
+            <>
+              {/* Left Panel - Form Editor */}
+              <div className={`${showPreview ? 'w-1/2' : 'w-full'} border-r border-border overflow-y-auto transition-all duration-300`}>
+                <div className="p-8">
+                  {/* Form Content */}
           <div className="space-y-6">
             
             {/* Customer Selection */}
@@ -703,83 +845,95 @@ const InvoiceDesigner = () => {
               </div>
               
               <div className="p-6 pt-0">
-              
-              <div className="relative customer-dropdown">
-                <div className="flex items-center space-x-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute h-4 w-4 text-gray-400" style={{ left: '20px', top: '50%', transform: 'translateY(-50%)' }} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
                     <input
                       type="text"
-                      placeholder="Search customers..."
-                      value={customerSearch}
-                      onChange={(e) => setCustomerSearch(e.target.value)}
-                      onFocus={() => setShowCustomerDropdown(true)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                      style={{ paddingLeft: '52px', backgroundColor: '#4A5568' }}
+                      placeholder="Enter client name"
+                      value={formData.customerName}
+                      onChange={(e) => updateCustomerField('customerName', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                     />
                   </div>
-                  <button
-                    type="button"
-                    onClick={addNewCustomer}
-                    className="btn btn-primary btn-sm flex items-center space-x-2"
-                  >
-                    <UserPlus className="h-4 w-4" />
-                    <span>Add</span>
-                  </button>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">Email *</label>
+                    <input
+                      type="email"
+                      placeholder="client@example.com"
+                      value={formData.customerEmail}
+                      onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
                 </div>
 
-                                 {/* Customer Dropdown */}
-                <AnimatePresence initial={false}>
-                {showCustomerDropdown && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.2, ease: 'easeInOut' }}
-                    className="absolute z-50 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-60 overflow-auto"
-                  >
-                     {customers.length === 0 ? (
-                       <div className="px-4 py-2 text-muted-foreground text-sm bg-card">
-                         Loading customers...
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">Phone</label>
+                    <input
+                      type="tel"
+                      placeholder="+1 (555) 123-4567"
+                      value={formData.customerPhone}
+                      onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
                        </div>
-                     ) : (
-                       <>
-                         {customers
-                           .filter(customer => 
-                             customer.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                             customer.email.toLowerCase().includes(customerSearch.toLowerCase())
-                           )
-                           .map(customer => (
-                             <div
-                               key={customer.id}
-                               onClick={() => selectCustomer(customer)}
-                               className="px-4 py-2 hover:bg-bg-hover cursor-pointer border-b border-border last:border-b-0 transition-colors bg-card"
-                             >
-                               <div className="font-medium text-white">{customer.name}</div>
-                               <div className="text-sm text-gray-400">{customer.email}</div>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">Address</label>
+                    <input
+                      type="text"
+                      placeholder="123 Main Street"
+                      value={formData.customerAddress}
+                      onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
                              </div>
-                           ))}
-                         {customers.filter(customer => 
-                           customer.name.toLowerCase().includes(customerSearch.toLowerCase()) ||
-                           customer.email.toLowerCase().includes(customerSearch.toLowerCase())
-                         ).length === 0 && (
-                           <div className="px-4 py-2 text-muted-foreground text-sm bg-card">
-                             No customers found
+                  
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">City</label>
+                    <input
+                      type="text"
+                      placeholder="City"
+                      value={formData.customerCity}
+                      onChange={(e) => updateCustomerField('customerCity', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
                            </div>
-                         )}
-                       </>
-                     )}
-                  </motion.div>
-                )}
-                </AnimatePresence>
+                  
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">State</label>
+                    <input
+                      type="text"
+                      placeholder="State"
+                      value={formData.customerState}
+                      onChange={(e) => updateCustomerField('customerState', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
               </div>
 
-              {selectedCustomer && (
-                <div className="mt-3 p-3 bg-primary/20 border border-primary/30 rounded-lg">
-                  <div className="font-medium text-primary">{selectedCustomer.name}</div>
-                  <div className="text-sm text-primary/80">{selectedCustomer.email}</div>
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code</label>
+                    <input
+                      type="text"
+                      placeholder="12345"
+                      value={formData.customerZipCode}
+                      onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
                 </div>
-              )}
+                  
+                  <div>
+                    <label className="text-sm font-medium text-foreground mb-2 block">Country</label>
+                    <input
+                      type="text"
+                      placeholder="Country"
+                      value={formData.customerCountry}
+                      onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
+                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    />
+                  </div>
+                </div>
               </div>
             </motion.div>
 
@@ -1052,371 +1206,481 @@ const InvoiceDesigner = () => {
                </div>
              </motion.div>
 
-            {/* Action Buttons */}
-            <div className="flex space-x-4">
-              <button
-                type="button"
-                onClick={handleSaveDraft}
-                disabled={saving || !formData.customerId || formData.lineItems.length === 0}
-                className="btn btn-outline btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0"
-                style={{ outline: 'none', boxShadow: 'none' }}
-              >
-                {saving ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
-                <span>{saving ? 'Saving...' : 'Save Draft'}</span>
-              </button>
-              
-              <button
-                type="button"
-                onClick={handleSaveAndSend}
-                disabled={saving || !formData.customerId || formData.lineItems.length === 0}
-                className="btn btn-primary btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {saving ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                ) : (
-                  <Send className="h-4 w-4" />
-                )}
-                <span>{saving ? 'Sending...' : 'Save & Send'}</span>
-              </button>
+                  </div>
             </div>
           </div>
 
-          {/* Right Pane - Preview */}
+              {/* Right Panel - Live Preview */}
+              <AnimatePresence>
           {showPreview && (
             <motion.div 
-              className="bg-card border border-border rounded-xl p-8 max-h-screen overflow-y-auto"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, delay: 0.4 }}
-            >
-              {/* Modern Header Section - EXACT PDF Template Match */}
-              <div 
-                className="text-white rounded-xl mb-8"
-                style={{ 
-                  background: 'linear-gradient(135deg, #10b981, #059669)',
-                  padding: '2rem',
-                  borderRadius: '12px',
-                  marginBottom: '2rem'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    {/* Modern Logo Circle - Exact PDF Match */}
-                    <div 
-                      style={{
-                        width: '80px',
-                        height: '80px',
-                        background: 'rgba(255, 255, 255, 0.2)',
-                        borderRadius: '50%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '2rem',
-                        fontWeight: 'bold',
-                        color: 'white'
-                      }}
+                    initial={{ width: 0, opacity: 0 }}
+                    animate={{ width: '50%', opacity: 1 }}
+                    exit={{ width: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    className="overflow-y-auto bg-card"
+                  >
+                    <InvoiceLivePreview
+                      invoice={convertToInvoiceFormat()}
+                      companySettings={companySettings}
+                      formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </>
+          ) : (
+            /* Mobile Tab Layout */
+            <div className="w-full overflow-y-auto">
+              {mobileTab === 'edit' ? (
+                <div className="p-8">
+                  {/* Form Content */}
+                  <div className="space-y-6">
+                    {/* Customer Selection */}
+                    <motion.div 
+                      className="bg-card border border-border rounded-xl"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.1 }}
                     >
-                      {companyProfile?.name ? companyProfile.name.substring(0, 2).toUpperCase() : 'YC'}
+                      <div className="flex items-center space-x-3 p-4">
+                        <User className="w-5 h-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                     </div>
+                      
+                      <div className="p-6 pt-0">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: 300 }}>{companyProfile?.name || 'Your Company'}</h1>
-                      <p style={{ margin: '0.5rem 0 0 0', opacity: 0.9 }}>
-                        {companyProfile?.addressLine1 || '123 Business St'}<br />
-                        {companyProfile ? `${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : 'City, State 12345'}<br />
-                        {companyProfile?.phone || '+1-555-0123'} • {companyProfile?.email || 'contact@company.com'}
-                      </p>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
+                            <input
+                              type="text"
+                              placeholder="Enter client name"
+                              value={formData.customerName}
+                              onChange={(e) => updateCustomerField('customerName', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                     </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Email *</label>
+                            <input
+                              type="email"
+                              placeholder="client@example.com"
+                              value={formData.customerEmail}
+                              onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <h1 style={{ fontSize: '3rem', fontWeight: 300, margin: 0, textAlign: 'right' }}>INVOICE</h1>
-                    <p style={{ fontSize: '1.2rem', opacity: 0.9, textAlign: 'right', marginTop: '0.5rem' }}>{previewInvoiceTag}</p>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Phone</label>
+                            <input
+                              type="tel"
+                              placeholder="+1 (555) 123-4567"
+                              value={formData.customerPhone}
+                              onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                   </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Address</label>
+                            <input
+                              type="text"
+                              placeholder="123 Main Street"
+                              value={formData.customerAddress}
+                              onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                 </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">City</label>
+                            <input
+                              type="text"
+                              placeholder="City"
+                              value={formData.customerCity}
+                              onChange={(e) => updateCustomerField('customerCity', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
               </div>
 
-              {/* Invoice Details Section - EXACT PDF Template Match */}
-              <div 
-                style={{
-                  background: '#f8fafc',
-                  padding: '1.5rem',
-                  borderRadius: '8px',
-                  marginBottom: '1.5rem'
-                }}
-              >
-                <h2 
-                  style={{
-                    fontSize: '1.1rem',
-                    fontWeight: 600,
-                    color: '#10b981',
-                    marginBottom: '1rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px'
-                  }}
-                >
-                  Invoice Details
-                </h2>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
                   <div>
-                    <h3 style={{ color: '#10b981', marginBottom: '1rem' }}>Bill To:</h3>
-                    {selectedCustomer ? (
-                      <p style={{ margin: '0.5rem 0' }}>
-                        <strong>{selectedCustomer.name}</strong><br />
-                        {selectedCustomer.email}<br />
-                        {selectedCustomer.address && <>{selectedCustomer.address}<br /></>}
-                      </p>
-                    ) : (
-                      <p style={{ margin: '0.5rem 0', color: '#64748b' }}>
-                        <strong>No customer selected</strong><br />
-                        Please select a customer
-                      </p>
-                    )}
+                            <label className="text-sm font-medium text-foreground mb-2 block">State</label>
+                            <input
+                              type="text"
+                              placeholder="State"
+                              value={formData.customerState}
+                              onChange={(e) => updateCustomerField('customerState', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ marginBottom: '1rem' }}>
-                      <strong>Issue Date:</strong> {formatDate(new Date(), 'display')}
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code</label>
+                            <input
+                              type="text"
+                              placeholder="12345"
+                              value={formData.customerZipCode}
+                              onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                      <strong>Due Date:</strong> {formData.dueDate ? formatDate(formData.dueDate, 'display') : 'N/A'}
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Country</label>
+                            <input
+                              type="text"
+                              placeholder="Country"
+                              value={formData.customerCountry}
+                              onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                      <strong>Payment Terms:</strong> Net 30
                     </div>
-                    <div style={{ marginBottom: '1rem' }}>
-                      <strong>Status:</strong> 
-                      <span 
+                      </div>
+                    </motion.div>
+
+                    {/* Invoice Details */}
+                    <motion.div 
+                      className="bg-card border border-border rounded-xl"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.2 }}
+                    >
+                      <div className="flex items-center space-x-3 p-4">
+                        <FileText className="w-5 h-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+                      </div>
+                      
+                      <div className="p-6 pt-0">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Due Date</label>
+                            <div className="relative" data-date-picker>
+                              <button
+                                type="button"
+                                onClick={() => setShowDatePicker(!showDatePicker)}
+                                className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                              >
+                                <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
+                                <Calendar className="w-4 h-4 text-muted-foreground" />
+                              </button>
+                              
+                              <AnimatePresence>
+                                {showDatePicker && (
+                                  <motion.div
+                                    initial={{ opacity: 0, y: -8 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -8 }}
+                                    transition={{ duration: 0.2, ease: 'easeInOut' }}
+                                    className="absolute z-[9999] mt-1 bg-card border border-border rounded-lg shadow-lg p-4 min-w-[280px]"
                         style={{
-                          background: '#f59e0b',
-                          color: 'white',
-                          padding: '0.25rem 0.75rem',
-                          borderRadius: '20px',
-                          fontSize: '0.875rem',
-                          textTransform: 'uppercase',
-                          marginLeft: '0.5rem'
-                        }}
-                      >
-                        draft
-                      </span>
+                                      top: '100%',
+                                      left: '0',
+                                      right: 'auto'
+                                    }}
+                                  >
+                                    <CalendarPicker 
+                                      selectedDate={formData.dueDate}
+                                      onDateSelect={handleDateSelect}
+                                    />
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
                     </div>
                   </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Notes</label>
+                            <input
+                              type="text"
+                              value={formData.notes}
+                              onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                              placeholder="Optional notes..."
+                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            />
                 </div>
               </div>
+                      </div>
+                    </motion.div>
 
-              {/* Line Items Section - EXACT PDF Template Match */}
-              <div 
-                style={{
-                  background: '#f8fafc',
-                  padding: '1.5rem',
-                  borderRadius: '8px',
-                  marginBottom: '1.5rem'
-                }}
-              >
-                <h2 
-                  style={{
-                    fontSize: '1.1rem',
-                    fontWeight: 600,
-                    color: '#10b981',
-                    marginBottom: '1rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px'
-                  }}
-                >
-                  Items & Services
-                </h2>
-                <table 
-                  style={{
-                    width: '100%',
-                    borderCollapse: 'collapse',
-                    margin: '1rem 0'
-                  }}
-                >
-                  <thead>
-                    <tr>
-                      <th 
-                        style={{
-                          background: '#10b981',
-                          color: 'white',
-                          padding: '1rem',
-                          textAlign: 'left',
-                          fontWeight: 500
-                        }}
-                      >
-                        #
-                      </th>
-                      <th 
-                        style={{
-                          background: '#10b981',
-                          color: 'white',
-                          padding: '1rem',
-                          textAlign: 'left',
-                          fontWeight: 500
-                        }}
-                      >
-                        Description
-                      </th>
-                      <th 
-                        style={{
-                          background: '#10b981',
-                          color: 'white',
-                          padding: '1rem',
-                          textAlign: 'left',
-                          fontWeight: 500
-                        }}
-                      >
-                        Quantity
-                      </th>
-                      <th 
-                        style={{
-                          background: '#10b981',
-                          color: 'white',
-                          padding: '1rem',
-                          textAlign: 'left',
-                          fontWeight: 500
-                        }}
-                      >
-                        Unit Price
-                      </th>
-                      <th 
-                        style={{
-                          background: '#10b981',
-                          color: 'white',
-                          padding: '1rem',
-                          textAlign: 'left',
-                          fontWeight: 500
-                        }}
-                      >
-                        Amount
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                    {/* Line Items */}
+                    <motion.div 
+                      className="bg-card border border-border rounded-xl overflow-hidden"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.3 }}
+                    >
+                      <div className="flex items-center space-x-3 p-4">
+                        <ShoppingCart className="w-5 h-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+                      </div>
+                      
+                      <div className="p-6 pt-0">
+                        {/* Quick Add Templates */}
+                        <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
+                          <div className="text-sm font-medium text-foreground mb-2">Quick Add Common Items:</div>
+                          <div className="flex flex-wrap gap-2">
+                            {workItemTemplates.map((template, index) => (
+                              <button
+                                key={index}
+                                type="button"
+                                onClick={() => addTemplateItem(template)}
+                                className="px-3 py-1 text-xs bg-muted hover:bg-bg-hover text-muted-foreground rounded-lg border border-border transition-colors"
+                              >
+                                {template.description}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        {/* Line Items Table */}
+                        <div className="space-y-3">
+                          {/* Table Header */}
+                          <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
+                            <div className="col-span-5">Description</div>
+                            <div className="col-span-2">Hours</div>
+                            <div className="col-span-2">Rate/Price</div>
+                            <div className="col-span-2">Amount</div>
+                            <div className="col-span-1">Tax</div>
+                          </div>
+
+                          {/* Line Items */}
                     <AnimatePresence mode="popLayout">
                       {formData.lineItems.map((item, index) => (
-                        <motion.tr 
+                              <motion.div 
                           key={item.id}
                           layout
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
+                                initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ 
                             opacity: 0, 
-                            x: -50, 
-                            transition: { duration: 0.15 }
-                          }}
-                          transition={{ duration: 0.15 }}
-                          style={{ background: '#f1f5f9' }}
-                        >
-                          <td style={{ padding: '1rem', borderBottom: '1px solid #e2e8f0' }}>
-                            {index + 1}
-                          </td>
-                          <td style={{ padding: '1rem', borderBottom: '1px solid #e2e8f0' }}>
-                            {item.description || `Item ${index + 1}`}
-                          </td>
-                          <td style={{ padding: '1rem', borderBottom: '1px solid #e2e8f0' }}>
-                            {item.quantity}
-                          </td>
-                          <td style={{ padding: '1rem', borderBottom: '1px solid #e2e8f0' }}>
-                            {getCurrencySymbol(formData.currency)}{item.rate.toFixed(2)}
-                          </td>
-                          <td style={{ padding: '1rem', borderBottom: '1px solid #e2e8f0' }}>
-                            {getCurrencySymbol(formData.currency)}{item.amount.toFixed(2)}
-                          </td>
-                        </motion.tr>
-                      ))}
-                    </AnimatePresence>
-                  </tbody>
-                </table>
+                                  x: -100, 
+                                  scale: 0.95,
+                                  transition: { duration: 0.2 }
+                                }}
+                                transition={{ duration: 0.2 }}
+                                className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
+                                  activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover pt-4 pb-1 px-4'
+                                }`}
+                                onClick={() => setActiveItemId(item.id)}
+                              >
+                                {/* Description */}
+                                <div className="col-span-5">
+                                  <input
+                                    type="text"
+                                    placeholder="What work was completed?"
+                                    value={item.description}
+                                    onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                                    className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                  />
               </div>
 
-              {/* Totals Section - EXACT PDF Template Match */}
-              <div 
-                style={{
-                  background: '#10b981',
-                  color: 'white',
-                  padding: '1.5rem',
-                  borderRadius: '8px',
-                  marginTop: '2rem'
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                  <span>Subtotal:</span>
-                  <span>{getCurrencySymbol(formData.currency)}{totals.subtotal.toFixed(2)}</span>
+                                {/* Hours */}
+                                <div className="col-span-2">
+                                  <input
+                                    type="number"
+                                    step="0.25"
+                                    min="0"
+                                    placeholder="Hours"
+                                    value={item.quantity}
+                                    onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                                    disabled={item.mode !== 'hourly'}
+                                    className={`bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                  />
                 </div>
                 
-                {totals.taxAmount > 0 && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-                    <span>Tax:</span>
-                    <span>{getCurrencySymbol(formData.currency)}{totals.taxAmount.toFixed(2)}</span>
+                                {/* Rate */}
+                                <div className="relative col-span-2">
+                                  <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
+                                    value={item.rate}
+                                    onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
+                                    className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                  />
                   </div>
-                )}
-                
-                <div 
-                  style={{ 
-                    borderTop: '2px solid rgba(255,255,255,0.3)', 
-                    paddingTop: '1rem', 
-                    marginTop: '1rem' 
-                  }}
-                >
-                  <div 
-                    style={{ 
-                      display: 'flex', 
-                      justifyContent: 'space-between',
-                      fontSize: '1.5rem',
-                      fontWeight: 600
-                    }}
-                  >
-                    <span>Total:</span>
-                    <span>{getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
+
+                                {/* Amount */}
+                                <div className="col-span-2">
+                                  <div className="px-3 py-2 text-sm text-primary font-medium bg-secondary rounded-lg">
+                                    {getCurrencySymbol(formData.currency)}{item.amount.toFixed(2)}
+                                  </div>
+                                </div>
+
+                                {/* Tax & Actions */}
+                                <div className="col-span-1 flex flex-col items-center space-y-2">
+                                  <input
+                                    type="checkbox"
+                                    checked={item.tax}
+                                    onChange={(e) => updateLineItem(item.id, 'tax', e.target.checked)}
+                                    className="rounded border-border bg-secondary text-primary focus:ring-primary focus:ring-offset-0"
+                                    title="Apply tax to this item"
+                                  />
+
+                                  {formData.lineItems.length > 1 && (
+                                    <button
+                                      type="button"
+                                      onClick={() => removeLineItem(item.id)}
+                                      className="text-red-400 hover:text-red-300 p-1 rounded transition-colors"
+                                      title="Remove this item"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  )}
+                                </div>
+
+                                {/* Inline controls (only under active item) */}
+                                <AnimatePresence initial={false}>
+                                  {activeItemId === item.id && (
+                                    <motion.div
+                                      className="col-span-12 mt-3"
+                                      initial={{ height: 0, opacity: 0, y: -8 }}
+                                      animate={{ height: 'auto', opacity: 1, y: 0 }}
+                                      exit={{ height: 0, opacity: 0, y: -8 }}
+                                      transition={{ duration: 0.25, ease: 'easeInOut' }}
+                                    >
+                                      <div className="flex items-center justify-between p-1">
+                                        <div className="flex items-center bg-card rounded-full border border-border p-1">
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              if (item.mode !== 'hourly') toggleItemMode(item.id);
+                                            }}
+                                            className={`px-3 py-1 text-xs rounded-full transition-colors ${
+                                              item.mode === 'hourly' ? 'bg-primary/20 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground'
+                                            }`}
+                                          >
+                                            Hourly
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              if (item.mode !== 'fixed') toggleItemMode(item.id);
+                                            }}
+                                            className={`ml-1 px-3 py-1 text-xs rounded-full transition-colors ${
+                                              item.mode === 'fixed' ? 'bg-primary/20 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground'
+                                            }`}
+                                          >
+                                            Fixed price
+                                          </button>
                   </div>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            addLineItem();
+                                          }}
+                                          className="btn btn-primary btn-sm flex items-center space-x-2"
+                                        >
+                                          <Plus className="h-4 w-4" />
+                                          <span>Add Item</span>
+                                        </button>
                 </div>
+                                    </motion.div>
+                                  )}
+                                </AnimatePresence>
+                              </motion.div>
+                            ))}
+                          </AnimatePresence>
               </div>
 
-              {/* Notes Section - EXACT PDF Template Match */}
-              {formData.notes && (
-                <div 
-                  style={{
-                    background: '#f8fafc',
-                    padding: '1.5rem',
-                    borderRadius: '8px',
-                    marginBottom: '1.5rem'
-                  }}
-                >
-                  <h2 
-                    style={{
-                      fontSize: '1.1rem',
-                      fontWeight: 600,
-                      color: '#10b981',
-                      marginBottom: '1rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px'
-                    }}
-                  >
-                    Notes
-                  </h2>
-                  <p>{formData.notes}</p>
+                        {/* Summary */}
+                        <div className="mt-4 p-3 bg-secondary rounded-lg border border-border">
+                          <div className="flex justify-between items-center text-sm">
+                            <span className="text-muted-foreground">Total Items: {formData.lineItems.length}</span>
+                            <span className="text-muted-foreground">Subtotal: {getCurrencySymbol(formData.currency)}{totals.subtotal.toFixed(2)}</span>
+                            {totals.taxAmount > 0 && (
+                              <span className="text-muted-foreground">Tax: {getCurrencySymbol(formData.currency)}{totals.taxAmount.toFixed(2)}</span>
+                            )}
+                            <span className="text-primary font-semibold">Total: {getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    {/* Action Buttons */}
+                    <div className="flex space-x-4">
+                      <button
+                        type="button"
+                        onClick={handleSaveDraft}
+                        disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                        className="btn btn-outline btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0"
+                        style={{ outline: 'none', boxShadow: 'none' }}
+                      >
+                        {saving ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
+                        ) : (
+                          <Save className="h-4 w-4" />
+                        )}
+                        <span>{saving ? 'Saving...' : 'Save Draft'}</span>
+                      </button>
+                      
+                      <button
+                        type="button"
+                        onClick={handleSaveAndSend}
+                        disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                        className="btn btn-primary btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {saving ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        ) : (
+                          <Send className="h-4 w-4" />
+                        )}
+                        <span>{saving ? 'Sending...' : 'Save & Send'}</span>
+                      </button>
                 </div>
+                  </div>
+                </div>
+              ) : (
+                <InvoiceLivePreview
+                  invoice={convertToInvoiceFormat()}
+                  companySettings={companySettings}
+                  formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
+                />
               )}
+            </div>
+          )}
+        </div>
 
-              {/* Footer - EXACT PDF Template Match */}
-              <div 
-                style={{
-                  textAlign: 'center',
-                  marginTop: '3rem',
-                  padding: '2rem',
-                  borderTop: '2px solid #e2e8f0',
-                  color: '#64748b'
-                }}
-              >
-                <p>Thank you for your business!</p>
-                <p style={{ fontSize: '0.875rem', opacity: 0.8 }}>
-                  This invoice was generated electronically on {formatDate(new Date(), 'display')}
-                </p>
+        {/* Keyboard Shortcuts Help */}
+        <div className="fixed bottom-6 left-6 card-modern px-4 py-2 text-sm opacity-0 hover:opacity-100 transition-opacity duration-300">
+          <div className="font-medium mb-1 text-foreground">Keyboard Shortcuts</div>
+          <div className="space-y-1 text-xs text-muted-foreground">
+            <div>Ctrl+S: Save Draft</div>
+            <div>Ctrl+Enter: Save & Send</div>
+            <div>Ctrl+P: Toggle Preview</div>
+          </div>
+        </div>
+
+        {/* Validation Errors Toast */}
+        <AnimatePresence>
+          {Object.keys(validationErrors).length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
+              className="fixed bottom-6 right-6 bg-destructive border border-destructive text-destructive-foreground px-4 py-3 rounded-lg max-w-sm"
+            >
+              <div className="flex items-start space-x-2">
+                <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                <div>
+                  <h4 className="font-medium">Please fix the following errors:</h4>
+                  <ul className="mt-1 text-sm space-y-1">
+                    {Object.entries(validationErrors).map(([field, error]) => (
+                      <li key={field}>• {error}</li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </motion.div>
           )}
-        </div>
+        </AnimatePresence>
       </div>
     </Layout>
   );

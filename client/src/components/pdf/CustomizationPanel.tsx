@@ -65,29 +65,29 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+    <div className="bg-card rounded-lg shadow-sm border border-border p-6">
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-semibold text-gray-900">Customize Template</h2>
-          <p className="text-gray-600">Make it uniquely yours</p>
+          <h2 className="text-2xl font-semibold text-foreground">Customize Template</h2>
+          <p className="text-muted-foreground">Make it uniquely yours</p>
         </div>
         <div className="flex space-x-3">
           <button
             onClick={resetToDefaults}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors duration-200"
+            className="px-4 py-2 text-sm font-medium text-foreground bg-muted border border-border rounded-lg hover:bg-muted/80 transition-colors duration-200"
           >
             Reset
           </button>
           <button
             onClick={onPreview}
-            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors duration-200"
+            className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors duration-200"
           >
             Preview
           </button>
           <button
             onClick={() => setShowSaveModal(true)}
-            className="px-4 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200"
+            className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors duration-200"
           >
             Save Template
           </button>
@@ -95,15 +95,15 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
       </div>
 
       {/* Section Navigation */}
-      <div className="flex space-x-1 bg-gray-100 p-1 rounded-lg mb-6">
+      <div className="flex space-x-1 bg-muted p-1 rounded-lg mb-6">
         {sections.map((section) => (
           <button
             key={section.id}
             onClick={() => setActiveSection(section.id)}
             className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200 ${
               activeSection === section.id
-                ? 'bg-white text-blue-600 shadow-sm border border-gray-200'
-                : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                ? 'bg-card text-primary shadow-sm border border-border'
+                : 'text-muted-foreground hover:text-foreground hover:bg-background'
             }`}
           >
             <span className="mr-2">{section.icon}</span>
@@ -117,11 +117,11 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
         {/* Colors Section */}
         {activeSection === 'colors' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">Color Scheme</h3>
+            <h3 className="text-lg font-medium text-foreground">Color Scheme</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Primary Color
                 </label>
                 <div className="flex items-center space-x-3">
@@ -129,21 +129,21 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                     type="color"
                     value={customization.primaryColor}
                     onChange={(e) => updateCustomization({ primaryColor: e.target.value })}
-                    className="w-12 h-10 border border-gray-300 rounded-lg cursor-pointer"
+                    className="w-12 h-10 border border-border rounded-lg cursor-pointer"
                   />
                   <input
                     type="text"
                     value={customization.primaryColor}
                     onChange={(e) => updateCustomization({ primaryColor: e.target.value })}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="flex-1 px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                     placeholder="#3B82F6"
                   />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Used for headers and accents</p>
+                <p className="text-xs text-muted-foreground mt-1">Used for headers and accents</p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Secondary Color
                 </label>
                 <div className="flex items-center space-x-3">
@@ -151,23 +151,23 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                     type="color"
                     value={customization.secondaryColor}
                     onChange={(e) => updateCustomization({ secondaryColor: e.target.value })}
-                    className="w-12 h-10 border border-gray-300 rounded-lg cursor-pointer"
+                    className="w-12 h-10 border border-border rounded-lg cursor-pointer"
                   />
                   <input
                     type="text"
                     value={customization.secondaryColor}
                     onChange={(e) => updateCustomization({ secondaryColor: e.target.value })}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="flex-1 px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                     placeholder="#6B7280"
                   />
                 </div>
-                <p className="text-xs text-gray-500 mt-1">Used for borders and subtle elements</p>
+                <p className="text-xs text-muted-foreground mt-1">Used for borders and subtle elements</p>
               </div>
             </div>
 
             {/* Color Presets */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Quick Color Presets
               </label>
               <div className="grid grid-cols-5 gap-2">
@@ -184,7 +184,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                       primaryColor: preset.primary,
                       secondaryColor: preset.secondary
                     })}
-                    className="p-2 text-xs border border-gray-200 rounded-lg hover:border-gray-300 transition-colors duration-200"
+                    className="p-2 text-xs border border-gray-200 rounded-lg hover:border-border transition-colors duration-200"
                   >
                     <div className="flex items-center space-x-1 mb-1">
                       <div 
@@ -207,17 +207,17 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
         {/* Typography Section */}
         {activeSection === 'typography' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">Typography</h3>
+            <h3 className="text-lg font-medium text-foreground">Typography</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Font Family
                 </label>
                 <select
                   value={customization.fontFamily}
                   onChange={(e) => updateCustomization({ fontFamily: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                 >
                   <option value="Inter">Inter - Modern & Clean</option>
                   <option value="Roboto">Roboto - Professional</option>
@@ -227,13 +227,13 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Font Size
                 </label>
                 <select
                   value={customization.fontSize}
                   onChange={(e) => updateCustomization({ fontSize: e.target.value as any })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                 >
                   <option value="small">Small (12px)</option>
                   <option value="medium">Medium (14px)</option>
@@ -244,7 +244,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
 
             {/* Font Preview */}
             <div className="p-4 bg-gray-50 rounded-lg">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-foreground mb-2">
                 Preview
               </label>
               <div 
@@ -264,7 +264,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
         {/* Logo Section */}
         {activeSection === 'logo' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">Logo Settings</h3>
+            <h3 className="text-lg font-medium text-foreground">Logo Settings</h3>
             
             <div className="space-y-4">
               <div className="flex items-center space-x-3">
@@ -273,9 +273,9 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   id="showLogo"
                   checked={customization.showLogo}
                   onChange={(e) => updateCustomization({ showLogo: e.target.checked })}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-border rounded focus:ring-primary"
                 />
-                <label htmlFor="showLogo" className="text-sm font-medium text-gray-700">
+                <label htmlFor="showLogo" className="text-sm font-medium text-foreground">
                   Show company logo
                 </label>
               </div>
@@ -284,13 +284,13 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                 <>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Logo Position
                       </label>
                       <select
                         value={customization.logoPosition}
                         onChange={(e) => updateCustomization({ logoPosition: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                       >
                         <option value="left">Left</option>
                         <option value="center">Center</option>
@@ -299,13 +299,13 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Logo Size
                       </label>
                       <select
                         value={customization.logoSize}
                         onChange={(e) => updateCustomization({ logoSize: e.target.value as any })}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                       >
                         <option value="small">Small (60px)</option>
                         <option value="medium">Medium (80px)</option>
@@ -315,15 +315,15 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   </div>
 
                   {/* Logo Upload */}
-                  <div className="p-4 border-2 border-dashed border-gray-300 rounded-lg text-center">
+                  <div className="p-4 border-2 border-dashed border-border rounded-lg text-center">
                     <div className="text-4xl mb-2">📁</div>
-                    <p className="text-sm text-gray-600 mb-2">
+                    <p className="text-sm text-muted-foreground mb-2">
                       Drag and drop your logo here, or click to browse
                     </p>
                     <button className="px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-colors duration-200">
                       Choose File
                     </button>
-                    <p className="text-xs text-gray-500 mt-2">
+                    <p className="text-xs text-muted-foreground mt-2">
                       PNG, JPG, or SVG up to 2MB
                     </p>
                   </div>
@@ -336,7 +336,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
         {/* Layout Section */}
         {activeSection === 'layout' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">Layout Options</h3>
+            <h3 className="text-lg font-medium text-foreground">Layout Options</h3>
             
             <div className="space-y-3">
               {[
@@ -351,13 +351,13 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                     id={option.id}
                     checked={customization[option.id as keyof TemplateCustomization] as boolean}
                     onChange={(e) => updateCustomization({ [option.id]: e.target.checked })}
-                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-1"
+                    className="w-4 h-4 text-blue-600 border-border rounded focus:ring-primary mt-1"
                   />
                   <div>
-                    <label htmlFor={option.id} className="text-sm font-medium text-gray-700">
+                    <label htmlFor={option.id} className="text-sm font-medium text-foreground">
                       {option.label}
                     </label>
-                    <p className="text-xs text-gray-500">{option.description}</p>
+                    <p className="text-xs text-muted-foreground">{option.description}</p>
                   </div>
                 </div>
               ))}
@@ -368,11 +368,11 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
         {/* Footer Section */}
         {activeSection === 'footer' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">Footer Settings</h3>
+            <h3 className="text-lg font-medium text-foreground">Footer Settings</h3>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Custom Footer Text
                 </label>
                 <textarea
@@ -380,7 +380,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   onChange={(e) => updateCustomization({ customFooterText: e.target.value })}
                   placeholder="Enter custom footer text..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                 />
               </div>
 
@@ -395,13 +395,13 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                       id={option.id}
                       checked={customization[option.id as keyof TemplateCustomization] as boolean}
                       onChange={(e) => updateCustomization({ [option.id]: e.target.checked })}
-                      className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 mt-1"
+                      className="w-4 h-4 text-blue-600 border-border rounded focus:ring-primary mt-1"
                     />
                     <div>
-                      <label htmlFor={option.id} className="text-sm font-medium text-gray-700">
+                      <label htmlFor={option.id} className="text-sm font-medium text-foreground">
                         {option.label}
                       </label>
-                      <p className="text-xs text-gray-500">{option.description}</p>
+                      <p className="text-xs text-muted-foreground">{option.description}</p>
                     </div>
                   </div>
                 ))}
@@ -413,11 +413,11 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
         {/* Watermark Section */}
         {activeSection === 'watermark' && (
           <div className="space-y-4">
-            <h3 className="text-lg font-medium text-gray-900">Draft Watermark</h3>
+            <h3 className="text-lg font-medium text-foreground">Draft Watermark</h3>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Watermark Text
                 </label>
                 <input
@@ -425,13 +425,13 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   value={customization.watermarkText}
                   onChange={(e) => updateCustomization({ watermarkText: e.target.value })}
                   placeholder="DRAFT"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                 />
-                <p className="text-xs text-gray-500 mt-1">Leave empty to disable watermark</p>
+                <p className="text-xs text-muted-foreground mt-1">Leave empty to disable watermark</p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Watermark Opacity: {customization.watermarkOpacity}%
                 </label>
                 <input
@@ -442,7 +442,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   onChange={(e) => updateCustomization({ watermarkOpacity: parseInt(e.target.value) })}
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider"
                 />
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-xs text-muted-foreground mt-1">
                   <span>Transparent</span>
                   <span>Opaque</span>
                 </div>
@@ -451,7 +451,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
               {/* Watermark Preview */}
               {customization.watermarkText && (
                 <div className="p-4 bg-gray-50 rounded-lg relative overflow-hidden">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-foreground mb-2">
                     Preview
                   </label>
                   <div className="text-center">
@@ -473,11 +473,11 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
       {showSaveModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">Save Custom Template</h3>
+            <h3 className="text-lg font-medium text-foreground mb-4">Save Custom Template</h3>
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Template Name
                 </label>
                 <input
@@ -485,12 +485,12 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   value={customTemplateName}
                   onChange={(e) => setCustomTemplateName(e.target.value)}
                   placeholder="My Custom Template"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
                   Description
                 </label>
                 <textarea
@@ -498,7 +498,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   onChange={(e) => setCustomTemplateDescription(e.target.value)}
                   placeholder="Describe your custom template..."
                   rows={3}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full px-3 py-2 bg-background border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-foreground"
                 />
               </div>
             </div>
@@ -506,7 +506,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
             <div className="flex space-x-3 mt-6">
               <button
                 onClick={() => setShowSaveModal(false)}
-                className="flex-1 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-lg hover:bg-gray-200 transition-colors duration-200"
+                className="flex-1 px-4 py-2 text-sm font-medium text-foreground bg-gray-100 border border-border rounded-lg hover:bg-gray-200 transition-colors duration-200"
               >
                 Cancel
               </button>

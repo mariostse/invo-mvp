@@ -10,14 +10,8 @@ const sequelize = require('./config/sequelize');
 const passport = require('./config/passport');
 const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
-const customerRoutes = require('./routes/customers');
 const invoiceRoutes = require('./routes/invoices');
-const emailRoutes = require('./routes/email');
-const paymentRoutes = require('./routes/payments');
-const reportRoutes = require('./routes/reports');
 const companyRoutes = require('./routes/company');
-// const templateRoutes = require('./routes/templates'); // TypeScript file - not available in JS server
-const { initializeReminderSchedules } = require('./services/reminderService');
 // Email service import (robust across TS/JS)
 let EmailService;
 try {
@@ -103,13 +97,8 @@ sequelize.authenticate()
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api/customers', customerRoutes);
 app.use('/api/invoices', invoiceRoutes);
-app.use('/api/email', emailRoutes);
-app.use('/api/payments', paymentRoutes);
-app.use('/api/reports', reportRoutes);
 app.use('/api/company', companyRoutes);
-// app.use('/api/templates', templateRoutes); // TypeScript routes not available
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
