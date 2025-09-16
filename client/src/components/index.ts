@@ -23,7 +23,6 @@ export { default as CalculationSummary } from './invoices/CalculationSummary';
 // PDF Components
 export { default as PDFPreviewModal } from './pdf/PDFPreviewModal';
 export { default as CustomizationPanel } from './pdf/CustomizationPanel';
-export { default as TemplateSelector } from './pdf/TemplateSelector';
 
 // Layout Components
 export { default as Layout } from './NewLayout';

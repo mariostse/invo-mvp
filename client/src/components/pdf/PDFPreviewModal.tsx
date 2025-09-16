@@ -1,12 +1,31 @@
 import React, { useState, useEffect } from 'react';
-import { TemplateCustomization } from '../../types/template';
+
+interface Customization {
+  primaryColor: string;
+  secondaryColor: string;
+  fontFamily: string;
+  fontSize: string;
+  logoPosition: string;
+  logoSize: string;
+  showLogo: boolean;
+  showTaxNumber: boolean;
+  showPaymentTerms: boolean;
+  showNotes: boolean;
+  showItemCodes: boolean;
+  showCompanyAddress: boolean;
+  customFooterText: string;
+  showWebsite: boolean;
+  showContactInfo: boolean;
+  watermarkText: string;
+  watermarkOpacity: number;
+}
 
 interface PDFPreviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   invoiceId: string;
   templateId: string;
-  customization: TemplateCustomization;
+  customization: Customization;
 }
 
 interface PreviewData {

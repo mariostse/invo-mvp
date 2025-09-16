@@ -541,13 +541,6 @@ const Invoices = () => {
               <Download className="h-4 w-4" />
               <span>Export Invoices</span>
             </button>
-            <Link
-              to="/invoices/test"
-              className="btn btn-outline btn-sm flex items-center space-x-2 bg-yellow-600 hover:bg-yellow-700 border-yellow-600 hover:border-yellow-700 text-white"
-            >
-              <span>🧪</span>
-              <span>Test Editors</span>
-            </Link>
             <button
               onClick={() => {
                 console.log('Refresh button clicked, loading state:', loading);
@@ -560,7 +553,7 @@ const Invoices = () => {
               <span>Refresh</span>
             </button>
             <Link
-              to="/invoices/new"
+              to="/"
               className="btn btn-primary btn-sm flex items-center space-x-2"
             >
               <Plus className="h-4 w-4" />
@@ -569,442 +562,164 @@ const Invoices = () => {
           </div>
         </PageHeader>
 
-          {/* Search and Filters */}
-          <motion.div 
-            className="bg-card rounded-lg border border-border p-4 mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
-              {/* Search */}
-              <div className="flex-1 max-w-md">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <input
-                    type="text"
-                    placeholder="Search invoices, customers, or invoice numbers..."
-                    value={searchInput}
-                    onChange={(e) => {
-                      console.log('Search input changed to:', e.target.value);
-                      setSearchInput(e.target.value);
-                    }}
-                    className="w-full pl-10 pr-4 py-2 border border-border rounded-full text-sm text-foreground focus:outline-none focus:border-primary"
-                    style={{ backgroundColor: '#4A5568' }}
-                  />
-                </div>
+        {/* Filters and Search */}
+        <motion.div 
+          className="bg-card rounded-lg border border-border p-4 mb-6"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, delay: 0.2 }}
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+            {/* Search */}
+            <div className="flex-1 max-w-md">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  placeholder="Search invoices, customers, or invoice numbers..."
+                  value={searchInput}
+                  onChange={(e) => {
+                    console.log('Search input changed to:', e.target.value);
+                    setSearchInput(e.target.value);
+                  }}
+                  className="w-full pl-10 pr-4 py-2 border border-border rounded-full text-sm text-foreground focus:outline-none focus:border-primary"
+                  style={{ backgroundColor: '#4A5568' }}
+                />
               </div>
+            </div>
 
-              {/* Filters */}
-              <div className="flex items-center space-x-4">
-                {/* Status Filter Dropdown */}
-                <div className="relative" data-dropdown>
-                  <button
-                    onClick={() => {
-                      setShowStatusDropdown(!showStatusDropdown);
-                      setShowSortDropdown(false); // Close other dropdown
-                    }}
-                    className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
-                    style={{ outline: 'none', boxShadow: 'none' }}
-                  >
-                    <span className="text-sm">{getStatusDisplayText(statusFilter)}</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  
-                  <AnimatePresence>
-                    {showStatusDropdown && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                        className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[120px]"
-                      >
-                        {[
-                          { value: 'all', label: 'All Status' },
-                          { value: 'Draft', label: 'Draft' },
-                          { value: 'Sent', label: 'Sent' },
-                          { value: 'Paid', label: 'Paid' },
-                          { value: 'Overdue', label: 'Overdue' },
-                          { value: 'Cancelled', label: 'Cancelled' }
-                        ].map((option) => (
-                          <button
-                            key={option.value}
-                            onClick={() => {
-                              setStatusFilter(option.value);
-                              setShowStatusDropdown(false);
-                            }}
-                            className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                              statusFilter === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                            }`}
-                            style={{ backgroundColor: statusFilter === option.value ? undefined : '#4A5568' }}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* Sort Dropdown */}
-                <div className="relative" data-dropdown>
-                  <button
-                    onClick={() => {
-                      setShowSortDropdown(!showSortDropdown);
-                      setShowStatusDropdown(false); // Close other dropdown
-                    }}
-                    className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
-                    style={{ outline: 'none', boxShadow: 'none' }}
-                  >
-                    <span className="text-sm">{getSortDisplayText(sortBy, sortOrder)}</span>
-                    <ChevronDown className="w-3 h-3" />
-                  </button>
-                  
-                  <AnimatePresence>
-                    {showSortDropdown && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        transition={{ duration: 0.2 }}
-                        className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[160px]"
-                      >
-                        {[
-                          { value: 'createdAt-DESC', label: 'Newest First' },
-                          { value: 'createdAt-ASC', label: 'Oldest First' },
-                          { value: 'dueDate-ASC', label: 'Due Date (Earliest)' },
-                          { value: 'dueDate-DESC', label: 'Due Date (Latest)' },
-                          { value: 'total-DESC', label: 'Amount (High to Low)' },
-                          { value: 'total-ASC', label: 'Amount (Low to High)' },
-                          { value: 'status-ASC', label: 'Status (A-Z)' },
-                          { value: 'invoiceNumber-ASC', label: 'Invoice # (A-Z)' }
-                        ].map((option) => (
-                          <button
-                            key={option.value}
-                            onClick={() => {
-                              const [field, order] = option.value.split('-');
-                              setSortBy(field);
-                              setSortOrder(order);
-                              setShowSortDropdown(false);
-                            }}
-                            className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                              `${sortBy}-${sortOrder}` === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                            }`}
-                            style={{ backgroundColor: `${sortBy}-${sortOrder}` === option.value ? undefined : '#4A5568' }}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-
-                {/* View Mode Toggle */}
-                <div className="flex border border-border rounded-lg">
-                  <button
-                    onClick={() => setViewMode('grid')}
-                    className={`px-3 py-2 rounded-l-lg transition-colors ${
-                      viewMode === 'grid' 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-transparent text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <Grid3X3 className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={() => setViewMode('list')}
-                    className={`px-3 py-2 rounded-r-lg transition-colors ${
-                      viewMode === 'list' 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-transparent text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <List className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {/* Filter Button */}
+            {/* Filters */}
+            <div className="flex items-center space-x-4">
+              {/* Status Filter Dropdown */}
+              <div className="relative" data-dropdown>
                 <button
-                  onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                  className={`btn btn-outline btn-sm flex items-center space-x-2 focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 ${
-                    showAdvancedFilters ? 'border-primary text-primary' : ''
-                  }`}
+                  onClick={() => {
+                    setShowStatusDropdown(!showStatusDropdown);
+                    setShowSortDropdown(false); // Close other dropdown
+                  }}
+                  className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
                   style={{ outline: 'none', boxShadow: 'none' }}
                 >
-                  <Filter className="h-4 w-4" />
-                  <span>More Filters</span>
-                  {getActiveFiltersCount() > 0 && (
-                    <span className="bg-[#96ff01] text-gray-900 rounded-full px-1.5 py-0.5 text-xs font-medium">
-                      {getActiveFiltersCount()}
-                    </span>
-                  )}
-                  {showAdvancedFilters ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
+                  <span className="text-sm">{getStatusDisplayText(statusFilter)}</span>
+                  <ChevronDown className="w-3 h-3" />
                 </button>
+                
+                <AnimatePresence>
+                  {showStatusDropdown && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[120px]"
+                    >
+                      {[
+                        { value: 'all', label: 'All Status' },
+                        { value: 'Draft', label: 'Draft' },
+                        { value: 'Sent', label: 'Sent' },
+                        { value: 'Paid', label: 'Paid' },
+                        { value: 'Overdue', label: 'Overdue' },
+                        { value: 'Cancelled', label: 'Cancelled' }
+                      ].map((option) => (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            setStatusFilter(option.value);
+                            setShowStatusDropdown(false);
+                          }}
+                          className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                            statusFilter === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                          }`}
+                          style={{ backgroundColor: statusFilter === option.value ? undefined : '#4A5568' }}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-                {/* Clear Filters Button */}
-                {getActiveFiltersCount() > 0 && (
-                  <button
-                    onClick={clearFilters}
-                    className="btn btn-ghost btn-sm flex items-center space-x-2"
-                  >
-                    <X className="h-4 w-4" />
-                    <span>Clear</span>
-                  </button>
-                )}
+              {/* Sort Dropdown */}
+              <div className="relative" data-dropdown>
+                <button
+                  onClick={() => {
+                    setShowSortDropdown(!showSortDropdown);
+                    setShowStatusDropdown(false); // Close other dropdown
+                  }}
+                  className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
+                  style={{ outline: 'none', boxShadow: 'none' }}
+                >
+                  <span className="text-sm">{getSortDisplayText(sortBy, sortOrder)}</span>
+                  <ChevronDown className="w-3 h-3" />
+                </button>
+                
+                <AnimatePresence>
+                  {showSortDropdown && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[160px]"
+                    >
+                      {[
+                        { value: 'createdAt-DESC', label: 'Newest First' },
+                        { value: 'createdAt-ASC', label: 'Oldest First' },
+                        { value: 'dueDate-ASC', label: 'Due Date (Earliest)' },
+                        { value: 'dueDate-DESC', label: 'Due Date (Latest)' },
+                        { value: 'total-DESC', label: 'Amount (High to Low)' },
+                        { value: 'total-ASC', label: 'Amount (Low to High)' },
+                        { value: 'status-ASC', label: 'Status (A-Z)' },
+                        { value: 'invoiceNumber-ASC', label: 'Invoice # (A-Z)' }
+                      ].map((option) => (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            const [field, order] = option.value.split('-');
+                            setSortBy(field);
+                            setSortOrder(order);
+                            setShowSortDropdown(false);
+                          }}
+                          className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                            `${sortBy}-${sortOrder}` === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                          }`}
+                          style={{ backgroundColor: `${sortBy}-${sortOrder}` === option.value ? undefined : '#4A5568' }}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="flex border border-border rounded-lg">
+                <button
+                  onClick={() => setViewMode('grid')}
+                  className={`px-3 py-2 rounded-l-lg transition-colors ${
+                    viewMode === 'grid' 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'bg-transparent text-foreground hover:bg-muted'
+                  }`}
+                >
+                  <Grid3X3 className="h-4 w-4" />
+                </button>
+                <button
+                  onClick={() => setViewMode('list')}
+                  className={`px-3 py-2 rounded-r-lg transition-colors ${
+                    viewMode === 'list' 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'bg-transparent text-foreground hover:bg-muted'
+                  }`}
+                >
+                  <List className="h-4 w-4" />
+                </button>
               </div>
             </div>
-
-            {/* Invoice Summary Stats */}
-            <div className="flex items-center space-x-6 text-sm">
-              <span className="text-muted-foreground">{totalItems} invoice{totalItems !== 1 ? 's' : ''}</span>
-              {summaryStats && summaryStats.length > 0 && (
-                <div className="flex items-center space-x-6">
-                  {summaryStats.map((stat, index) => (
-                    <span key={index} className="flex items-center space-x-2">
-                      <span className="text-muted-foreground capitalize">{stat.status}:</span>
-                      <span className="font-medium text-foreground">{stat.totalCount}</span>
-                      <span className="text-[#96ff01] font-medium">
-                        ({formatCurrency(parseFloat(stat.totalAmount || 0))})
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </motion.div>
-
-            {/* Expandable Filters */}
-            <AnimatePresence>
-              {showAdvancedFilters && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden"
-                >
-                  <div className="mt-4 pt-4 border-t border-border">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      {/* Status Filter */}
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Status
-                        </label>
-                        <div className="relative" data-dropdown>
-                          <button
-                            onClick={() => {
-                              setShowStatusDropdown(!showStatusDropdown);
-                              setShowYearDropdown(false);
-                              setShowMonthDropdown(false);
-                            }}
-                            className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 w-full justify-between"
-                            style={{ outline: 'none', boxShadow: 'none' }}
-                          >
-                            <span className="text-sm">{getStatusDisplayText(statusFilter)}</span>
-                            <ChevronDown className="w-3 h-3" />
-                          </button>
-                          
-                          <AnimatePresence>
-                            {showStatusDropdown && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.2 }}
-                                className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[120px] w-full"
-                              >
-                                {[
-                                  { value: 'all', label: 'All Status' },
-                                  { value: 'Draft', label: 'Draft' },
-                                  { value: 'Sent', label: 'Sent' },
-                                  { value: 'Paid', label: 'Paid' },
-                                  { value: 'Overdue', label: 'Overdue' },
-                                  { value: 'Cancelled', label: 'Cancelled' }
-                                ].map((option) => (
-                                  <button
-                                    key={option.value}
-                                    onClick={() => {
-                                      setStatusFilter(option.value);
-                                      setShowStatusDropdown(false);
-                                    }}
-                                    className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                                      statusFilter === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                                    }`}
-                                    style={{ backgroundColor: statusFilter === option.value ? undefined : '#4A5568' }}
-                                  >
-                                    {option.label}
-                                  </button>
-                                ))}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </div>
-
-                      {/* Year Filter */}
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Year
-                        </label>
-                        <div className="relative" data-dropdown>
-                          <button
-                            onClick={() => {
-                              setShowYearDropdown(!showYearDropdown);
-                              setShowStatusDropdown(false);
-                              setShowMonthDropdown(false);
-                            }}
-                            className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 w-full justify-between"
-                            style={{ outline: 'none', boxShadow: 'none' }}
-                          >
-                            <span className="text-sm">{getYearDisplayText(yearFilter)}</span>
-                            <ChevronDown className="w-3 h-3" />
-                          </button>
-                          
-                          <AnimatePresence>
-                            {showYearDropdown && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.2 }}
-                                className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[100px] w-full"
-                              >
-                                {[
-                                  { value: 'all', label: 'All Years' },
-                                  { value: '2025', label: '2025' },
-                                  { value: '2024', label: '2024' },
-                                  { value: '2023', label: '2023' },
-                                  { value: '2022', label: '2022' }
-                                ].map((option) => (
-                                  <button
-                                    key={option.value}
-                                    onClick={() => {
-                                      setYearFilter(option.value);
-                                      setShowYearDropdown(false);
-                                    }}
-                                    className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                                      yearFilter === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                                    }`}
-                                    style={{ backgroundColor: yearFilter === option.value ? undefined : '#4A5568' }}
-                                  >
-                                    {option.label}
-                                  </button>
-                                ))}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </div>
-
-                      {/* Month Filter */}
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Month
-                        </label>
-                        <div className="relative" data-dropdown>
-                          <button
-                            onClick={() => {
-                              setShowMonthDropdown(!showMonthDropdown);
-                              setShowStatusDropdown(false);
-                              setShowYearDropdown(false);
-                            }}
-                            className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 w-full justify-between"
-                            style={{ outline: 'none', boxShadow: 'none' }}
-                          >
-                            <span className="text-sm">{getMonthDisplayText(monthFilter)}</span>
-                            <ChevronDown className="w-3 h-3" />
-                          </button>
-                          
-                          <AnimatePresence>
-                            {showMonthDropdown && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -10 }}
-                                transition={{ duration: 0.2 }}
-                                className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[120px] w-full"
-                              >
-                                {[
-                                  { value: 'all', label: 'All Months' },
-                                  { value: '01', label: 'January' },
-                                  { value: '02', label: 'February' },
-                                  { value: '03', label: 'March' },
-                                  { value: '04', label: 'April' },
-                                  { value: '05', label: 'May' },
-                                  { value: '06', label: 'June' },
-                                  { value: '07', label: 'July' },
-                                  { value: '08', label: 'August' },
-                                  { value: '09', label: 'September' },
-                                  { value: '10', label: 'October' },
-                                  { value: '11', label: 'November' },
-                                  { value: '12', label: 'December' }
-                                ].map((option) => (
-                                  <button
-                                    key={option.value}
-                                    onClick={() => {
-                                      setMonthFilter(option.value);
-                                      setShowMonthDropdown(false);
-                                    }}
-                                    className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                                      monthFilter === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                                    }`}
-                                    style={{ backgroundColor: monthFilter === option.value ? undefined : '#4A5568' }}
-                                  >
-                                    {option.label}
-                                  </button>
-                                ))}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </div>
-
-                      {/* Min Amount */}
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Min Amount
-                        </label>
-                        <div className="relative">
-                          <DollarSign className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <input
-                            type="number"
-                            placeholder="0"
-                            value={minAmount}
-                            onChange={(e) => setMinAmount(e.target.value)}
-                            className="w-full pl-12 pr-3 py-2 bg-secondary border border-border rounded-full text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                          />
-                        </div>
-                      </div>
-
-                      {/* Max Amount */}
-                      <div>
-                        <label className="block text-sm font-medium text-white mb-2">
-                          Max Amount
-                        </label>
-                        <div className="relative">
-                          <DollarSign className="absolute left-4 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                          <input
-                            type="number"
-                            placeholder="No limit"
-                            value={maxAmount}
-                            onChange={(e) => setMaxAmount(e.target.value)}
-                            className="w-full pl-12 pr-3 py-2 bg-secondary border border-border rounded-full text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-        </div>
+          </div>
+        </motion.div>
 
         {/* Bulk Actions Toolbar */}
         {selectedInvoices.length > 0 && (
@@ -1061,22 +776,73 @@ const Invoices = () => {
 
         {/* Invoices List */}
         <motion.div 
-          className="space-y-4"
+          className="min-h-96"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
+          transition={{ duration: 0.3, delay: 0.3 }}
         >
-          {viewMode === 'grid' ? (
+          {loading && !initialLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatePresence mode="popLayout">
-                {invoices.map((invoice, index) => (
+              {Array.from({ length: 6 }).map((_, index) => (
+                <div key={index} className="bg-card rounded-lg border border-border p-6 animate-pulse">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <div className="w-12 h-12 bg-muted rounded-lg"></div>
+                    <div className="flex-1">
+                      <div className="h-5 bg-muted rounded mb-2"></div>
+                      <div className="h-4 bg-muted rounded w-2/3"></div>
+                    </div>
+                  </div>
+                  <div className="space-y-2 mb-4">
+                    <div className="h-4 bg-muted rounded"></div>
+                    <div className="h-4 bg-muted rounded w-3/4"></div>
+                  </div>
+                  <div className="h-20 bg-muted rounded mb-4"></div>
+                  <div className="flex space-x-2">
+                    <div className="h-8 bg-muted rounded flex-1"></div>
+                    <div className="h-8 w-8 bg-muted rounded"></div>
+                    <div className="h-8 w-8 bg-muted rounded"></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : invoices.length === 0 ? (
+            <div className="text-center py-12">
+              <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-foreground mb-2">No invoices found</h3>
+              <p className="text-muted-foreground mb-6">
+                {getActiveFiltersCount() > 0 
+                  ? 'Try adjusting your filters or search terms'
+                  : 'Create your first invoice to get started'
+                }
+              </p>
+              {getActiveFiltersCount() > 0 ? (
+                <button
+                  onClick={clearAllFilters}
+                  className="btn btn-outline"
+                >
+                  Clear All Filters
+                </button>
+              ) : (
+                <Link
+                  to="/"
+                  className="btn btn-primary"
+                >
+                  Create Invoice
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className={viewMode === 'grid' 
+              ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+              : 'space-y-4'
+            }>
+              {viewMode === 'grid' ? (
+                invoices.map((invoice, index) => (
                   <motion.div
                     key={invoice.id}
-                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
-                    layout
+                    transition={{ duration: 0.15, delay: index * 0.02 }}
                     className="bg-card border border-border rounded-xl transition-all duration-200 group cursor-pointer hover:border-primary hover:translate-y-[-2px]"
                     onClick={() => navigate(`/invoices/${invoice.id}`)}
                   >
@@ -1162,41 +928,36 @@ const Invoices = () => {
                       </div>
                     </div>
                   </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {/* Table Header */}
-              <div className="hidden md:flex items-center px-6 py-3 bg-card border border-border rounded-lg text-sm font-medium text-muted-foreground">
-                <div className="w-8"></div> {/* Checkbox column */}
-                <div className="w-10"></div> {/* Icon column */}
-                <div className="w-1/6 text-sm font-semibold text-muted-foreground pl-2">Invoice</div>
-                <div className="w-2/5 text-sm font-semibold text-muted-foreground">Customer</div>
-                <div className="w-1/6 text-sm font-semibold text-muted-foreground text-center">Date</div>
-                <div className="w-1/6 text-sm font-semibold text-muted-foreground text-center">Amount</div>
-                <div className="w-1/6 text-sm font-semibold text-muted-foreground text-center">Status</div>
-                <div className="w-20 text-right text-sm font-semibold text-muted-foreground">Actions</div>
-              </div>
+                ))
+              ) : (
+                <>
+                  {/* Table Header */}
+                  <div className="hidden md:flex items-center px-6 py-3 bg-card border border-border rounded-lg text-sm font-medium text-muted-foreground">
+                    <div className="w-8"></div> {/* Checkbox column */}
+                    <div className="w-10"></div> {/* Icon column */}
+                    <div className="w-1/6 text-sm font-semibold text-muted-foreground pl-2">Invoice</div>
+                    <div className="w-2/5 text-sm font-semibold text-muted-foreground">Customer</div>
+                    <div className="w-1/6 text-sm font-semibold text-muted-foreground text-center">Date</div>
+                    <div className="w-1/6 text-sm font-semibold text-muted-foreground text-center">Amount</div>
+                    <div className="w-1/6 text-sm font-semibold text-muted-foreground text-center">Status</div>
+                    <div className="w-20 text-right text-sm font-semibold text-muted-foreground">Actions</div>
+                  </div>
 
-              <AnimatePresence mode="popLayout">
-                {invoices.map((invoice, index) => (
-                  <motion.div
-                    key={invoice.id}
-                    initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
-                    layout
-                    className={`bg-card border border-border rounded-xl transition-all duration-200 group ${
-                      activeDropdown ? 'cursor-default' : 'cursor-pointer hover:border-primary hover:translate-y-[-2px]'
-                    }`}
-                    onClick={() => {
-                      if (!activeDropdown) {
-                        navigate(`/invoices/${invoice.id}`);
-                      }
-                    }}
-                  >
+                  {invoices.map((invoice, index) => (
+                    <motion.div
+                      key={invoice.id}
+                      initial={{ opacity: 0, y: 5, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{ duration: 0.1, delay: index * 0.01 }}
+                      className={`bg-card border border-border rounded-xl transition-all duration-200 group ${
+                        activeDropdown ? 'cursor-default' : 'cursor-pointer hover:border-primary hover:translate-y-[-2px]'
+                      }`}
+                      onClick={() => {
+                        if (!activeDropdown) {
+                          navigate(`/invoices/${invoice.id}`);
+                        }
+                      }}
+                    >
                     {/* Existing table row content */}
                     <div className="flex items-center px-6 py-4">
                       {/* Checkbox */}
@@ -1350,42 +1111,13 @@ const Invoices = () => {
                         </div>
                       </div>
                     )}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
+                    </motion.div>
+                  ))}
+                </>
+              )}
             </div>
           )}
 
-          {/* Empty State */}
-          {invoices.length === 0 && !loading && (
-            <div className="col-span-full">
-              <div className="bg-card border border-border rounded-xl p-12 text-center">
-                <FileText className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-muted-foreground mb-2">No invoices found</h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  {getActiveFiltersCount() > 0 
-                    ? 'Try adjusting your filters or search terms'
-                    : 'Create your first invoice to get started'
-                  }
-                </p>
-                {getActiveFiltersCount() > 0 ? (
-                  <button
-                    onClick={clearAllFilters}
-                    className="btn btn-outline"
-                  >
-                    Clear All Filters
-                  </button>
-                ) : (
-                  <Link
-                    to="/invoices/new"
-                    className="btn btn-primary"
-                  >
-                    Create Invoice
-                  </Link>
-                )}
-              </div>
-            </div>
-          )}
         </motion.div>
 
         {/* Pagination */}
@@ -1657,6 +1389,7 @@ const Invoices = () => {
         </>,
         document.body
       )}
+      </div>
     </Layout>
   );
 };

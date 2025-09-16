@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
-  ArrowLeft,
   Save, 
   Eye, 
   EyeOff, 
@@ -18,7 +17,8 @@ import {
   Smartphone,
   Monitor,
   Settings,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { useCompany } from '../contexts/CompanyContext';
 import { useInvoice } from '../contexts/InvoiceContext';
@@ -183,6 +183,17 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
           >
             Next Week
           </button>
+          <button
+            onClick={() => {
+              const thirtyDays = new Date();
+              thirtyDays.setDate(thirtyDays.getDate() + 30);
+              onDateSelect(thirtyDays.toISOString().split('T')[0]);
+            }}
+            className="flex-1 px-2 py-1 text-xs text-foreground rounded transition-colors hover:bg-muted"
+            style={{ backgroundColor: '#4A5568' }}
+          >
+            30 Days
+          </button>
         </div>
       </div>
     </div>
@@ -198,6 +209,7 @@ const InvoiceDesigner = () => {
   
   // Form state
   const [formData, setFormData] = useState({
+    customerId: null, // Add customerId field
     customerName: '',
     customerEmail: '',
     customerPhone: '',
@@ -225,6 +237,19 @@ const InvoiceDesigner = () => {
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [showCustomOptions, setShowCustomOptions] = useState(false);
+  const [customStyles, setCustomStyles] = useState({
+    primaryColor: '#3B82F6',
+    secondaryColor: '#6B7280',
+    fontFamily: 'Inter',
+    headerBackgroundColor: '#FFFFFF',
+    showLogo: true,
+    showCompanyAddress: true,
+    showWebsite: true,
+    showTaxNumber: true,
+    showPaymentTerms: true,
+    showNotes: true
+  });
   // Stable preview invoice tag (only for UI). Real number is assigned by backend on save
   const [previewInvoiceTag] = useState(() => `#${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
 
@@ -291,7 +316,7 @@ const InvoiceDesigner = () => {
           handleSaveDraft();
         } else if (e.key === 'Enter') {
           e.preventDefault();
-          handleSaveAndSend();
+          handleDownloadPDF();
         } else if (e.key === 'p') {
           e.preventDefault();
           setShowPreview(!showPreview);
@@ -382,6 +407,16 @@ const InvoiceDesigner = () => {
       })
     }));
     setHasUnsavedChanges(true);
+    
+    // Clear line items validation errors when user starts typing
+    if (validationErrors.lineItems || validationErrors.subtotal || validationErrors.total) {
+      setValidationErrors(prev => ({
+        ...prev,
+        lineItems: '',
+        subtotal: '',
+        total: ''
+      }));
+    }
   };
 
   // Toggle individual item mode
@@ -412,6 +447,14 @@ const InvoiceDesigner = () => {
   const updateCustomerField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     setHasUnsavedChanges(true);
+    
+    // Clear validation error when user starts typing
+    if (validationErrors[field]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [field]: ''
+      }));
+    }
   };
 
 
@@ -438,6 +481,7 @@ const InvoiceDesigner = () => {
 
       // Prepare data in the format expected by the backend
       const invoiceData = {
+        customerId: formData.customerId ? parseInt(formData.customerId) : null,
         customerName: formData.customerName.trim(),
         customerEmail: formData.customerEmail.trim(),
         customerPhone: formData.customerPhone?.trim() || '',
@@ -482,83 +526,227 @@ const InvoiceDesigner = () => {
     }
   };
 
-  // Save and send functionality
-  const handleSaveAndSend = async () => {
-    if (!formData.customerName || !formData.customerEmail) {
-      alert('Please enter customer name and email');
+  // Helper function to load scripts from CDN
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      // Check if script is already loaded
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
+
+  // Download PDF functionality
+  const handleDownloadPDF = async () => {
+    // Comprehensive validation for all required fields
+    const errors = {};
+    
+    // 1. Business name and address validation (Company Settings)
+    if (!companySettings?.companyName || !companySettings.companyName.trim()) {
+      errors.companyName = 'Business name is required';
+    }
+    
+    if (!companySettings?.address?.street || !companySettings.address.street.trim()) {
+      errors.companyAddress = 'Business address is required';
+    }
+    
+    if (!companySettings?.address?.city || !companySettings.address.city.trim()) {
+      errors.companyCity = 'Business city is required';
+    }
+    
+    if (!companySettings?.address?.state || !companySettings.address.state.trim()) {
+      errors.companyState = 'Business state is required';
+    }
+    
+    if (!companySettings?.address?.zipCode || !companySettings.address.zipCode.trim()) {
+      errors.companyZipCode = 'Business postal code is required';
+    }
+    
+    // 2. Customer name and address validation
+    if (!formData.customerName || !formData.customerName.trim()) {
+      errors.customerName = 'Customer name is required';
+    }
+    
+    if (!formData.customerAddress || !formData.customerAddress.trim()) {
+      errors.customerAddress = 'Customer address is required';
+    }
+    
+    if (!formData.customerCity || !formData.customerCity.trim()) {
+      errors.customerCity = 'Customer city is required';
+    }
+    
+    if (!formData.customerState || !formData.customerState.trim()) {
+      errors.customerState = 'Customer state is required';
+    }
+    
+    if (!formData.customerZipCode || !formData.customerZipCode.trim()) {
+      errors.customerZipCode = 'Customer postal code is required';
+    }
+    
+    // 3. Invoice date validation (auto-populated but should be present)
+    if (!formData.dueDate || !formData.dueDate.trim()) {
+      errors.dueDate = 'Due date is required';
+    }
+    
+    // 4. Description of goods/services validation
+    const validLineItems = formData.lineItems.filter(item => 
+      item.description && item.description.trim() !== ''
+    );
+    
+    if (validLineItems.length === 0) {
+      errors.lineItems = 'At least one line item with description is required';
+    }
+    
+    // Check for empty item descriptions
+    const emptyItems = formData.lineItems.filter(item => !item.description.trim());
+    if (emptyItems.length > 0) {
+      errors.lineItems = 'All line items must have descriptions';
+    }
+    
+    // 5. Quantity and unit price validation
+    const zeroQuantityItems = formData.lineItems.filter(item => item.quantity <= 0);
+    if (zeroQuantityItems.length > 0) {
+      errors.lineItems = 'All items must have valid quantities greater than zero';
+    }
+    
+    const zeroRateItems = formData.lineItems.filter(item => item.rate <= 0);
+    if (zeroRateItems.length > 0) {
+      errors.lineItems = 'All items must have valid unit prices greater than zero';
+    }
+    
+    // 6. Line item totals validation (calculated automatically)
+    const invalidAmountItems = formData.lineItems.filter(item => 
+      item.amount !== (item.quantity * item.rate)
+    );
+    if (invalidAmountItems.length > 0) {
+      errors.lineItems = 'Line item totals are not calculated correctly';
+    }
+    
+    // 7. Subtotal validation (calculated automatically)
+    const calculatedSubtotal = formData.lineItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
+    if (calculatedSubtotal <= 0) {
+      errors.subtotal = 'Subtotal must be greater than zero';
+    }
+    
+    // 8. Total amount due validation (calculated automatically)
+    const calculatedTotal = calculatedSubtotal; // Assuming no tax/discount for now
+    if (calculatedTotal <= 0) {
+      errors.total = 'Total amount due must be greater than zero';
+    }
+    
+    // Set validation errors
+    setValidationErrors(errors);
+    
+    // If there are validation errors, don't proceed
+    if (Object.keys(errors).length > 0) {
       return;
     }
 
     setSaving(true);
     try {
-      const totals = calculateTotals();
+      // Get the preview element
+      const previewElement = document.getElementById('invoice-preview');
       
-      // Validate line items before sending
-      const validLineItems = formData.lineItems.filter(item => 
-        item.description && item.description.trim() !== ''
-      );
-      
-      if (validLineItems.length === 0) {
-        alert('Please add at least one line item with a description');
-        return;
+      if (!previewElement) {
+        throw new Error('Preview element not found');
       }
-
-      // Prepare data in the format expected by the backend
-      const invoiceData = {
-        customerName: formData.customerName.trim(),
-        customerEmail: formData.customerEmail.trim(),
-        customerPhone: formData.customerPhone?.trim() || '',
-        customerAddress: formData.customerAddress?.trim() || '',
-        customerCity: formData.customerCity?.trim() || '',
-        customerState: formData.customerState?.trim() || '',
-        customerZipCode: formData.customerZipCode?.trim() || '',
-        customerCountry: formData.customerCountry?.trim() || '',
-        templateId: 'default', // Use default template
-        dueDate: formData.dueDate,
-        notes: formData.notes && formData.notes.trim() !== '' ? formData.notes.trim() : '',
-        lineItems: validLineItems.map(item => ({
-          description: item.description.trim(),
-          quantity: item.quantity || 1,
-          rate: item.rate || 0,
-          amount: item.amount || 0,
-          tax: item.tax || false
-        })),
-        subtotal: totals.subtotal,
-        tax: totals.taxAmount,
-        total: totals.total
-      };
-
-      // Use the centralized API utility for better error handling
-      const { api } = await import('../common/utils/api');
-      const data = await api.post('/invoices', invoiceData);
       
-      // API utility returns JSON directly on success
-      if (data && data.success) {
-        // After creating the invoice, send it
-        const invoiceId = data.data.invoice.id;
+      // Load libraries from CDN
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      
+      // Wait a moment for any animations or loading to complete
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      // Capture the preview element as canvas with high quality
+      const canvas = await window.html2canvas(previewElement, {
+        scale: 2,                    // High resolution for crisp text
+        useCORS: true,              // Handle external resources
+        allowTaint: true,           // Allow cross-origin images
+        backgroundColor: '#ffffff', // White background
+        logging: false,            // Disable console logs
+        width: previewElement.scrollWidth,
+        height: previewElement.scrollHeight
+      });
+      
+      // Create PDF with A4 dimensions
+      const pdf = new window.jspdf.jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+      
+      // Calculate dimensions to fit the content
+      const imgData = canvas.toDataURL('image/png', 1.0);
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      
+      // Calculate scaling to fit content
+      const imgWidth = pdfWidth;
+      const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
+      
+      // Add image to PDF
+      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      
+      // Handle multiple pages if content is too long
+      if (imgHeight > pdfHeight) {
+        let heightLeft = imgHeight;
+        let position = 0;
         
-        // Send the invoice
-        const sendData = await api.post(`/invoices/${invoiceId}/send`, {
-          sendEmail: true,
-          sendSms: false // You can make this configurable
-        });
+        // Add first page
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pdfHeight;
         
-        if (sendData && sendData.success) {
-          setHasUnsavedChanges(false);
-          alert('Invoice created and sent successfully!');
-          navigate(`/invoices/${invoiceId}`);
-        } else {
-          throw new Error(sendData?.message || 'Failed to send invoice');
+        // Add additional pages
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pdfHeight;
         }
-      } else {
-        throw new Error(data?.message || 'Failed to create invoice');
       }
+      
+      // Generate filename
+      const customerName = formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled';
+      const date = new Date().toISOString().split('T')[0];
+      const filename = `invoice-${customerName}-${date}.pdf`;
+      
+      // Download the PDF
+      pdf.save(filename);
+      
+      console.log('PDF downloaded successfully:', filename);
+      setHasUnsavedChanges(false);
     } catch (error) {
-      console.error('Error saving and sending invoice:', error);
-      alert('Failed to save and send invoice: ' + error.message);
+      console.error('Error generating PDF:', error);
+      alert('Failed to generate PDF: ' + error.message);
     } finally {
       setSaving(false);
     }
+  };
+
+  // Update custom style
+  const updateCustomStyle = (key, value) => {
+    setCustomStyles(prev => ({
+      ...prev,
+      [key]: value
+    }));
+    setHasUnsavedChanges(true);
+  };
+
+  // Helper function to convert hex to RGBA
+  const hexToRgba = (hex, opacity) => {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${opacity / 100})`;
   };
 
   // Update currency
@@ -573,13 +761,6 @@ const InvoiceDesigner = () => {
     setHasUnsavedChanges(true);
   };
 
-  const handleGoBack = () => {
-    if (hasUnsavedChanges) {
-      const confirmed = window.confirm('You have unsaved changes. Are you sure you want to leave?');
-      if (!confirmed) return;
-    }
-    navigate('/invoices');
-  };
 
   // Calendar helper functions
   const formatDateForDisplay = (dateString) => {
@@ -629,11 +810,13 @@ const InvoiceDesigner = () => {
         name: formData.customerName || '',
         email: formData.customerEmail || '',
         phone: formData.customerPhone || '',
-        address: formData.customerAddress || '',
-        city: formData.customerCity || '',
-        state: formData.customerState || '',
-        zipCode: formData.customerZipCode || '',
-        country: formData.customerCountry || ''
+        address: {
+          street: formData.customerAddress || '',
+          city: formData.customerCity || '',
+          state: formData.customerState || '',
+          zipCode: formData.customerZipCode || '',
+          country: formData.customerCountry || ''
+        }
       },
       items: formData.lineItems.map(item => ({
         id: item.id.toString(),
@@ -679,14 +862,6 @@ const InvoiceDesigner = () => {
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <button
-                onClick={handleGoBack}
-                className="btn btn-ghost btn-sm"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </button>
-              
               <div>
                 <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
                 <p className="text-sm text-muted-foreground">{previewInvoiceTag}</p>
@@ -789,12 +964,16 @@ const InvoiceDesigner = () => {
                 </button>
                 
                 <button
-                  onClick={handleSaveAndSend}
+                  onClick={handleDownloadPDF}
                   disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                  className="btn btn-primary btn-sm"
+                  className={`btn btn-sm ${
+                    !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
+                      ? 'btn-outline opacity-50 cursor-not-allowed'
+                      : 'btn-primary'
+                  }`}
                 >
-                  <Send className="w-4 h-4 mr-2" />
-                  Save & Send
+                  <Download className="w-4 h-4 mr-2" />
+                  Download PDF
                 </button>
               </div>
             </div>
@@ -838,13 +1017,200 @@ const InvoiceDesigner = () => {
                   {/* Form Content */}
           <div className="space-y-6">
             
-            {/* Customer Selection */}
+            {/* Custom Invoice Options */}
             <motion.div 
-              className="bg-card border border-border rounded-xl"
+              className="bg-card border border-border rounded-xl mb-6"
+              style={{ backgroundColor: '#4A5568' }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
+              transition={{ duration: 0.3, delay: 0.05 }}
             >
+              <div className="flex items-center justify-between p-4">
+                <div className="flex items-center space-x-3">
+                  <Settings className="w-5 h-5 text-primary" />
+                  <h3 className="text-lg font-semibold text-foreground">Custom Invoice Options</h3>
+                </div>
+                <button
+                  onClick={() => setShowCustomOptions(!showCustomOptions)}
+                  className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
+                  style={{ outline: 'none', boxShadow: 'none' }}
+                >
+                  <ChevronDown className={`w-4 h-4 transition-transform ${showCustomOptions ? 'rotate-180' : ''}`} />
+                </button>
+              </div>
+              
+              <AnimatePresence>
+                {showCustomOptions && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-6 pt-0">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {/* Design Options */}
+                        <div className="space-y-4">
+                          <h4 className="text-sm font-semibold text-foreground">Design</h4>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Primary Color</label>
+                            <div className="flex items-center space-x-2">
+                              <input
+                                type="color"
+                                value={customStyles.primaryColor || '#3B82F6'}
+                                onChange={(e) => updateCustomStyle('primaryColor', e.target.value)}
+                                className="w-8 h-8 rounded border border-border cursor-pointer"
+                              />
+                              <input
+                                type="text"
+                                value={customStyles.primaryColor || '#3B82F6'}
+                                onChange={(e) => updateCustomStyle('primaryColor', e.target.value)}
+                                className="flex-1 border border-border rounded-full px-3 py-1 text-sm text-foreground focus:outline-none focus:border-primary"
+                                style={{ backgroundColor: '#4A5568' }}
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Secondary Color</label>
+                            <div className="flex items-center space-x-2">
+                              <input
+                                type="color"
+                                value={customStyles.secondaryColor || '#6B7280'}
+                                onChange={(e) => updateCustomStyle('secondaryColor', e.target.value)}
+                                className="w-8 h-8 rounded border border-border cursor-pointer"
+                              />
+                              <input
+                                type="text"
+                                value={customStyles.secondaryColor || '#6B7280'}
+                                onChange={(e) => updateCustomStyle('secondaryColor', e.target.value)}
+                                className="flex-1 border border-border rounded-full px-3 py-1 text-sm text-foreground focus:outline-none focus:border-primary"
+                                style={{ backgroundColor: '#4A5568' }}
+                              />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Header Background Color</label>
+                            <div className="flex items-center space-x-2">
+                              <input
+                                type="color"
+                                value={customStyles.headerBackgroundColor || '#FFFFFF'}
+                                onChange={(e) => updateCustomStyle('headerBackgroundColor', e.target.value)}
+                                className="w-8 h-8 rounded border border-border cursor-pointer"
+                              />
+                              <input
+                                type="text"
+                                value={customStyles.headerBackgroundColor || '#FFFFFF'}
+                                onChange={(e) => updateCustomStyle('headerBackgroundColor', e.target.value)}
+                                className="flex-1 border border-border rounded-full px-3 py-1 text-sm text-foreground focus:outline-none focus:border-primary"
+                                style={{ backgroundColor: '#4A5568' }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        
+                        {/* Display Options */}
+                        <div className="space-y-4">
+                          <h4 className="text-sm font-semibold text-foreground">Display Options</h4>
+                          
+                          <div className="space-y-3">
+                            <label className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={customStyles.showLogo !== false}
+                                onChange={(e) => updateCustomStyle('showLogo', e.target.checked)}
+                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                              />
+                              <span className="text-sm text-foreground">Show Company Logo</span>
+                            </label>
+                            
+                            <label className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={customStyles.showCompanyAddress !== false}
+                                onChange={(e) => updateCustomStyle('showCompanyAddress', e.target.checked)}
+                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                              />
+                              <span className="text-sm text-foreground">Show Company Address</span>
+                            </label>
+                            
+                            <label className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={customStyles.showWebsite !== false}
+                                onChange={(e) => updateCustomStyle('showWebsite', e.target.checked)}
+                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                              />
+                              <span className="text-sm text-foreground">Show Website</span>
+                            </label>
+                            
+                            <label className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={customStyles.showTaxNumber !== false}
+                                onChange={(e) => updateCustomStyle('showTaxNumber', e.target.checked)}
+                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                              />
+                              <span className="text-sm text-foreground">Show Tax Number</span>
+                            </label>
+                            
+                            <label className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={customStyles.showPaymentTerms !== false}
+                                onChange={(e) => updateCustomStyle('showPaymentTerms', e.target.checked)}
+                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                              />
+                              <span className="text-sm text-foreground">Show Payment Terms</span>
+                            </label>
+                            
+                            <label className="flex items-center space-x-3">
+                              <input
+                                type="checkbox"
+                                checked={customStyles.showNotes !== false}
+                                onChange={(e) => updateCustomStyle('showNotes', e.target.checked)}
+                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                              />
+                              <span className="text-sm text-foreground">Show Notes Section</span>
+                            </label>
+                          </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Font Family</label>
+                            <select
+                              value={customStyles.fontFamily || 'Inter'}
+                              onChange={(e) => updateCustomStyle('fontFamily', e.target.value)}
+                              className="w-full border border-border rounded-full px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                              style={{ backgroundColor: '#4A5568' }}
+                            >
+                              <option value="Inter">Inter</option>
+                              <option value="Roboto">Roboto</option>
+                              <option value="Open Sans">Open Sans</option>
+                              <option value="Lato">Lato</option>
+                              <option value="Montserrat">Montserrat</option>
+                              <option value="Playfair Display">Playfair Display</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Customer Selection */}
+
+          {/* Client Information */}
+          <motion.div 
+            className="bg-card border border-border rounded-xl"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: 0.1 }}
+          >
               <div className="flex items-center space-x-3 p-4">
                 <User className="w-5 h-5 text-primary" />
                 <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
@@ -859,9 +1225,14 @@ const InvoiceDesigner = () => {
                       placeholder="Enter client name"
                       value={formData.customerName}
                       onChange={(e) => updateCustomerField('customerName', e.target.value)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                        validationErrors.customerName ? 'border-red-500' : 'border-border'
+                      }`}
                       style={{ backgroundColor: '#4A5568' }}
                     />
+                    {validationErrors.customerName && (
+                      <p className="text-red-500 text-xs mt-1">{validationErrors.customerName}</p>
+                    )}
                   </div>
                   
                   <div>
@@ -889,51 +1260,71 @@ const InvoiceDesigner = () => {
                        </div>
                   
                   <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">Address</label>
+                    <label className="text-sm font-medium text-foreground mb-2 block">Address *</label>
                     <input
                       type="text"
                       placeholder="123 Main Street"
                       value={formData.customerAddress}
                       onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                        validationErrors.customerAddress ? 'border-red-500' : 'border-border'
+                      }`}
                       style={{ backgroundColor: '#4A5568' }}
                     />
+                    {validationErrors.customerAddress && (
+                      <p className="text-red-500 text-xs mt-1">{validationErrors.customerAddress}</p>
+                    )}
                              </div>
                   
                   <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">City</label>
+                    <label className="text-sm font-medium text-foreground mb-2 block">City *</label>
                     <input
                       type="text"
                       placeholder="City"
                       value={formData.customerCity}
                       onChange={(e) => updateCustomerField('customerCity', e.target.value)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                        validationErrors.customerCity ? 'border-red-500' : 'border-border'
+                      }`}
                       style={{ backgroundColor: '#4A5568' }}
                     />
+                    {validationErrors.customerCity && (
+                      <p className="text-red-500 text-xs mt-1">{validationErrors.customerCity}</p>
+                    )}
                            </div>
                   
                   <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">State</label>
+                    <label className="text-sm font-medium text-foreground mb-2 block">State *</label>
                     <input
                       type="text"
                       placeholder="State"
                       value={formData.customerState}
                       onChange={(e) => updateCustomerField('customerState', e.target.value)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                        validationErrors.customerState ? 'border-red-500' : 'border-border'
+                      }`}
                       style={{ backgroundColor: '#4A5568' }}
                     />
+                    {validationErrors.customerState && (
+                      <p className="text-red-500 text-xs mt-1">{validationErrors.customerState}</p>
+                    )}
               </div>
 
                   <div>
-                    <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code</label>
+                    <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code *</label>
                     <input
                       type="text"
                       placeholder="12345"
                       value={formData.customerZipCode}
                       onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                        validationErrors.customerZipCode ? 'border-red-500' : 'border-border'
+                      }`}
                       style={{ backgroundColor: '#4A5568' }}
                     />
+                    {validationErrors.customerZipCode && (
+                      <p className="text-red-500 text-xs mt-1">{validationErrors.customerZipCode}</p>
+                    )}
                 </div>
                   
                   <div>
@@ -969,17 +1360,22 @@ const InvoiceDesigner = () => {
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">Due Date</label>
+                  <label className="text-sm font-medium text-foreground mb-2 block">Due Date *</label>
                   <div className="relative" data-date-picker>
                     <button
                       type="button"
                       onClick={() => setShowDatePicker(!showDatePicker)}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                      className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between ${
+                        validationErrors.dueDate ? 'border-red-500' : 'border-border'
+                      }`}
                       style={{ backgroundColor: '#4A5568' }}
                     >
                       <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
                       <Calendar className="w-4 h-4 text-muted-foreground" />
                     </button>
+                    {validationErrors.dueDate && (
+                      <p className="text-red-500 text-xs mt-1">{validationErrors.dueDate}</p>
+                    )}
                     
                     <AnimatePresence>
                       {showDatePicker && (
@@ -1221,6 +1617,21 @@ const InvoiceDesigner = () => {
                    )}
                    <span className="text-primary font-semibold">Total: {getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
                  </div>
+                 {validationErrors.lineItems && (
+                   <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded text-red-700 text-sm">
+                     {validationErrors.lineItems}
+                   </div>
+                 )}
+                 {validationErrors.subtotal && (
+                   <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded text-red-700 text-sm">
+                     {validationErrors.subtotal}
+                   </div>
+                 )}
+                 {validationErrors.total && (
+                   <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded text-red-700 text-sm">
+                     {validationErrors.total}
+                   </div>
+                 )}
                </div>
                </div>
              </motion.div>
@@ -1243,6 +1654,7 @@ const InvoiceDesigner = () => {
                       invoice={convertToInvoiceFormat()}
                       companySettings={companySettings}
                       formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
+                      customization={customStyles}
                     />
                   </motion.div>
                 )}
@@ -1655,16 +2067,20 @@ const InvoiceDesigner = () => {
                       
                       <button
                         type="button"
-                        onClick={handleSaveAndSend}
+                        onClick={handleDownloadPDF}
                         disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                        className="btn btn-primary btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={`btn btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+                          !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
+                            ? 'btn-outline'
+                            : 'btn-primary'
+                        }`}
                       >
                         {saving ? (
                           <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
                         ) : (
-                          <Send className="h-4 w-4" />
+                          <Download className="h-4 w-4" />
                         )}
-                        <span>{saving ? 'Sending...' : 'Save & Send'}</span>
+                        <span>{saving ? 'Downloading...' : 'Download PDF'}</span>
                       </button>
                 </div>
                   </div>
@@ -1674,6 +2090,7 @@ const InvoiceDesigner = () => {
                   invoice={convertToInvoiceFormat()}
                   companySettings={companySettings}
                   formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
+                  customization={customStyles}
                 />
               )}
             </div>
@@ -1685,7 +2102,7 @@ const InvoiceDesigner = () => {
           <div className="font-medium mb-1 text-foreground">Keyboard Shortcuts</div>
           <div className="space-y-1 text-xs text-muted-foreground">
             <div>Ctrl+S: Save Draft</div>
-            <div>Ctrl+Enter: Save & Send</div>
+            <div>Ctrl+Enter: Download PDF</div>
             <div>Ctrl+P: Toggle Preview</div>
           </div>
         </div>

@@ -5,12 +5,9 @@ import Account from './pages/Account';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
 import InvoiceDesigner from './pages/InvoiceDesigner';
-import InvoiceCreatorSplitScreen from './pages/InvoiceCreatorSplitScreen';
-import InvoiceCreationTestPage from './pages/InvoiceCreationTestPage';
 import Invoices from './pages/Invoices';
 import InvoiceDetail from './pages/InvoiceDetail';
 import InvoiceEdit from './pages/InvoiceEdit';
-import TemplateCustomization from './pages/TemplateCustomization';
 import CustomerListPage from './pages/CustomerListPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -73,16 +70,6 @@ function App() {
                           <Invoices />
                         </ProtectedRoute>
                       } />
-                      <Route path="/invoices/new" element={
-                        <ProtectedRoute>
-                          <InvoiceDesigner />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/invoices/test" element={
-                        <ProtectedRoute>
-                          <InvoiceCreationTestPage />
-                        </ProtectedRoute>
-                      } />
                       <Route path="/invoices/:id" element={
                         <ProtectedRoute>
                           <InvoiceDetail />
@@ -91,21 +78,6 @@ function App() {
                       <Route path="/invoices/:id/edit" element={
                         <ProtectedRoute>
                           <InvoiceEdit />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/designer" element={
-                        <ProtectedRoute>
-                          <InvoiceDesigner />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/split-screen" element={
-                        <ProtectedRoute>
-                          <InvoiceCreatorSplitScreen />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/templates" element={
-                        <ProtectedRoute>
-                          <TemplateCustomization />
                         </ProtectedRoute>
                       } />
                       <Route path="/account" element={

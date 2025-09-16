@@ -1,9 +1,28 @@
 import React, { useState } from 'react';
-import { TemplateCustomization } from '../../types/template';
+
+interface Customization {
+  primaryColor: string;
+  secondaryColor: string;
+  fontFamily: string;
+  fontSize: string;
+  logoPosition: string;
+  logoSize: string;
+  showLogo: boolean;
+  showTaxNumber: boolean;
+  showPaymentTerms: boolean;
+  showNotes: boolean;
+  showItemCodes: boolean;
+  showCompanyAddress: boolean;
+  customFooterText: string;
+  showWebsite: boolean;
+  showContactInfo: boolean;
+  watermarkText: string;
+  watermarkOpacity: number;
+}
 
 interface CustomizationPanelProps {
-  customization: TemplateCustomization;
-  onChange: (customization: TemplateCustomization) => void;
+  customization: Customization;
+  onChange: (customization: Customization) => void;
   onPreview: () => void;
   onSave: () => void;
 }
@@ -19,12 +38,12 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
   const [customTemplateName, setCustomTemplateName] = useState('');
   const [customTemplateDescription, setCustomTemplateDescription] = useState('');
 
-  const updateCustomization = (updates: Partial<TemplateCustomization>) => {
+  const updateCustomization = (updates: Partial<Customization>) => {
     onChange({ ...customization, ...updates });
   };
 
   const resetToDefaults = () => {
-    const defaults: TemplateCustomization = {
+    const defaults: Customization = {
       primaryColor: '#3B82F6',
       secondaryColor: '#6B7280',
       fontFamily: 'Inter',
@@ -349,7 +368,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                   <input
                     type="checkbox"
                     id={option.id}
-                    checked={customization[option.id as keyof TemplateCustomization] as boolean}
+                    checked={customization[option.id as keyof Customization] as boolean}
                     onChange={(e) => updateCustomization({ [option.id]: e.target.checked })}
                     className="w-4 h-4 text-blue-600 border-border rounded focus:ring-primary mt-1"
                   />
@@ -393,7 +412,7 @@ const CustomizationPanel: React.FC<CustomizationPanelProps> = ({
                     <input
                       type="checkbox"
                       id={option.id}
-                      checked={customization[option.id as keyof TemplateCustomization] as boolean}
+                      checked={customization[option.id as keyof Customization] as boolean}
                       onChange={(e) => updateCustomization({ [option.id]: e.target.checked })}
                       className="w-4 h-4 text-blue-600 border-border rounded focus:ring-primary mt-1"
                     />

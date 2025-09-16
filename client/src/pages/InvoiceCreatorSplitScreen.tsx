@@ -2,9 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ArrowLeft,
   Save,
-  Send,
+  Download,
   Eye,
   EyeOff,
   Settings,
@@ -187,12 +186,32 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
       errors.client = 'Please select a client';
     }
 
-    if (invoice.items.length === 0 || invoice.items.every(item => !item.description)) {
+    if (invoice.items.length === 0) {
       errors.items = 'Please add at least one item';
+    } else if (invoice.items.every(item => !item.description.trim())) {
+      errors.items = 'Please add item descriptions';
     }
 
     if (invoice.totals.total <= 0) {
       errors.total = 'Invoice total must be greater than zero';
+    }
+
+    // Check for empty item descriptions
+    const emptyItems = invoice.items.filter(item => !item.description.trim());
+    if (emptyItems.length > 0) {
+      errors.items = 'Please fill in all item descriptions';
+    }
+
+    // Check for zero quantities
+    const zeroQuantityItems = invoice.items.filter(item => item.quantity <= 0);
+    if (zeroQuantityItems.length > 0) {
+      errors.items = 'Please set valid quantities for all items';
+    }
+
+    // Check for zero prices
+    const zeroPriceItems = invoice.items.filter(item => item.rate <= 0);
+    if (zeroPriceItems.length > 0) {
+      errors.items = 'Please set valid prices for all items';
     }
 
     setValidationErrors(errors);
@@ -208,7 +227,7 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
           handleSaveDraft();
         } else if (e.key === 'Enter') {
           e.preventDefault();
-          handleSaveAndSend();
+          handleDownloadPDF();
         } else if (e.key === 'p') {
           e.preventDefault();
           setShowPreview(!showPreview);
@@ -229,15 +248,20 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
     }
   };
 
-  const handleSaveAndSend = async () => {
-    if (!validateInvoice()) return;
+  const handleDownloadPDF = async () => {
+    // Validate invoice first
+    const isValid = validateInvoice();
+    if (!isValid) {
+      // Validation errors are already set by validateInvoice function
+      // The validation errors will be displayed in the UI
+      return;
+    }
     
     try {
       setSaving(true);
       await forceSave();
-      // TODO: Implement send functionality
-      updateInvoice({ status: 'sent' });
-      navigate('/invoices');
+      // TODO: Implement PDF download functionality
+      console.log('Downloading PDF...');
     } catch (error) {
       // TODO: Show error message
     } finally {
@@ -245,13 +269,6 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
     }
   };
 
-  const handleGoBack = () => {
-    if (hasUnsavedChanges) {
-      const confirmed = window.confirm('You have unsaved changes. Are you sure you want to leave?');
-      if (!confirmed) return;
-    }
-    navigate('/invoices');
-  };
 
   // Responsive layout logic
   const isMobile = window.innerWidth < 1024;
@@ -305,14 +322,6 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <button
-                onClick={handleGoBack}
-                className="btn btn-ghost btn-sm"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back
-              </button>
-              
               <div>
                 <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
                 <p className="text-sm text-muted-foreground">{invoice.invoiceNumber}</p>
@@ -414,12 +423,16 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
                 </button>
                 
                 <button
-                  onClick={handleSaveAndSend}
-                  disabled={saving || !invoice.client || invoice.items.length === 0}
-                  className="btn btn-primary btn-sm"
+                  onClick={handleDownloadPDF}
+                  disabled={saving || !invoice.client || invoice.items.length === 0 || invoice.totals.total <= 0}
+                  className={`btn btn-sm ${
+                    !invoice.client || invoice.items.length === 0 || invoice.totals.total <= 0
+                      ? 'btn-disabled opacity-50 cursor-not-allowed'
+                      : 'btn-primary'
+                  }`}
                 >
-                  <Send className="w-4 h-4 mr-2" />
-                  Save & Send
+                  <Download className="w-4 h-4 mr-2" />
+                  Download PDF
                 </button>
               </div>
             </div>
@@ -518,7 +531,7 @@ export const InvoiceCreatorSplitScreen: React.FC = () => {
           <div className="font-medium mb-1 text-foreground">Keyboard Shortcuts</div>
           <div className="space-y-1 text-xs text-muted-foreground">
             <div>Ctrl+S: Save Draft</div>
-            <div>Ctrl+Enter: Save & Send</div>
+            <div>Ctrl+Enter: Download PDF</div>
             <div>Ctrl+P: Toggle Preview</div>
           </div>
         </div>

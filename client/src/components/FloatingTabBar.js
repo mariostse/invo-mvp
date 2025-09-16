@@ -50,7 +50,7 @@ const FloatingTabBar = () => {
   const searchRef = useRef(null);
   const notificationsRef = useRef(null);
 
-  // Navigation items - streamlined to 4 tabs
+  // Navigation items - streamlined to 3 tabs
   const navigationTabs = [
     { 
       path: '/', 
@@ -66,11 +66,6 @@ const FloatingTabBar = () => {
       path: '/invoices', 
       icon: InvoiceIcon, 
       label: 'Invoices'
-    },
-    { 
-      path: '/templates', 
-      icon: DashboardIcon, 
-      label: 'Templates'
     }
   ];
 
@@ -334,7 +329,7 @@ const FloatingTabBar = () => {
   // Set active tab based on current location
   useEffect(() => {
     const currentPath = location.pathname;
-    if (currentPath === '/' || currentPath.startsWith('/invoices/new')) {
+    if (currentPath === '/') {
       setActiveTab('/');
     } else if (currentPath.startsWith('/customers')) {
       setActiveTab('/customers');

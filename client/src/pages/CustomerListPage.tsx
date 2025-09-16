@@ -183,7 +183,7 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
       onCreateInvoice(customer);
     } else {
       // Navigate to invoice creation page with customer pre-filled
-      window.location.href = `/invoices/new?customerId=${customer.id}`;
+      window.location.href = `/?customerId=${customer.id}`;
     }
   };
 
@@ -463,31 +463,34 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
         ) : (
           <div className={viewMode === 'grid' 
             ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
-            : 'space-y-4'
+            : 'space-y-2'
           }>
-            <AnimatePresence mode="popLayout">
-              {customers.map((customer, index) => (
-                <motion.div
-                  key={customer.id}
-                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                  transition={{ duration: 0.3, delay: index * 0.1 }}
-                  layout
-                >
-                  <CustomerCard
-                    customer={customer}
-                    onEdit={setEditingCustomer}
-                    onDelete={setDeletingCustomer}
-                    onCreateInvoice={handleCreateInvoice}
-                    onViewDetails={(customer: any) => {
-                      // Navigate to customer details page
-                      window.location.href = `/customers/${customer.id}`;
-                    }}
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
+            {customers.map((customer, index) => (
+              <motion.div
+                key={customer.id}
+                initial={viewMode === 'grid' 
+                  ? { opacity: 0, y: 10, scale: 0.98 }
+                  : { opacity: 0, y: 5, scale: 0.99 }
+                }
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={viewMode === 'grid'
+                  ? { duration: 0.15, delay: index * 0.02 }
+                  : { duration: 0.1, delay: index * 0.01 }
+                }
+              >
+                <CustomerCard
+                  customer={customer}
+                  viewMode={viewMode}
+                  onEdit={setEditingCustomer}
+                  onDelete={setDeletingCustomer}
+                  onCreateInvoice={handleCreateInvoice}
+                  onViewDetails={(customer: any) => {
+                    // Navigate to customer details page
+                    window.location.href = `/customers/${customer.id}`;
+                  }}
+                />
+              </motion.div>
+            ))}
           </div>
         )}
       </motion.div>
