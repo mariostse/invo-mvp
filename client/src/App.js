@@ -11,6 +11,7 @@ import Invoices from './pages/Invoices';
 import InvoiceDetail from './pages/InvoiceDetail';
 import InvoiceEdit from './pages/InvoiceEdit';
 import TemplateCustomization from './pages/TemplateCustomization';
+import CustomerListPage from './pages/CustomerListPage';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthProvider } from './contexts/AuthContext';
@@ -20,6 +21,7 @@ import { UserProfileProvider } from './contexts/UserProfileContext';
 import { InvoiceProvider } from './contexts/InvoiceContext';
 import { CurrencySyncProvider } from './components/CurrencySyncProvider';
 import ProtectedRoute from './components/ProtectedRoute';
+import NewLayout from './components/NewLayout';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -57,6 +59,13 @@ function App() {
                       <Route path="/" element={
                         <ProtectedRoute>
                           <InvoiceDesigner />
+                        </ProtectedRoute>
+                      } />
+                      <Route path="/customers" element={
+                        <ProtectedRoute>
+                          <NewLayout>
+                            <CustomerListPage />
+                          </NewLayout>
                         </ProtectedRoute>
                       } />
                       <Route path="/invoices" element={

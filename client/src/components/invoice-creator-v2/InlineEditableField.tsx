@@ -152,7 +152,8 @@ export const InlineEditableField: React.FC<InlineEditableFieldProps> = ({
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
                 rows={rows}
-                className={`w-full px-3 py-2 bg-secondary text-foreground border border-primary rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted-foreground resize-none ${inputClassName}`}
+                className={`w-full px-3 py-2 text-foreground border border-primary rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-muted-foreground resize-none ${inputClassName}`}
+                style={{ backgroundColor: '#4A5568' }}
               />
             ) : (
               <Input
@@ -165,7 +166,7 @@ export const InlineEditableField: React.FC<InlineEditableFieldProps> = ({
                 min={min}
                 max={max}
                 step={step}
-                className={`bg-secondary text-foreground border-primary focus:ring-primary focus:border-primary ${inputClassName}`}
+                className={`text-foreground border-primary focus:ring-primary focus:border-primary ${inputClassName}`}
               />
             )}
             

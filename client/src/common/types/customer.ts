@@ -9,34 +9,17 @@ export interface CustomerAddress {
 
 export interface CustomerAttributes {
   id: number;
-  userId: number;
-  
-  // Company Information
-  companyName?: string;
-  contactPerson: string;
+  name: string;
   email: string;
-  phone?: string;
-  website?: string;
-  taxNumber?: string;
-  
-  // Addresses
-  billingAddress?: CustomerAddress;
-  shippingAddress?: CustomerAddress;
-  
-  // Business Settings
-  paymentTerms: number; // days
-  creditLimit?: number;
-  currency: string;
-  notes?: string;
-  status: 'active' | 'inactive' | 'archived';
+  address?: string;
+  paymentTerms?: string;
   
   // Timestamps
-  createdAt: Date;
-  updatedAt: Date;
-  deletedAt?: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-export interface CustomerCreationAttributes extends Omit<CustomerAttributes, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> {}
+export interface CustomerCreationAttributes extends Omit<CustomerAttributes, 'id' | 'createdAt' | 'updatedAt'> {}
 
 export interface CustomerFilters {
   search?: string;

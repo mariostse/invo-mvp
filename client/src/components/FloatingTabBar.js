@@ -18,7 +18,8 @@ import {
   MapPin,
   Calendar,
   DollarSign,
-  Globe
+  Globe,
+  Users
 } from 'lucide-react';
 import { 
   DashboardIcon, 
@@ -49,12 +50,17 @@ const FloatingTabBar = () => {
   const searchRef = useRef(null);
   const notificationsRef = useRef(null);
 
-  // Navigation items - streamlined to 3 tabs
+  // Navigation items - streamlined to 4 tabs
   const navigationTabs = [
     { 
       path: '/', 
       icon: Plus, 
       label: 'Create Invoice'
+    },
+    { 
+      path: '/customers', 
+      icon: Users, 
+      label: 'Customers'
     },
     { 
       path: '/invoices', 
@@ -330,6 +336,8 @@ const FloatingTabBar = () => {
     const currentPath = location.pathname;
     if (currentPath === '/' || currentPath.startsWith('/invoices/new')) {
       setActiveTab('/');
+    } else if (currentPath.startsWith('/customers')) {
+      setActiveTab('/customers');
     } else if (currentPath.startsWith('/invoices')) {
       setActiveTab('/invoices');
     } else if (currentPath.startsWith('/templates')) {
@@ -410,7 +418,8 @@ const FloatingTabBar = () => {
                          : 'none',
                        height: '36px',
                        minWidth: 'fit-content',
-                       flexShrink: 0
+                       flexShrink: 0,
+                       whiteSpace: 'nowrap'
                      }}
                    >
                   <tab.icon 
@@ -420,7 +429,8 @@ const FloatingTabBar = () => {
                   <span className="hidden lg:block" style={{ 
                     textShadow: 'none',
                     WebkitTextStroke: 'none',
-                    textStroke: 'none'
+                    textStroke: 'none',
+                    whiteSpace: 'nowrap'
                   }}>{tab.label}</span>
                 </motion.button>
 

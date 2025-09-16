@@ -433,7 +433,7 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({
             {/* Invoice Content */}
             <div 
               style={{ 
-                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                fontFamily: selectedTemplate.styles.fontFamily ? `'${selectedTemplate.styles.fontFamily}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` : "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
                 lineHeight: 1.6,
                 color: '#1f2937',
                 background: '#ffffff',

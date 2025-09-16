@@ -173,15 +173,15 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
   const hasError = !!error;
 
   const baseSelectStyles = `
-    relative w-full rounded-lg border bg-input text-foreground
+    relative w-full rounded-lg border text-foreground
     transition-all duration-150 ease-in-out cursor-pointer border-transparent
     focus:outline-none focus:ring-2 focus:ring-offset-0
     hover:border-white hover:shadow-[0_0_8px_rgba(150,255,1,0.4)]
     disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed
     ${selectSizes[size]}
     ${hasError 
-      ? 'border-red-300 focus:border-red-500 focus:ring-red-500' 
-      : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
+      ? 'border-destructive focus:border-destructive focus:ring-destructive' 
+      : 'border-border focus:border-primary focus:ring-primary'
     }
     ${fullWidth ? 'w-full' : ''}
   `;
@@ -205,6 +205,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
         <button
           type="button"
           className={baseSelectStyles}
+          style={{ backgroundColor: '#4A5568' }}
           onClick={() => !isDisabled && setIsOpen(!isOpen)}
           disabled={isDisabled}
           aria-haspopup="listbox"
@@ -281,8 +282,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       placeholder="Search options..."
-                      className="w-full px-4 py-2 text-sm bg-secondary border border-border rounded-full text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
-                      style={{ paddingLeft: '48px' }}
+                      className="w-full px-4 py-2 text-sm border border-border rounded-full text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary"
+                      style={{ paddingLeft: '48px', backgroundColor: '#4A5568' }}
                     />
                   </div>
                 </div>
@@ -309,9 +310,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
                         <button
                           key={option.value}
                           type="button"
-                          className={`w-full px-3 py-2 text-left text-sm hover:bg-bg-hover transition-colors ${
-                            isSelected ? 'bg-secondary text-primary' : 'text-foreground'
+                          className={`w-full px-3 py-2 text-left text-sm transition-colors ${
+                            isSelected ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                           } ${option.disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                          style={{ backgroundColor: isSelected ? undefined : '#4A5568' }}
                           onClick={() => handleOptionSelect(option)}
                           disabled={option.disabled}
                         >

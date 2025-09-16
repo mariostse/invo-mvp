@@ -71,7 +71,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     if (!customization) return {};
     
     return {
-      fontFamily: customization.fontFamily,
+      fontFamily: customization.fontFamily ? `'${customization.fontFamily}', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif` : "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       primaryColor: customization.primaryColor,
       secondaryColor: customization.secondaryColor,
     };

@@ -6,7 +6,6 @@ const { body, validationResult } = require('express-validator');
 const passport = require('passport');
 const rateLimit = require('express-rate-limit');
 const { User } = require('../models');
-const emailService = require('../services/emailService');
 
 const router = express.Router();
 
@@ -64,9 +63,6 @@ router.post('/register', [
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
-    
-    // Generate verification token
-    const verificationToken = generateRandomToken();
 
     // Create user
     const user = await User.create({
@@ -74,25 +70,21 @@ router.post('/register', [
       password: hashedPassword,
       firstName,
       lastName,
-      verificationToken
+      emailVerified: true // Auto-verify since no email service
     });
-
-    // Send verification email
-    const verificationUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/verify-email?token=${verificationToken}`;
-    await emailService.sendEmailVerification(email, verificationToken, verificationUrl);
 
     // Generate JWT token
     const token = generateToken(user.id);
 
     res.status(201).json({
-      message: 'User created successfully. Please check your email to verify your account.',
+      message: 'User created successfully.',
       user: {
         id: user.id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
         createdAt: user.createdAt,
-        emailVerified: false
+        emailVerified: true
       },
       token
     });
@@ -177,11 +169,15 @@ router.post('/forgot-password', [
       resetTokenExpires
     });
 
-    // Send password reset email
+    // For now, just return the reset token in development
+    // In production, you would send this via email or SMS
     const resetUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
-    await emailService.sendPasswordResetEmail(email, resetToken, resetUrl);
-
-    res.json({ message: 'If an account with that email exists, a password reset link has been sent.' });
+    
+    res.json({ 
+      message: 'If an account with that email exists, a password reset link has been sent.',
+      // Only include reset URL in development
+      ...(process.env.NODE_ENV === 'development' && { resetUrl })
+    });
   } catch (err) {
     console.error('Forgot password error:', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -229,88 +225,6 @@ router.post('/reset-password', [
     res.json({ message: 'Password reset successful. You can now login with your new password.' });
   } catch (err) {
     console.error('Reset password error:', err);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
-// Verify email endpoint
-router.post('/verify-email', [
-  body('token').notEmpty().withMessage('Verification token is required')
-], async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        error: 'Validation failed',
-        details: errors.array() 
-      });
-    }
-
-    const { token } = req.body;
-
-    // Find user with verification token
-    const user = await User.findOne({
-      where: { verificationToken: token }
-    });
-
-    if (!user) {
-      return res.status(400).json({ error: 'Invalid verification token' });
-    }
-
-    // Mark email as verified
-    await user.update({
-      emailVerified: true,
-      verificationToken: null
-    });
-
-    res.json({ message: 'Email verified successfully. You can now login to your account.' });
-  } catch (err) {
-    console.error('Email verification error:', err);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
-// Resend verification email
-router.post('/resend-verification', [
-  body('email').isEmail().normalizeEmail()
-], async (req, res) => {
-  try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        error: 'Validation failed',
-        details: errors.array() 
-      });
-    }
-
-    const { email } = req.body;
-
-    // Check if user exists and needs verification
-    const user = await User.findOne({
-      where: { 
-        email,
-        emailVerified: false
-      }
-    });
-
-    if (!user) {
-      return res.status(400).json({ error: 'User not found or already verified' });
-    }
-
-    // Generate new verification token
-    const verificationToken = generateRandomToken();
-    
-    await user.update({
-      verificationToken
-    });
-
-    // Send verification email
-    const verificationUrl = `${process.env.CLIENT_URL || 'http://localhost:3000'}/verify-email?token=${verificationToken}`;
-    await emailService.sendEmailVerification(email, verificationToken, verificationUrl);
-
-    res.json({ message: 'Verification email sent successfully.' });
-  } catch (err) {
-    console.error('Resend verification error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

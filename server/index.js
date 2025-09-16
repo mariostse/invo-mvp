@@ -12,6 +12,7 @@ const authRoutes = require('./routes/auth');
 const userRoutes = require('./routes/users');
 const invoiceRoutes = require('./routes/invoices');
 const companyRoutes = require('./routes/company');
+const customerRoutes = require('./routes/customers');
 // Email service import (robust across TS/JS)
 let EmailService;
 try {
@@ -99,6 +100,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/invoices', invoiceRoutes);
 app.use('/api/company', companyRoutes);
+app.use('/api/customers', customerRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

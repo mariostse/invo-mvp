@@ -206,24 +206,25 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
         <button
           type="button"
           onClick={toggleDropdown}
-          className="w-full flex items-center justify-between px-3 py-2 text-left bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+          className="w-full flex items-center justify-between px-3 py-2 text-left border border-border rounded-md shadow-sm hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+          style={{ backgroundColor: '#4A5568' }}
         >
           {selectedCustomer ? (
             <div className="flex items-center space-x-2 min-w-0">
-              <Building2 className="w-4 h-4 text-gray-400 flex-shrink-0" />
+              <Building2 className="w-4 h-4 text-muted-foreground flex-shrink-0" />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+                <p className="text-sm font-medium text-foreground truncate">
                   {selectedCustomer.name}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
+                <p className="text-xs text-muted-foreground truncate">
                   {selectedCustomer.email}
                 </p>
               </div>
             </div>
           ) : (
-            <span className="text-gray-500">Select a customer...</span>
+            <span className="text-muted-foreground">Select a customer...</span>
           )}
-          <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform mr-1 ${isOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform mr-1 ${isOpen ? 'rotate-180' : ''}`} />
         </button>
 
         {/* Clear selection button */}
@@ -246,49 +247,50 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-96 overflow-hidden"
+            className="absolute z-50 w-full mt-1 bg-card border border-border rounded-md shadow-lg max-h-96 overflow-hidden"
           >
             {/* Search Input */}
-            <div className="p-3 border-b border-gray-200">
+            <div className="p-3 border-b border-border">
               <div className="relative">
-                <Search className="absolute h-4 w-4 text-gray-400" style={{ left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
+                <Search className="absolute h-4 w-4 text-muted-foreground" style={{ left: '16px', top: '50%', transform: 'translateY(-50%)' }} />
                 <input
                   type="text"
                   placeholder="Search customers..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                  style={{ paddingLeft: '48px' }}
+                  className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary transition-colors"
+                  style={{ paddingLeft: '48px', backgroundColor: '#4A5568' }}
                 />
               </div>
             </div>
 
             {/* Recent Customers Section */}
             {!searchTerm && (
-              <div className="p-3 border-b border-gray-200">
+              <div className="p-3 border-b border-border">
                 <div className="flex items-center space-x-2 mb-2">
-                  <Clock className="w-4 h-4 text-gray-400" />
-                  <span className="text-sm font-medium text-gray-700">Recent Customers</span>
+                  <Clock className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-foreground">Recent Customers</span>
                 </div>
                 <div className="space-y-2">
                   {recentCustomers.map((customer: CustomerAttributes) => (
                     <div
                       key={customer.id}
-                      className="flex items-center space-x-3 p-2 rounded-md hover:bg-gray-50 cursor-pointer"
+                      className="flex items-center space-x-3 p-2 rounded-md cursor-pointer transition-colors hover:bg-muted"
+                      style={{ backgroundColor: '#4A5568' }}
                       onClick={() => handleCustomerSelect(customer)}
                     >
                       <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0">
                         <Building2 className="w-4 h-4 text-white" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-gray-900 truncate">
+                        <p className="text-sm font-medium text-foreground truncate">
                           {customer.name}
                         </p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {customer.email}
                         </p>
                       </div>
-                      <div className="text-xs text-gray-400 flex-shrink-0">
+                      <div className="text-xs text-muted-foreground flex-shrink-0">
                         {customer.createdAt && formatDate(customer.createdAt)}
                       </div>
                     </div>
@@ -313,11 +315,12 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-gray-200">
+                <div className="divide-y divide-border">
                   {filteredCustomers.map((customer: CustomerAttributes) => (
                     <div
                       key={customer.id}
-                      className="p-3 hover:bg-gray-50 cursor-pointer transition-colors"
+                      className="p-3 cursor-pointer transition-colors hover:bg-muted"
+                      style={{ backgroundColor: '#4A5568' }}
                       onClick={() => handleCustomerSelect(customer)}
                     >
                       <div className="flex items-start space-x-3">
@@ -327,12 +330,12 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
                         
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center space-x-2 mb-1">
-                            <h4 className="text-sm font-medium text-gray-900 truncate">
+                            <h4 className="text-sm font-medium text-foreground truncate">
                               {customer.name}
                             </h4>
                           </div>
 
-                          <div className="grid grid-cols-1 gap-1 text-xs text-gray-500">
+                          <div className="grid grid-cols-1 gap-1 text-xs text-muted-foreground">
                             <div className="flex items-center space-x-1">
                               <Mail className="w-3 h-3" />
                               <span className="truncate">{customer.email}</span>
@@ -340,7 +343,7 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
 
                           </div>
 
-                          <div className="flex items-center space-x-4 mt-2 text-xs text-gray-400">
+                          <div className="flex items-center space-x-4 mt-2 text-xs text-muted-foreground">
                             <span>Payment Terms: {customer.paymentTerms}</span>
                           </div>
                         </div>
@@ -352,12 +355,13 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
             </div>
 
             {/* Quick Add Section */}
-            <div className="p-3 border-t border-gray-200">
+            <div className="p-3 border-t border-border">
               {!showQuickAdd ? (
                 <button
                   type="button"
                   onClick={() => setShowQuickAdd(true)}
                   className="w-full flex items-center justify-center space-x-2 px-3 py-2 text-sm text-primary hover:text-primary hover:bg-muted rounded-md transition-colors"
+                  style={{ backgroundColor: '#4A5568' }}
                 >
                   <Plus className="w-4 h-4" />
                   <span>Quick Add New Customer</span>
@@ -397,7 +401,8 @@ export const CustomerSelector: React.FC<CustomerSelectorProps> = ({
                     <select
                       value={quickAddForm.paymentTerms}
                       onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setQuickAddForm((prev: typeof quickAddForm) => ({ ...prev, paymentTerms: e.target.value }))}
-                      className="px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                      className="px-3 py-2 text-sm border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                      style={{ backgroundColor: '#4A5568' }}
                     >
                       <option value="Net 7">Net 7</option>
                       <option value="Net 15">Net 15</option>

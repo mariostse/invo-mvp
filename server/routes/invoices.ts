@@ -86,46 +86,6 @@ router.get('/:id/pdf', validateInvoiceAccess, async (req, res) => {
   }
 });
 
-router.post('/:id/pdf/email', validateInvoiceAccess, async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { templateId, customizations, emailData } = req.body;
-    
-    // Get invoice and customer data
-    const invoice = await InvoiceController.getInvoiceById(id);
-    if (!invoice) {
-      return res.status(404).json({ error: 'Invoice not found' });
-    }
-    
-    // Get template and customizations
-    const template = await InvoiceTemplateService.getTemplate(templateId);
-    const customizationData = customizations || {};
-    
-    // Generate PDF
-    const pdfBuffer = await PDFGenerationService.generateInvoicePDF(
-      invoice,
-      invoice.customer,
-      template,
-      { customizations: customizationData }
-    );
-    
-    // Send email with PDF attachment
-    await InvoiceController.sendInvoiceEmail(invoice, pdfBuffer, emailData);
-    
-    // Update invoice status to 'sent'
-    await invoice.updateStatus('sent');
-    
-    res.json({ 
-      message: 'Invoice sent successfully',
-      invoiceId: id,
-      status: 'sent'
-    });
-  } catch (error) {
-    console.error('Error sending invoice email:', error);
-    res.status(500).json({ error: 'Failed to send invoice email' });
-  }
-});
-
 // Template management
 router.get('/templates', InvoiceTemplateService.getAvailableTemplates);
 router.get('/templates/:id', InvoiceTemplateService.getTemplate);

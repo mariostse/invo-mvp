@@ -57,7 +57,8 @@ const StandardDropdown: React.FC<StandardDropdownProps> = ({
       <button
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
-        className="w-full bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-primary transition-colors flex items-center justify-between disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-primary transition-colors flex items-center justify-between disabled:opacity-50 disabled:cursor-not-allowed"
+        style={{ backgroundColor: '#4A5568' }}
       >
         <span className="text-left truncate">{displayValue}</span>
         <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -77,9 +78,10 @@ const StandardDropdown: React.FC<StandardDropdownProps> = ({
                 key={option.value}
                 onClick={() => handleOptionClick(option.value)}
                 disabled={option.disabled}
-                className={`w-full px-3 py-2 text-sm text-left hover:bg-secondary transition-colors first:rounded-t-lg last:rounded-b-lg disabled:opacity-50 disabled:cursor-not-allowed ${
-                  value === option.value ? 'bg-primary/10 text-primary' : 'text-foreground'
+                className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg disabled:opacity-50 disabled:cursor-not-allowed ${
+                  value === option.value ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                 }`}
+                style={{ backgroundColor: value === option.value ? undefined : '#4A5568' }}
               >
                 {option.label}
               </button>

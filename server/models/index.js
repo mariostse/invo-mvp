@@ -2,6 +2,7 @@ const User = require('./User');
 const Invoice = require('./Invoice');
 const LineItem = require('./LineItem');
 const CompanyProfile = require('./CompanyProfile');
+const Customer = require('./Customer');
 
 // Define relationships
 // User-Invoice relationship
@@ -46,5 +47,6 @@ module.exports = {
   User,
   Invoice,
   LineItem,
-  CompanyProfile
+  CompanyProfile,
+  Customer
 };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Palette, Type, Image, Settings } from 'lucide-react';
+import { Palette, Type, Image, Settings, Save, Plus } from 'lucide-react';
 
 interface InvoiceCustomizationPanelProps {
   customization: {
@@ -17,11 +17,13 @@ interface InvoiceCustomizationPanelProps {
     showContactInfo: boolean;
   };
   onChange: (customization: any) => void;
+  onSaveTemplate?: (customization: any) => void;
 }
 
 const InvoiceCustomizationPanel: React.FC<InvoiceCustomizationPanelProps> = ({
   customization,
-  onChange
+  onChange,
+  onSaveTemplate
 }) => {
   const [activeSection, setActiveSection] = useState<string>('colors');
 
@@ -51,8 +53,21 @@ const InvoiceCustomizationPanel: React.FC<InvoiceCustomizationPanelProps> = ({
     <div className="bg-card rounded-lg shadow-sm border border-border p-6">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-semibold text-foreground">Customize Invoice</h2>
-        <p className="text-muted-foreground">Personalize your invoice design</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-semibold text-foreground">Customize Invoice</h2>
+            <p className="text-muted-foreground">Personalize your invoice design</p>
+          </div>
+          {onSaveTemplate && (
+            <button
+              onClick={() => onSaveTemplate(customization)}
+              className="flex items-center space-x-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
+            >
+              <Save className="w-4 h-4" />
+              <span>Save Template</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Section Navigation */}

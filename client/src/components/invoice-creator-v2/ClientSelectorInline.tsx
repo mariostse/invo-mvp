@@ -242,7 +242,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
             }}
             onFocus={() => setShowDropdown(true)}
             placeholder="Search for a client or add new..."
-            className="pl-10 bg-neutral-800 border-neutral-700 text-white focus:border-[#96ff01] focus:ring-[#96ff01]"
+            className="pl-10 border-neutral-700 text-white focus:border-[#96ff01] focus:ring-[#96ff01]"
           />
         </div>
         
@@ -274,8 +274,8 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                   {filteredClients.map((client) => (
                     <motion.div
                       key={client.id}
-                      whileHover={{ backgroundColor: 'rgba(115, 115, 115, 0.1)' }}
-                      className="p-4 cursor-pointer border-b border-neutral-800 last:border-b-0"
+                      className="p-4 cursor-pointer border-b border-neutral-800 last:border-b-0 transition-colors hover:bg-muted"
+                      style={{ backgroundColor: '#4A5568' }}
                       onClick={() => handleClientSelect(client)}
                     >
                       <div className="flex items-center justify-between">
@@ -343,7 +343,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         placeholder="Client name *"
                         value={newClient.name || ''}
                         onChange={(e) => setNewClient(prev => ({ ...prev, name: e.target.value }))}
-                        className="bg-neutral-800 border-neutral-700 text-white"
+                        className="border-neutral-700 text-white"
                       />
                       {addFormErrors.name && (
                         <div className="text-red-400 text-xs mt-1">{addFormErrors.name}</div>
@@ -355,7 +355,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         placeholder="Email address *"
                         value={newClient.email || ''}
                         onChange={(e) => setNewClient(prev => ({ ...prev, email: e.target.value }))}
-                        className="bg-neutral-800 border-neutral-700 text-white"
+                        className="border-neutral-700 text-white"
                       />
                       {addFormErrors.email && (
                         <div className="text-red-400 text-xs mt-1">{addFormErrors.email}</div>
@@ -367,7 +367,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                     placeholder="Phone number"
                     value={newClient.phone || ''}
                     onChange={(e) => setNewClient(prev => ({ ...prev, phone: e.target.value }))}
-                    className="bg-neutral-800 border-neutral-700 text-white"
+                    className="border-neutral-700 text-white"
                   />
                   
                   <Input
@@ -377,7 +377,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                       ...prev, 
                       address: { ...prev.address, street: e.target.value }
                     }))}
-                    className="bg-neutral-800 border-neutral-700 text-white"
+                    className="border-neutral-700 text-white"
                   />
                   
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -388,7 +388,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         ...prev, 
                         address: { ...prev.address, city: e.target.value }
                       }))}
-                      className="bg-neutral-800 border-neutral-700 text-white"
+                      className="border-neutral-700 text-white"
                     />
                     <Input
                       placeholder="State"
@@ -397,7 +397,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         ...prev, 
                         address: { ...prev.address, state: e.target.value }
                       }))}
-                      className="bg-neutral-800 border-neutral-700 text-white"
+                      className="border-neutral-700 text-white"
                     />
                     <Input
                       placeholder="ZIP"
@@ -406,7 +406,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         ...prev, 
                         address: { ...prev.address, zipCode: e.target.value }
                       }))}
-                      className="bg-neutral-800 border-neutral-700 text-white"
+                      className="border-neutral-700 text-white"
                     />
                   </div>
                   

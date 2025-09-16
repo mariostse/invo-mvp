@@ -46,10 +46,10 @@ const inputSizes = {
 
 // Input state styles
 const inputStates = {
-  default: 'border-gray-300 focus:border-blue-500 focus:ring-blue-500',
-  error: 'border-red-300 focus:border-red-500 focus:ring-red-500',
-  success: 'border-green-300 focus:border-green-500 focus:ring-green-500',
-  warning: 'border-yellow-300 focus:border-yellow-500 focus:ring-yellow-500'
+  default: 'border-border focus:border-primary focus:ring-primary',
+  error: 'border-destructive focus:border-destructive focus:ring-destructive',
+  success: 'border-success focus:border-success focus:ring-success',
+  warning: 'border-warning focus:border-warning focus:ring-warning'
 };
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(({
@@ -82,7 +82,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
   const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
 
   const baseInputStyles = `
-    w-full rounded-lg border bg-input text-foreground
+    w-full rounded-lg border text-foreground
     placeholder-muted-foreground transition-all duration-150 ease-in-out
     focus:outline-none focus:ring-2 focus:ring-offset-0 border-transparent
     hover:border-white hover:shadow-[0_0_8px_rgba(150,255,1,0.4)]
@@ -100,7 +100,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {label && (
         <label 
           htmlFor={inputId}
-          className="block text-sm font-medium text-gray-700 mb-2"
+          className="block text-sm font-medium text-foreground mb-2"
         >
           {label}
           {required && <span className="text-red-500 ml-1">*</span>}
@@ -115,6 +115,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           ref={ref}
           id={inputId}
           className={baseInputStyles}
+          style={{ backgroundColor: '#4A5568' }}
           disabled={isDisabled}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={
@@ -129,15 +130,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         {/* Right icon or status icon */}
         <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
           {loading ? (
-            <div className="animate-spin h-4 w-4 border-2 border-gray-300 border-t-blue-600 rounded-full" />
+            <div className="animate-spin h-4 w-4 border-2 border-border border-t-primary rounded-full" />
           ) : error ? (
-            <AlertCircle className="h-4 w-4 text-red-500" />
+            <AlertCircle className="h-4 w-4 text-destructive" />
           ) : success ? (
-            <CheckCircle className="h-4 w-4 text-green-500" />
+            <CheckCircle className="h-4 w-4 text-success" />
           ) : warning ? (
-            <AlertCircle className="h-4 w-4 text-yellow-500" />
+            <AlertCircle className="h-4 w-4 text-warning" />
           ) : rightIcon ? (
-            <span className="text-gray-400">{rightIcon}</span>
+            <span className="text-muted-foreground">{rightIcon}</span>
           ) : null}
         </div>
       </div>
@@ -146,7 +147,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {helperText && !error && !success && !warning && (
         <p 
           id={`${inputId}-helper`}
-          className="mt-2 text-sm text-gray-500"
+          className="mt-2 text-sm text-muted-foreground"
         >
           {helperText}
         </p>
@@ -156,7 +157,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {error && (
         <motion.p
           id={`${inputId}-error`}
-          className="mt-2 text-sm text-red-600 flex items-center"
+          className="mt-2 text-sm text-destructive flex items-center"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
@@ -170,7 +171,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {success && (
         <motion.p
           id={`${inputId}-success`}
-          className="mt-2 text-sm text-green-600 flex items-center"
+          className="mt-2 text-sm text-success flex items-center"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
@@ -184,7 +185,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       {warning && (
         <motion.p
           id={`${inputId}-warning`}
-          className="mt-2 text-sm text-yellow-600 flex items-center"
+          className="mt-2 text-sm text-warning flex items-center"
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}

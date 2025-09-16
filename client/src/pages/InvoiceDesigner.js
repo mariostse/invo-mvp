@@ -107,9 +107,10 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
             isSelectedDay
               ? 'bg-primary text-primary-foreground'
               : isCurrentDay
-              ? 'bg-secondary text-primary font-semibold'
-              : 'text-foreground hover:bg-secondary'
+              ? 'text-primary font-semibold'
+              : 'text-foreground hover:bg-muted'
           }`}
+          style={{ backgroundColor: isSelectedDay ? undefined : (isCurrentDay ? '#4A5568' : '#4A5568') }}
         >
           {day}
         </button>
@@ -125,7 +126,8 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={() => navigateMonth('prev')}
-          className="p-1 hover:bg-secondary rounded transition-colors"
+          className="p-1 hover:bg-muted rounded transition-colors"
+          style={{ backgroundColor: '#4A5568' }}
         >
           <ChevronDown className="w-4 h-4 rotate-90 text-muted-foreground" />
         </button>
@@ -136,7 +138,8 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
         
         <button
           onClick={() => navigateMonth('next')}
-          className="p-1 hover:bg-secondary rounded transition-colors"
+          className="p-1 hover:bg-muted rounded transition-colors"
+          style={{ backgroundColor: '#4A5568' }}
         >
           <ChevronDown className="w-4 h-4 -rotate-90 text-muted-foreground" />
         </button>
@@ -164,7 +167,8 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
               const today = new Date();
               onDateSelect(today.toISOString().split('T')[0]);
             }}
-            className="flex-1 px-2 py-1 text-xs bg-secondary hover:bg-secondary/80 text-foreground rounded transition-colors"
+            className="flex-1 px-2 py-1 text-xs text-foreground rounded transition-colors hover:bg-muted"
+            style={{ backgroundColor: '#4A5568' }}
           >
             Today
           </button>
@@ -174,7 +178,8 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
               nextWeek.setDate(nextWeek.getDate() + 7);
               onDateSelect(nextWeek.toISOString().split('T')[0]);
             }}
-            className="flex-1 px-2 py-1 text-xs bg-secondary hover:bg-secondary/80 text-foreground rounded transition-colors"
+            className="flex-1 px-2 py-1 text-xs text-foreground rounded transition-colors hover:bg-muted"
+            style={{ backgroundColor: '#4A5568' }}
           >
             Next Week
           </button>
@@ -748,9 +753,10 @@ const InvoiceDesigner = () => {
                             updateCurrency(currency.code);
                             setShowCurrencyDropdown(false);
                           }}
-                          className={`w-full px-3 py-2 text-sm text-left hover:bg-secondary transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                            formData.currency === currency.code ? 'bg-primary/10 text-primary' : 'text-foreground'
+                          className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                            formData.currency === currency.code ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                           }`}
+                          style={{ backgroundColor: formData.currency === currency.code ? undefined : '#4A5568' }}
                         >
                           {currency.code} ({getCurrencySymbol(currency.code)})
                         </button>
@@ -853,7 +859,8 @@ const InvoiceDesigner = () => {
                       placeholder="Enter client name"
                       value={formData.customerName}
                       onChange={(e) => updateCustomerField('customerName', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                   </div>
                   
@@ -864,7 +871,8 @@ const InvoiceDesigner = () => {
                       placeholder="client@example.com"
                       value={formData.customerEmail}
                       onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                 </div>
 
@@ -875,7 +883,8 @@ const InvoiceDesigner = () => {
                       placeholder="+1 (555) 123-4567"
                       value={formData.customerPhone}
                       onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                        </div>
                   
@@ -886,7 +895,8 @@ const InvoiceDesigner = () => {
                       placeholder="123 Main Street"
                       value={formData.customerAddress}
                       onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                              </div>
                   
@@ -897,7 +907,8 @@ const InvoiceDesigner = () => {
                       placeholder="City"
                       value={formData.customerCity}
                       onChange={(e) => updateCustomerField('customerCity', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                            </div>
                   
@@ -908,7 +919,8 @@ const InvoiceDesigner = () => {
                       placeholder="State"
                       value={formData.customerState}
                       onChange={(e) => updateCustomerField('customerState', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
               </div>
 
@@ -919,7 +931,8 @@ const InvoiceDesigner = () => {
                       placeholder="12345"
                       value={formData.customerZipCode}
                       onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                 </div>
                   
@@ -930,7 +943,8 @@ const InvoiceDesigner = () => {
                       placeholder="Country"
                       value={formData.customerCountry}
                       onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                      style={{ backgroundColor: '#4A5568' }}
                     />
                   </div>
                 </div>
@@ -960,7 +974,8 @@ const InvoiceDesigner = () => {
                     <button
                       type="button"
                       onClick={() => setShowDatePicker(!showDatePicker)}
-                      className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                      style={{ backgroundColor: '#4A5568' }}
                     >
                       <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
                       <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -997,7 +1012,8 @@ const InvoiceDesigner = () => {
                     value={formData.notes}
                     onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                     placeholder="Optional notes..."
-                    className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    style={{ backgroundColor: '#4A5568' }}
                   />
                 </div>
               </div>
@@ -1027,7 +1043,7 @@ const InvoiceDesigner = () => {
                        key={index}
                        type="button"
                        onClick={() => addTemplateItem(template)}
-                       className="px-3 py-1 text-xs bg-muted hover:bg-bg-hover text-muted-foreground rounded-lg border border-border transition-colors"
+                       className="px-3 py-1.5 text-xs bg-card hover:bg-primary/10 text-foreground rounded-lg border border-border hover:border-primary transition-all duration-200 hover:shadow-sm"
                      >
                        {template.description}
                      </button>
@@ -1073,7 +1089,8 @@ const InvoiceDesigner = () => {
                          placeholder="What work was completed?"
                          value={item.description}
                          onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
-                         className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                         style={{ backgroundColor: '#4A5568' }}
                        />
                        
 
@@ -1089,7 +1106,8 @@ const InvoiceDesigner = () => {
                          value={item.quantity}
                          onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                          disabled={item.mode !== 'hourly'}
-                         className={`bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                         className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                         style={{ backgroundColor: '#4A5568' }}
                        />
                      </div>
 
@@ -1102,7 +1120,8 @@ const InvoiceDesigner = () => {
                          placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
                          value={item.rate}
                          onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                         className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                         style={{ backgroundColor: '#4A5568' }}
                        />
                      </div>
 
@@ -1154,7 +1173,7 @@ const InvoiceDesigner = () => {
                                  if (item.mode !== 'hourly') toggleItemMode(item.id);
                                }}
                                className={`px-3 py-1 text-xs rounded-full transition-colors ${
-                                 item.mode === 'hourly' ? 'bg-primary/20 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground'
+                                 item.mode === 'hourly' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                                }`}
                              >
                                Hourly
@@ -1166,7 +1185,7 @@ const InvoiceDesigner = () => {
                                  if (item.mode !== 'fixed') toggleItemMode(item.id);
                                }}
                                className={`ml-1 px-3 py-1 text-xs rounded-full transition-colors ${
-                                 item.mode === 'fixed' ? 'bg-primary/20 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground'
+                                 item.mode === 'fixed' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                                }`}
                              >
                                Fixed price
@@ -1257,7 +1276,8 @@ const InvoiceDesigner = () => {
                               placeholder="Enter client name"
                               value={formData.customerName}
                               onChange={(e) => updateCustomerField('customerName', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                     </div>
                           
@@ -1268,7 +1288,8 @@ const InvoiceDesigner = () => {
                               placeholder="client@example.com"
                               value={formData.customerEmail}
                               onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                   </div>
                           
@@ -1279,7 +1300,8 @@ const InvoiceDesigner = () => {
                               placeholder="+1 (555) 123-4567"
                               value={formData.customerPhone}
                               onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                   </div>
                           
@@ -1290,7 +1312,8 @@ const InvoiceDesigner = () => {
                               placeholder="123 Main Street"
                               value={formData.customerAddress}
                               onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                 </div>
                           
@@ -1301,7 +1324,8 @@ const InvoiceDesigner = () => {
                               placeholder="City"
                               value={formData.customerCity}
                               onChange={(e) => updateCustomerField('customerCity', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
               </div>
 
@@ -1312,7 +1336,8 @@ const InvoiceDesigner = () => {
                               placeholder="State"
                               value={formData.customerState}
                               onChange={(e) => updateCustomerField('customerState', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                   </div>
                           
@@ -1323,7 +1348,8 @@ const InvoiceDesigner = () => {
                               placeholder="12345"
                               value={formData.customerZipCode}
                               onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                     </div>
                           
@@ -1334,7 +1360,8 @@ const InvoiceDesigner = () => {
                               placeholder="Country"
                               value={formData.customerCountry}
                               onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                     </div>
                     </div>
@@ -1361,7 +1388,8 @@ const InvoiceDesigner = () => {
                               <button
                                 type="button"
                                 onClick={() => setShowDatePicker(!showDatePicker)}
-                                className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                                className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                                style={{ backgroundColor: '#4A5568' }}
                               >
                                 <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
                                 <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -1398,7 +1426,8 @@ const InvoiceDesigner = () => {
                               value={formData.notes}
                               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                               placeholder="Optional notes..."
-                              className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              style={{ backgroundColor: '#4A5568' }}
                             />
                 </div>
               </div>
@@ -1427,7 +1456,7 @@ const InvoiceDesigner = () => {
                                 key={index}
                                 type="button"
                                 onClick={() => addTemplateItem(template)}
-                                className="px-3 py-1 text-xs bg-muted hover:bg-bg-hover text-muted-foreground rounded-lg border border-border transition-colors"
+                                className="px-3 py-1.5 text-xs bg-card hover:bg-primary/10 text-foreground rounded-lg border border-border hover:border-primary transition-all duration-200 hover:shadow-sm"
                               >
                                 {template.description}
                               </button>
@@ -1473,7 +1502,8 @@ const InvoiceDesigner = () => {
                                     placeholder="What work was completed?"
                                     value={item.description}
                                     onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
-                                    className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: '#4A5568' }}
                                   />
               </div>
 
@@ -1487,7 +1517,8 @@ const InvoiceDesigner = () => {
                                     value={item.quantity}
                                     onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                                     disabled={item.mode !== 'hourly'}
-                                    className={`bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                    style={{ backgroundColor: '#4A5568' }}
                                   />
                 </div>
                 
@@ -1500,7 +1531,8 @@ const InvoiceDesigner = () => {
                                     placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
                                     value={item.rate}
                                     onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                                    className="bg-secondary border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: '#4A5568' }}
                                   />
                   </div>
 
@@ -1552,7 +1584,7 @@ const InvoiceDesigner = () => {
                                               if (item.mode !== 'hourly') toggleItemMode(item.id);
                                             }}
                                             className={`px-3 py-1 text-xs rounded-full transition-colors ${
-                                              item.mode === 'hourly' ? 'bg-primary/20 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground'
+                                              item.mode === 'hourly' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                                             }`}
                                           >
                                             Hourly
@@ -1564,7 +1596,7 @@ const InvoiceDesigner = () => {
                                               if (item.mode !== 'fixed') toggleItemMode(item.id);
                                             }}
                                             className={`ml-1 px-3 py-1 text-xs rounded-full transition-colors ${
-                                              item.mode === 'fixed' ? 'bg-primary/20 text-primary border border-primary/30' : 'text-muted-foreground hover:text-foreground'
+                                              item.mode === 'fixed' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                                             }`}
                                           >
                                             Fixed price

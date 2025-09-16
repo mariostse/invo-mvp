@@ -174,7 +174,7 @@ export const MoneyInputOptimized: React.FC<MoneyInputOptimizedProps> = ({
           placeholder={placeholder}
           disabled={disabled}
           className={`
-            w-full px-4 py-2 bg-input text-foreground border border-border rounded-lg
+            w-full px-4 py-2 text-foreground border border-border rounded-lg
             focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary
             placeholder-muted-foreground transition-colors duration-200
             ${showCurrencySymbol ? 'pl-8' : 'pl-4'}
@@ -182,6 +182,7 @@ export const MoneyInputOptimized: React.FC<MoneyInputOptimizedProps> = ({
             ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
             font-mono text-right
           `}
+          style={{ backgroundColor: '#4A5568' }}
         />
         
         {/* Formatted display overlay when not focused */}
