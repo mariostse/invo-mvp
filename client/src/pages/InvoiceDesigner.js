@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
+import { useTheme } from '../contexts/ThemeContext';
 import { 
   Save, 
   Eye, 
@@ -110,7 +111,7 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
               ? 'text-primary font-semibold'
               : 'text-foreground hover:bg-muted'
           }`}
-          style={{ backgroundColor: isSelectedDay ? undefined : (isCurrentDay ? '#4A5568' : '#4A5568') }}
+          style={{ backgroundColor: isSelectedDay ? undefined : (isCurrentDay ? 'var(--input)' : 'var(--input)') }}
         >
           {day}
         </button>
@@ -127,7 +128,7 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
         <button
           onClick={() => navigateMonth('prev')}
           className="p-1 hover:bg-muted rounded transition-colors"
-          style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
         >
           <ChevronDown className="w-4 h-4 rotate-90 text-muted-foreground" />
         </button>
@@ -139,7 +140,7 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
         <button
           onClick={() => navigateMonth('next')}
           className="p-1 hover:bg-muted rounded transition-colors"
-          style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
         >
           <ChevronDown className="w-4 h-4 -rotate-90 text-muted-foreground" />
         </button>
@@ -168,7 +169,7 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
               onDateSelect(today.toISOString().split('T')[0]);
             }}
             className="flex-1 px-2 py-1 text-xs text-foreground rounded transition-colors hover:bg-muted"
-            style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
           >
             Today
           </button>
@@ -179,7 +180,7 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
               onDateSelect(nextWeek.toISOString().split('T')[0]);
             }}
             className="flex-1 px-2 py-1 text-xs text-foreground rounded transition-colors hover:bg-muted"
-            style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
           >
             Next Week
           </button>
@@ -190,7 +191,7 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
               onDateSelect(thirtyDays.toISOString().split('T')[0]);
             }}
             className="flex-1 px-2 py-1 text-xs text-foreground rounded transition-colors hover:bg-muted"
-            style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
           >
             30 Days
           </button>
@@ -200,8 +201,9 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
   );
 };
 
-const InvoiceDesigner = () => {
+const InvoiceDesignerContent = () => {
   const navigate = useNavigate();
+  const { isDark } = useTheme();
   const { companyProfile } = useCompany();
   const { updateCurrentInvoice, updateCompanySettings, updateFormattedAddress } = useInvoice();
   const { settings: companySettings, loading: settingsLoading, isComplete: settingsComplete } = useCompanySettings();
@@ -238,6 +240,9 @@ const InvoiceDesigner = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
   const [showCustomOptions, setShowCustomOptions] = useState(false);
+  const [showClientInfo, setShowClientInfo] = useState(true);
+  const [showInvoiceDetails, setShowInvoiceDetails] = useState(true);
+  const [showLineItems, setShowLineItems] = useState(true);
   const [customStyles, setCustomStyles] = useState({
     primaryColor: '#3B82F6',
     secondaryColor: '#6B7280',
@@ -250,8 +255,10 @@ const InvoiceDesigner = () => {
     showPaymentTerms: true,
     showNotes: true
   });
+  const [uploadedLogo, setUploadedLogo] = useState(null);
   // Stable preview invoice tag (only for UI). Real number is assigned by backend on save
   const [previewInvoiceTag] = useState(() => `#${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
+  
 
 
 
@@ -277,6 +284,7 @@ const InvoiceDesigner = () => {
     // Set the first item as active by default
     setActiveItemId(1);
   }, [companySettings, changeCurrency, selectedCurrency]);
+
 
   // Update invoice context whenever invoice data changes
   useEffect(() => {
@@ -741,6 +749,35 @@ const InvoiceDesigner = () => {
     setHasUnsavedChanges(true);
   };
 
+  const handleLogoUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Please select an image file.');
+        return;
+      }
+      
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size must be less than 5MB.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setUploadedLogo(e.target.result);
+        setHasUnsavedChanges(true);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const removeUploadedLogo = () => {
+    setUploadedLogo(null);
+    setHasUnsavedChanges(true);
+  };
+
   // Helper function to convert hex to RGBA
   const hexToRgba = (hex, opacity) => {
     const r = parseInt(hex.slice(1, 3), 16);
@@ -847,7 +884,7 @@ const InvoiceDesigner = () => {
       <Layout>
         <div className="min-h-screen bg-[#0E141B] text-white flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#96ff01] mx-auto mb-4"></div>
+            <div className={`animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4 ${isDark ? 'border-[#96ff01]' : 'border-[#4c730f]'}`}></div>
             <p className="text-neutral-300">Loading...</p>
           </div>
         </div>
@@ -870,18 +907,21 @@ const InvoiceDesigner = () => {
             
             {/* Right Side Controls */}
             <div className="flex items-center space-x-4">
-              {/* Company Setup Warning */}
+              {/* Business Information Warning */}
               {!settingsLoading && !settingsComplete && (
-                <div className="flex items-center space-x-2 text-warning">
-                  <AlertCircle className="w-4 h-4" />
-                  <span className="text-sm">Complete company setup</span>
+                <div className="flex items-center space-x-3 bg-warning/10 border border-warning/20 rounded-lg px-4 py-2">
+                  <AlertCircle className="w-5 h-5 text-warning flex-shrink-0" />
+                  <div className="flex flex-col">
+                    <span className="text-sm font-medium text-warning">Business Information Required</span>
+                    <span className="text-xs text-warning/80">Complete your company details in Account Settings</span>
+                  </div>
                   <button
                     onClick={() => navigate('/account')}
-                    className="btn btn-outline btn-sm text-warning border-warning hover:bg-warning hover:text-black focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0"
+                    className="btn btn-outline btn-sm text-warning border-warning hover:bg-warning hover:text-black focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 flex-shrink-0"
                     style={{ outline: 'none', boxShadow: 'none' }}
                   >
                     <Settings className="w-4 h-4 mr-1" />
-                    Settings
+                    Complete Setup
                   </button>
                 </div>
               )}
@@ -931,7 +971,7 @@ const InvoiceDesigner = () => {
                           className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
                             formData.currency === currency.code ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                           }`}
-                          style={{ backgroundColor: formData.currency === currency.code ? undefined : '#4A5568' }}
+                          style={{ backgroundColor: formData.currency === currency.code ? undefined : 'var(--input)' }}
                         >
                           {currency.code} ({getCurrencySymbol(currency.code)})
                         </button>
@@ -1006,8 +1046,9 @@ const InvoiceDesigner = () => {
           </div>
         )}
 
+
         {/* Main Content Area */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex overflow-visible">
           {viewMode === 'desktop' ? (
             /* Desktop Split Screen Layout */
             <>
@@ -1020,36 +1061,37 @@ const InvoiceDesigner = () => {
             {/* Custom Invoice Options */}
             <motion.div 
               className="bg-card border border-border rounded-xl mb-6"
-              style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.05 }}
             >
-              <div className="flex items-center justify-between p-4">
+              <div 
+                className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                onClick={() => setShowCustomOptions(!showCustomOptions)}
+              >
                 <div className="flex items-center space-x-3">
                   <Settings className="w-5 h-5 text-primary" />
                   <h3 className="text-lg font-semibold text-foreground">Custom Invoice Options</h3>
                 </div>
-                <button
-                  onClick={() => setShowCustomOptions(!showCustomOptions)}
-                  className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
-                  style={{ outline: 'none', boxShadow: 'none' }}
-                >
-                  <ChevronDown className={`w-4 h-4 transition-transform ${showCustomOptions ? 'rotate-180' : ''}`} />
-                </button>
+                {showCustomOptions ? (
+                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                )}
               </div>
               
               <AnimatePresence>
                 {showCustomOptions && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
                     className="overflow-hidden"
                   >
                     <div className="p-6 pt-0">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Design Options */}
                         <div className="space-y-4">
                           <h4 className="text-sm font-semibold text-foreground">Design</h4>
@@ -1067,8 +1109,8 @@ const InvoiceDesigner = () => {
                                 type="text"
                                 value={customStyles.primaryColor || '#3B82F6'}
                                 onChange={(e) => updateCustomStyle('primaryColor', e.target.value)}
-                                className="flex-1 border border-border rounded-full px-3 py-1 text-sm text-foreground focus:outline-none focus:border-primary"
-                                style={{ backgroundColor: '#4A5568' }}
+                                className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                                style={{ backgroundColor: 'var(--input)' }}
                               />
                             </div>
                           </div>
@@ -1086,8 +1128,8 @@ const InvoiceDesigner = () => {
                                 type="text"
                                 value={customStyles.secondaryColor || '#6B7280'}
                                 onChange={(e) => updateCustomStyle('secondaryColor', e.target.value)}
-                                className="flex-1 border border-border rounded-full px-3 py-1 text-sm text-foreground focus:outline-none focus:border-primary"
-                                style={{ backgroundColor: '#4A5568' }}
+                                className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                                style={{ backgroundColor: 'var(--input)' }}
                               />
                             </div>
                           </div>
@@ -1105,9 +1147,41 @@ const InvoiceDesigner = () => {
                                 type="text"
                                 value={customStyles.headerBackgroundColor || '#FFFFFF'}
                                 onChange={(e) => updateCustomStyle('headerBackgroundColor', e.target.value)}
-                                className="flex-1 border border-border rounded-full px-3 py-1 text-sm text-foreground focus:outline-none focus:border-primary"
-                                style={{ backgroundColor: '#4A5568' }}
+                                className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
+                                style={{ backgroundColor: 'var(--input)' }}
                               />
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Custom Logo Upload</label>
+                            <div className="space-y-3">
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleLogoUpload}
+                                className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-lime-500 hover:shadow-lg hover:shadow-lime-500/20 transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-lime-500 file:text-black hover:file:bg-lime-400 file:cursor-pointer cursor-pointer"
+                                style={{ backgroundColor: 'var(--input)' }}
+                              />
+                              {uploadedLogo && (
+                                <div className="flex items-center space-x-3">
+                                  <img 
+                                    src={uploadedLogo} 
+                                    alt="Uploaded logo preview" 
+                                    className="w-12 h-12 object-contain border border-border rounded"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={removeUploadedLogo}
+                                    className="text-red-500 hover:text-red-700 text-sm font-medium"
+                                  >
+                                    Remove Logo
+                                  </button>
+                                </div>
+                              )}
+                              <p className="text-xs text-muted-foreground">
+                                Upload a custom logo for this invoice (max 5MB, JPG/PNG/GIF)
+                              </p>
                             </div>
                           </div>
                         </div>
@@ -1122,7 +1196,8 @@ const InvoiceDesigner = () => {
                                 type="checkbox"
                                 checked={customStyles.showLogo !== false}
                                 onChange={(e) => updateCustomStyle('showLogo', e.target.checked)}
-                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
                               />
                               <span className="text-sm text-foreground">Show Company Logo</span>
                             </label>
@@ -1132,7 +1207,8 @@ const InvoiceDesigner = () => {
                                 type="checkbox"
                                 checked={customStyles.showCompanyAddress !== false}
                                 onChange={(e) => updateCustomStyle('showCompanyAddress', e.target.checked)}
-                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
                               />
                               <span className="text-sm text-foreground">Show Company Address</span>
                             </label>
@@ -1142,7 +1218,8 @@ const InvoiceDesigner = () => {
                                 type="checkbox"
                                 checked={customStyles.showWebsite !== false}
                                 onChange={(e) => updateCustomStyle('showWebsite', e.target.checked)}
-                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
                               />
                               <span className="text-sm text-foreground">Show Website</span>
                             </label>
@@ -1152,7 +1229,8 @@ const InvoiceDesigner = () => {
                                 type="checkbox"
                                 checked={customStyles.showTaxNumber !== false}
                                 onChange={(e) => updateCustomStyle('showTaxNumber', e.target.checked)}
-                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
                               />
                               <span className="text-sm text-foreground">Show Tax Number</span>
                             </label>
@@ -1162,7 +1240,8 @@ const InvoiceDesigner = () => {
                                 type="checkbox"
                                 checked={customStyles.showPaymentTerms !== false}
                                 onChange={(e) => updateCustomStyle('showPaymentTerms', e.target.checked)}
-                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
                               />
                               <span className="text-sm text-foreground">Show Payment Terms</span>
                             </label>
@@ -1172,7 +1251,8 @@ const InvoiceDesigner = () => {
                                 type="checkbox"
                                 checked={customStyles.showNotes !== false}
                                 onChange={(e) => updateCustomStyle('showNotes', e.target.checked)}
-                                className="w-4 h-4 text-primary border-border rounded focus:ring-primary"
+                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
                               />
                               <span className="text-sm text-foreground">Show Notes Section</span>
                             </label>
@@ -1183,8 +1263,8 @@ const InvoiceDesigner = () => {
                             <select
                               value={customStyles.fontFamily || 'Inter'}
                               onChange={(e) => updateCustomStyle('fontFamily', e.target.value)}
-                              className="w-full border border-border rounded-full px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                              style={{ backgroundColor: '#4A5568' }}
+                              className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer"
+                              style={{ backgroundColor: 'var(--input)' }}
                             >
                               <option value="Inter">Inter</option>
                               <option value="Roboto">Roboto</option>
@@ -1211,12 +1291,31 @@ const InvoiceDesigner = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: 0.1 }}
           >
-              <div className="flex items-center space-x-3 p-4">
-                <User className="w-5 h-5 text-primary" />
-                <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
+              <div 
+                className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                onClick={() => setShowClientInfo(!showClientInfo)}
+              >
+                <div className="flex items-center space-x-3">
+                  <User className="w-5 h-5 text-primary" />
+                  <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
+                </div>
+                {showClientInfo ? (
+                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                )}
               </div>
               
-              <div className="p-6 pt-0">
+              <AnimatePresence>
+                {showClientInfo && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-6 pt-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
@@ -1228,7 +1327,7 @@ const InvoiceDesigner = () => {
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerName ? 'border-red-500' : 'border-border'
                       }`}
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                     {validationErrors.customerName && (
                       <p className="text-red-500 text-xs mt-1">{validationErrors.customerName}</p>
@@ -1243,7 +1342,7 @@ const InvoiceDesigner = () => {
                       value={formData.customerEmail}
                       onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                 </div>
 
@@ -1255,7 +1354,7 @@ const InvoiceDesigner = () => {
                       value={formData.customerPhone}
                       onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                        </div>
                   
@@ -1269,7 +1368,7 @@ const InvoiceDesigner = () => {
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerAddress ? 'border-red-500' : 'border-border'
                       }`}
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                     {validationErrors.customerAddress && (
                       <p className="text-red-500 text-xs mt-1">{validationErrors.customerAddress}</p>
@@ -1286,7 +1385,7 @@ const InvoiceDesigner = () => {
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerCity ? 'border-red-500' : 'border-border'
                       }`}
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                     {validationErrors.customerCity && (
                       <p className="text-red-500 text-xs mt-1">{validationErrors.customerCity}</p>
@@ -1303,7 +1402,7 @@ const InvoiceDesigner = () => {
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerState ? 'border-red-500' : 'border-border'
                       }`}
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                     {validationErrors.customerState && (
                       <p className="text-red-500 text-xs mt-1">{validationErrors.customerState}</p>
@@ -1320,7 +1419,7 @@ const InvoiceDesigner = () => {
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerZipCode ? 'border-red-500' : 'border-border'
                       }`}
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                     {validationErrors.customerZipCode && (
                       <p className="text-red-500 text-xs mt-1">{validationErrors.customerZipCode}</p>
@@ -1335,11 +1434,14 @@ const InvoiceDesigner = () => {
                       value={formData.customerCountry}
                       onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     />
                   </div>
                 </div>
-              </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
 
             
@@ -1351,12 +1453,31 @@ const InvoiceDesigner = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.2 }}
             >
-              <div className="flex items-center space-x-3 p-4">
-                <FileText className="w-5 h-5 text-primary" />
-                <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+              <div 
+                className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                onClick={() => setShowInvoiceDetails(!showInvoiceDetails)}
+              >
+                <div className="flex items-center space-x-3">
+                  <FileText className="w-5 h-5 text-primary" />
+                  <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+                </div>
+                {showInvoiceDetails ? (
+                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                )}
               </div>
               
-              <div className="p-6 pt-0">
+              <AnimatePresence>
+                {showInvoiceDetails && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    className="overflow-visible"
+                  >
+                    <div className="p-6 pt-0">
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -1368,7 +1489,7 @@ const InvoiceDesigner = () => {
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between ${
                         validationErrors.dueDate ? 'border-red-500' : 'border-border'
                       }`}
-                      style={{ backgroundColor: '#4A5568' }}
+                      style={{ backgroundColor: 'var(--input)' }}
                     >
                       <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
                       <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -1384,7 +1505,7 @@ const InvoiceDesigner = () => {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.2, ease: 'easeInOut' }}
-                          className="absolute z-[9999] mt-1 bg-card border border-border rounded-lg shadow-lg p-4 min-w-[280px]"
+                          className="absolute z-[99999] mt-1 bg-card border border-border rounded-lg shadow-lg p-4 min-w-[280px]"
                           style={{
                             top: '100%',
                             left: '0',
@@ -1409,11 +1530,14 @@ const InvoiceDesigner = () => {
                     onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                     placeholder="Optional notes..."
                     className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                    style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
                   />
                 </div>
               </div>
-              </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
 
                          {/* Line Items */}
@@ -1423,12 +1547,31 @@ const InvoiceDesigner = () => {
                animate={{ opacity: 1, y: 0 }}
                transition={{ duration: 0.3, delay: 0.3 }}
              >
-               <div className="flex items-center space-x-3 p-4">
-                 <ShoppingCart className="w-5 h-5 text-primary" />
-                 <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+               <div 
+                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                 onClick={() => setShowLineItems(!showLineItems)}
+               >
+                 <div className="flex items-center space-x-3">
+                   <ShoppingCart className="w-5 h-5 text-primary" />
+                   <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+                 </div>
+                 {showLineItems ? (
+                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                 ) : (
+                   <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                 )}
                </div>
                
-               <div className="p-6 pt-0">
+               <AnimatePresence>
+                 {showLineItems && (
+                   <motion.div
+                     initial={{ height: 0, opacity: 0 }}
+                     animate={{ height: 'auto', opacity: 1 }}
+                     exit={{ height: 0, opacity: 0 }}
+                     transition={{ duration: 0.3, ease: 'easeInOut' }}
+                     className="overflow-hidden"
+                   >
+                     <div className="p-6 pt-0">
 
                {/* Quick Add Templates */}
                <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
@@ -1486,7 +1629,7 @@ const InvoiceDesigner = () => {
                          value={item.description}
                          onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
                          className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                         style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
                        />
                        
 
@@ -1503,7 +1646,7 @@ const InvoiceDesigner = () => {
                          onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                          disabled={item.mode !== 'hourly'}
                          className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
-                         style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
                        />
                      </div>
 
@@ -1517,7 +1660,7 @@ const InvoiceDesigner = () => {
                          value={item.rate}
                          onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
                          className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                         style={{ backgroundColor: '#4A5568' }}
+                         style={{ backgroundColor: 'var(--input)' }}
                        />
                      </div>
 
@@ -1633,7 +1776,10 @@ const InvoiceDesigner = () => {
                    </div>
                  )}
                </div>
-               </div>
+                     </div>
+                   </motion.div>
+                 )}
+               </AnimatePresence>
              </motion.div>
 
                   </div>
@@ -1655,6 +1801,7 @@ const InvoiceDesigner = () => {
                       companySettings={companySettings}
                       formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
                       customization={customStyles}
+                      uploadedLogo={uploadedLogo}
                     />
                   </motion.div>
                 )}
@@ -1674,12 +1821,31 @@ const InvoiceDesigner = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.1 }}
                     >
-                      <div className="flex items-center space-x-3 p-4">
-                        <User className="w-5 h-5 text-primary" />
-                        <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
-                    </div>
+                      <div 
+                        className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                        onClick={() => setShowClientInfo(!showClientInfo)}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <User className="w-5 h-5 text-primary" />
+                          <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
+                        </div>
+                        {showClientInfo ? (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                        )}
+                      </div>
                       
-                      <div className="p-6 pt-0">
+                      <AnimatePresence>
+                        {showClientInfo && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            className="overflow-hidden"
+                          >
+                            <div className="p-6 pt-0">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                             <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
@@ -1689,7 +1855,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerName}
                               onChange={(e) => updateCustomerField('customerName', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                     </div>
                           
@@ -1701,7 +1867,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerEmail}
                               onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                   </div>
                           
@@ -1713,7 +1879,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerPhone}
                               onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                   </div>
                           
@@ -1725,7 +1891,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerAddress}
                               onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                 </div>
                           
@@ -1737,7 +1903,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerCity}
                               onChange={(e) => updateCustomerField('customerCity', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
               </div>
 
@@ -1749,7 +1915,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerState}
                               onChange={(e) => updateCustomerField('customerState', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                   </div>
                           
@@ -1761,7 +1927,7 @@ const InvoiceDesigner = () => {
                               value={formData.customerZipCode}
                               onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                     </div>
                           
@@ -1773,11 +1939,14 @@ const InvoiceDesigner = () => {
                               value={formData.customerCountry}
                               onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                     </div>
                     </div>
-                      </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </motion.div>
 
                     {/* Invoice Details */}
@@ -1787,12 +1956,31 @@ const InvoiceDesigner = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.2 }}
                     >
-                      <div className="flex items-center space-x-3 p-4">
-                        <FileText className="w-5 h-5 text-primary" />
-                        <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+                      <div 
+                        className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                        onClick={() => setShowInvoiceDetails(!showInvoiceDetails)}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <FileText className="w-5 h-5 text-primary" />
+                          <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+                        </div>
+                        {showInvoiceDetails ? (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                        )}
                       </div>
                       
-                      <div className="p-6 pt-0">
+                      <AnimatePresence>
+                        {showInvoiceDetails && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            className="overflow-visible"
+                          >
+                            <div className="p-6 pt-0">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
                             <label className="text-sm font-medium text-foreground mb-2 block">Due Date</label>
@@ -1801,7 +1989,7 @@ const InvoiceDesigner = () => {
                                 type="button"
                                 onClick={() => setShowDatePicker(!showDatePicker)}
                                 className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
-                                style={{ backgroundColor: '#4A5568' }}
+                                style={{ backgroundColor: 'var(--input)' }}
                               >
                                 <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
                                 <Calendar className="w-4 h-4 text-muted-foreground" />
@@ -1814,8 +2002,8 @@ const InvoiceDesigner = () => {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -8 }}
                                     transition={{ duration: 0.2, ease: 'easeInOut' }}
-                                    className="absolute z-[9999] mt-1 bg-card border border-border rounded-lg shadow-lg p-4 min-w-[280px]"
-                        style={{
+                                    className="absolute z-[99999] mt-1 bg-card border border-border rounded-lg shadow-lg p-4 min-w-[280px]"
+                                    style={{
                                       top: '100%',
                                       left: '0',
                                       right: 'auto'
@@ -1839,11 +2027,14 @@ const InvoiceDesigner = () => {
                               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
                               placeholder="Optional notes..."
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                              style={{ backgroundColor: '#4A5568' }}
+                              style={{ backgroundColor: 'var(--input)' }}
                             />
                 </div>
               </div>
-                      </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </motion.div>
 
                     {/* Line Items */}
@@ -1853,12 +2044,31 @@ const InvoiceDesigner = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.3 }}
                     >
-                      <div className="flex items-center space-x-3 p-4">
-                        <ShoppingCart className="w-5 h-5 text-primary" />
-                        <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+                      <div 
+                        className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                        onClick={() => setShowLineItems(!showLineItems)}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <ShoppingCart className="w-5 h-5 text-primary" />
+                          <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+                        </div>
+                        {showLineItems ? (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                        )}
                       </div>
                       
-                      <div className="p-6 pt-0">
+                      <AnimatePresence>
+                        {showLineItems && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            className="overflow-hidden"
+                          >
+                            <div className="p-6 pt-0">
                         {/* Quick Add Templates */}
                         <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
                           <div className="text-sm font-medium text-foreground mb-2">Quick Add Common Items:</div>
@@ -1915,7 +2125,7 @@ const InvoiceDesigner = () => {
                                     value={item.description}
                                     onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
                                     className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                                    style={{ backgroundColor: '#4A5568' }}
+                                    style={{ backgroundColor: 'var(--input)' }}
                                   />
               </div>
 
@@ -1930,7 +2140,7 @@ const InvoiceDesigner = () => {
                                     onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                                     disabled={item.mode !== 'hourly'}
                                     className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
-                                    style={{ backgroundColor: '#4A5568' }}
+                                    style={{ backgroundColor: 'var(--input)' }}
                                   />
                 </div>
                 
@@ -1944,7 +2154,7 @@ const InvoiceDesigner = () => {
                                     value={item.rate}
                                     onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
                                     className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                                    style={{ backgroundColor: '#4A5568' }}
+                                    style={{ backgroundColor: 'var(--input)' }}
                                   />
                   </div>
 
@@ -2045,7 +2255,10 @@ const InvoiceDesigner = () => {
                             <span className="text-primary font-semibold">Total: {getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
                           </div>
                         </div>
-                      </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </motion.div>
 
                     {/* Action Buttons */}
@@ -2091,6 +2304,7 @@ const InvoiceDesigner = () => {
                   companySettings={companySettings}
                   formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
                   customization={customStyles}
+                  uploadedLogo={uploadedLogo}
                 />
               )}
             </div>
@@ -2133,6 +2347,10 @@ const InvoiceDesigner = () => {
       </div>
     </Layout>
   );
+};
+
+const InvoiceDesigner = () => {
+  return <InvoiceDesignerContent />;
 };
 
 export default InvoiceDesigner;

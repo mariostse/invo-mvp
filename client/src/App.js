@@ -16,6 +16,7 @@ import { CurrencyProvider } from './contexts/CurrencyContext';
 import { CompanyProvider } from './contexts/CompanyContext';
 import { UserProfileProvider } from './contexts/UserProfileContext';
 import { InvoiceProvider } from './contexts/InvoiceContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { CurrencySyncProvider } from './components/CurrencySyncProvider';
 import ProtectedRoute from './components/ProtectedRoute';
 import NewLayout from './components/NewLayout';
@@ -37,13 +38,14 @@ const queryClient = new QueryClient({
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <CompanyProvider>
-          <CurrencyProvider>
-            <CurrencySyncProvider>
-              <UserProfileProvider>
-                <InvoiceProvider>
-                  <Router>
+      <ThemeProvider>
+        <AuthProvider>
+          <CompanyProvider>
+            <CurrencyProvider>
+              <CurrencySyncProvider>
+                <UserProfileProvider>
+                  <InvoiceProvider>
+                    <Router>
                   <div className="min-h-screen bg-background text-foreground">
                     <Routes>
                       {/* Public Routes */}
@@ -87,13 +89,14 @@ function App() {
                       } />
                     </Routes>
                   </div>
-                </Router>
+                  </Router>
                 </InvoiceProvider>
               </UserProfileProvider>
             </CurrencySyncProvider>
           </CurrencyProvider>
         </CompanyProvider>
       </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

@@ -18,7 +18,7 @@ export const CompanyProvider = ({ children }) => {
   const fetchCompanyProfile = async () => {
     try {
       setLoading(true);
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const token = localStorage.getItem('authToken');
       
       const headers = {
@@ -53,7 +53,7 @@ export const CompanyProvider = ({ children }) => {
   const updateCompanyProfile = async (updatedData) => {
     try {
       setLoading(true);
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const token = localStorage.getItem('authToken');
       
       const headers = {

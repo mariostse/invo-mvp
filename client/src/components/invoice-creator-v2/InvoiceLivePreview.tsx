@@ -34,13 +34,15 @@ interface InvoiceLivePreviewProps {
     showWebsite: boolean;
     showContactInfo: boolean;
   };
+  uploadedLogo?: string | null;
 }
 
 export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   invoice,
   companySettings,
   formattedAddress,
-  customization
+  customization,
+  uploadedLogo
 }) => {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [logoError, setLogoError] = useState(false);
@@ -170,17 +172,17 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
               {/* Company Info */}
               <div className="flex items-start space-x-4">
-                {companySettings.logo && !logoError ? (
+                {customization?.showLogo !== false && (uploadedLogo || (companySettings.logo && !logoError)) ? (
                   <img
-                    src={companySettings.logo}
+                    src={uploadedLogo || companySettings.logo}
                     alt={companySettings.companyName}
                     className="w-16 h-16 object-contain"
                     onError={() => {
-                      console.log('Logo failed to load:', companySettings.logo);
+                      console.log('Logo failed to load:', uploadedLogo || companySettings.logo);
                       setLogoError(true);
                     }}
                     onLoad={() => {
-                      console.log('Logo loaded successfully:', companySettings.logo);
+                      console.log('Logo loaded successfully:', uploadedLogo || companySettings.logo);
                     }}
                   />
                 ) : (
@@ -193,7 +195,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   <h1 className="text-2xl font-bold text-neutral-800" style={{ fontFamily: customStyles.fontFamily }}>
                     {companySettings.companyName}
                   </h1>
-                  {formattedAddress && (
+                  {customization?.showCompanyAddress !== false && formattedAddress && (
                     <div className="text-sm text-neutral-600 mt-1 whitespace-pre-line" style={{ fontFamily: customStyles.fontFamily }}>
                       {formattedAddress}
                     </div>
@@ -333,17 +335,19 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       {formatDate(invoice.dueDate)}
                     </div>
                   </div>
+                  {customization?.showPaymentTerms !== false && (
                   <div>
                     <label 
-                      className="text-xs"
+                        className="text-xs"
                       style={{ color: customStyles.secondaryColor || '#6B7280' }}
                     >
                       Payment Terms:
                     </label>
-                    <div className="font-semibold text-neutral-800 text-sm">
+                      <div className="font-semibold text-neutral-800 text-sm">
                       {invoice.paymentTerms === 0 ? 'Due on receipt' : `Net ${invoice.paymentTerms} days`}
                     </div>
                   </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -440,9 +444,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           </div>
 
           {/* Notes and Payment Instructions */}
-          {(invoice.notes || invoice.paymentInstructions) && (
+          {((customization?.showNotes !== false && invoice.notes) || invoice.paymentInstructions) && (
             <div className="p-8 space-y-6" style={{ fontFamily: customStyles.fontFamily }}>
-              {invoice.notes && (
+              {customization?.showNotes !== false && invoice.notes && (
                 <div>
                   <h4 className="font-semibold text-neutral-800 mb-2 flex items-center">
                     <FileText className="w-4 h-4 mr-2" />
@@ -473,7 +477,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="text-sm">
               Thank you for your business!
             </div>
-            {companySettings.website && (
+            {customization?.showWebsite !== false && companySettings.website && (
               <div className="text-xs text-neutral-300 mt-1">
                 {companySettings.website}
               </div>

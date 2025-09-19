@@ -3,7 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserProfile } from '../contexts/UserProfileContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { api } from '../common/utils/api';
+import ThemeToggle from './ThemeToggle';
 import { 
   Plus,
   ChevronDown,
@@ -32,6 +34,7 @@ import {
 const FloatingTabBar = () => {
   const { user, logout } = useAuth();
   const { getDisplayName, getFirstName, getFirstNameWithInitial, getInitials, getProfilePhoto } = useUserProfile();
+  const { isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('');
@@ -361,8 +364,8 @@ const FloatingTabBar = () => {
             <motion.div 
               className="backdrop-blur-xl px-0.5 py-1.5 border border-white/10"
               style={{
-                background: 'rgba(8, 15, 23, 0.6)',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+                background: 'var(--nav-background)',
+                boxShadow: 'var(--nav-shadow)',
                 borderRadius: '9999px',
                 height: '56px',
                 minHeight: '56px'
@@ -402,7 +405,7 @@ const FloatingTabBar = () => {
                      className={`group flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border ${
                        activeTab === tab.path
                          ? 'border-[#a7ee43]/50 text-[#a7ee43]'
-                         : 'border-transparent text-white hover:border-white/30'
+                         : 'border-transparent nav-text hover:border-white/30'
                      }`}
                      style={{
                        background: activeTab === tab.path ? 'rgba(167, 238, 67, 0.12)' : 'transparent',
@@ -419,7 +422,7 @@ const FloatingTabBar = () => {
                    >
                   <tab.icon 
                     size={16} 
-                    className={activeTab === tab.path ? 'text-[#a7ee43]' : 'icon-muted'} 
+                    className={activeTab === tab.path ? 'text-[#a7ee43]' : 'nav-text'} 
                   />
                   <span className="hidden lg:block" style={{ 
                     textShadow: 'none',
@@ -447,7 +450,7 @@ const FloatingTabBar = () => {
                   onClick={handleSearchClick}
                   className="flex items-center justify-center w-8 h-8 text-gray-500 rounded-full border border-transparent hover:border-white/30 transition-all duration-300"
                 >
-                  <Search className="w-4 h-4 text-white" />
+                  <Search className="w-4 h-4 nav-text" />
                 </motion.button>
               ) : (
                 <motion.div
@@ -460,14 +463,14 @@ const FloatingTabBar = () => {
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.1 }}
                 >
-                  <Search className="w-4 h-4 text-white" />
+                  <Search className="w-4 h-4 nav-text" />
                   <input
                     ref={searchInputRef}
                     type="text"
                     placeholder="Search invoices..."
                     value={searchQuery}
                     onChange={handleSearchChange}
-                    className="bg-transparent text-white placeholder-gray-400 text-sm outline-none flex-1 min-w-0 focus:outline-none focus:ring-0 focus:border-transparent"
+                    className="bg-transparent nav-text placeholder-gray-400 text-sm outline-none flex-1 min-w-0 focus:outline-none focus:ring-0 focus:border-transparent"
                     style={{ border: 'none', boxShadow: 'none' }}
                     onKeyDown={(e) => {
                       if (e.key === 'Escape') {
@@ -609,7 +612,7 @@ const FloatingTabBar = () => {
                     }}
                   >
                     <div className="text-center text-gray-400">
-                      <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <Search className="w-8 h-8 mx-auto mb-2 opacity-50 nav-text" />
                       <p className="text-sm">Start typing to search invoices</p>
                     </div>
                   </motion.div>
@@ -628,7 +631,7 @@ const FloatingTabBar = () => {
                     }}
                   >
                     <div className="text-center text-gray-400">
-                      <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                      <Search className="w-8 h-8 mx-auto mb-2 opacity-50 nav-text" />
                       <p className="text-sm">No results found for "{searchQuery}"</p>
                     </div>
                   </motion.div>
@@ -643,7 +646,7 @@ const FloatingTabBar = () => {
               onClick={() => setShowNotifications(!showNotifications)}
               className="relative flex items-center justify-center w-8 h-8 text-gray-500 rounded-full border border-transparent hover:border-white transition-all duration-200"
             >
-              <Bell className="w-4 h-4 text-white" />
+              <Bell className="w-4 h-4 nav-text" />
               {/* Notification badge - only show when there are unread notifications */}
               {unreadCount > 0 && (
                 <div className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></div>
@@ -675,7 +678,7 @@ const FloatingTabBar = () => {
                         onClick={() => setShowNotifications(false)}
                         className="text-gray-400 hover:text-white transition-colors"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-4 h-4 nav-text" />
                       </button>
                     </div>
                   </div>
@@ -737,33 +740,40 @@ const FloatingTabBar = () => {
           </div>
           </motion.div>
 
+          {/* Theme Toggle */}
+          <div className="relative mr-2">
+            <ThemeToggle />
+          </div>
+
           {/* Profile Dropdown - Outside Main Bar */}
           <div className="relative mr-2" ref={profileDropdownRef}>
             <button
               onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-              className="flex items-center space-x-3 px-4 py-2 rounded-full transition-all duration-300 relative group border border-transparent hover:border-[#a7ee43]/60"
+              className={`flex items-center space-x-3 px-4 py-2 rounded-full transition-all duration-300 relative group border border-transparent ${isDark ? 'hover:border-[#96ff01]/60' : 'hover:border-[#4c730f]/60'}`}
               style={{
-                background: 'rgba(167, 238, 67, 0.12)',
+                background: isDark ? 'rgba(150, 255, 1, 0.15)' : 'rgba(76, 115, 15, 0.3)',
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
                 boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)',
                 height: '56px'
               }}
               onMouseEnter={(e) => {
-                e.target.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 4px rgba(167, 238, 67, 0.3), 0 0 8px rgba(167, 238, 67, 0.15)';
+                const glowColor = isDark ? 'rgba(150, 255, 1, 0.4)' : 'rgba(76, 115, 15, 0.5)';
+                const shadowColor = isDark ? 'rgba(150, 255, 1, 0.2)' : 'rgba(76, 115, 15, 0.3)';
+                e.target.style.boxShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 4px ${glowColor}, 0 0 8px ${shadowColor}`;
               }}
               onMouseLeave={(e) => {
                 e.target.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
               }}
             >
               <div 
-                className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 group-hover:border-[#a7ee43]/50 relative overflow-hidden"
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 relative overflow-hidden ${isDark ? 'group-hover:border-[#96ff01]/50' : 'group-hover:border-[#4c730f]/50'}`}
                 style={{
-                  background: 'rgba(167, 238, 67, 0.16)',
-                  border: '1px solid rgba(167, 238, 67, 0.25)',
+                  background: isDark ? 'rgba(150, 255, 1, 0.2)' : 'rgba(76, 115, 15, 0.4)',
+                  border: isDark ? '1px solid rgba(150, 255, 1, 0.3)' : '1px solid rgba(76, 115, 15, 0.5)',
                   backdropFilter: 'blur(10px)',
                   WebkitBackdropFilter: 'blur(10px)',
-                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(167, 238, 67, 0.15)'
+                  boxShadow: isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(150, 255, 1, 0.2)' : 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(76, 115, 15, 0.3)'
                 }}
               >
                 {profilePhoto ? (
@@ -778,10 +788,10 @@ const FloatingTabBar = () => {
                   </span>
                 )}
               </div>
-              <span className="text-sm font-medium text-white hidden xl:block max-w-20 truncate">
+              <span className="text-sm font-medium nav-text hidden xl:block max-w-20 truncate">
                 {displayName}
               </span>
-              <ChevronDown className={`w-3 h-3 text-gray-400 transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-3 h-3 nav-text transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Profile Dropdown Menu */}
@@ -848,7 +858,7 @@ const FloatingTabBar = () => {
                     }}
                     className="w-full flex items-center space-x-3 px-4 py-3 text-sm text-white hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 rounded-lg mx-2"
                   >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-4 h-4 nav-text" />
                     <span>Sign Out</span>
                   </button>
                 </motion.div>
@@ -882,7 +892,7 @@ const FloatingTabBar = () => {
               >
                 <tab.icon 
                   size={16} 
-                  className={activeTab === tab.path ? 'text-white' : 'icon-muted'} 
+                  className={activeTab === tab.path ? 'text-white' : 'nav-text'} 
                 />
                 <span style={{ 
                   textShadow: 'none',
@@ -965,7 +975,7 @@ const FloatingTabBar = () => {
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="flex flex-col items-center justify-center p-8 text-center">
-                    <Bell className="w-12 h-12 text-muted-foreground mb-4" />
+                    <Bell className="w-12 h-12 nav-text mb-4" />
                     <h3 className="text-lg font-medium text-foreground mb-2">No notifications</h3>
                     <p className="text-sm text-muted-foreground">You're all caught up!</p>
                   </div>

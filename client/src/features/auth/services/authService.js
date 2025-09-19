@@ -46,13 +46,13 @@ export const authService = {
   // Google OAuth login
   async googleLogin() {
     // Redirect to backend Google OAuth endpoint
-    window.location.href = `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/google`;
+    window.location.href = `${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/auth/google`;
   },
 
   // Handle Google OAuth callback
   async handleGoogleCallback() {
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/auth/google/callback`);
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'http://localhost:8000'}/api/auth/google/callback`);
       const data = await response.json();
       
       if (data.token) {

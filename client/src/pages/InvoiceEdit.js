@@ -66,7 +66,7 @@ const InvoiceEdit = () => {
   const fetchInvoice = async () => {
     try {
       setInitialLoading(true);
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
       const token = localStorage.getItem('authToken');
       

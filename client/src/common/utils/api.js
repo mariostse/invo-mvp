@@ -1,5 +1,5 @@
 // Centralized API utility functions
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 // Join base and endpoint safely (avoid double /api and double slashes)
 const joinUrl = (base, endpoint) => {
@@ -30,10 +30,7 @@ const fetchWithTimeout = (url, options = {}, timeoutMs = 10000) => {
 
 // Generic API request function
 export const apiRequest = async (endpoint, options = {}) => {
-  const primaryUrl = joinUrl(API_BASE, endpoint);
-  // Fallback to same-origin /api (useful if client and server are served behind one domain/proxy)
-  const fallbackBase = `${window.location.origin.replace(/\/$/, '')}`;
-  const fallbackUrl = joinUrl(fallbackBase, endpoint.startsWith('/api') ? endpoint : `/api${endpoint}`);
+  const url = joinUrl(API_BASE, endpoint);
 
   const defaultOptions = {
     headers: {
@@ -51,8 +48,7 @@ export const apiRequest = async (endpoint, options = {}) => {
   }
 
   try {
-    // Try primary base first
-    let response = await fetchWithTimeout(primaryUrl, defaultOptions);
+    let response = await fetchWithTimeout(url, defaultOptions);
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       
@@ -69,34 +65,9 @@ export const apiRequest = async (endpoint, options = {}) => {
       throw new Error(errorMessage);
     }
     return await response.json();
-  } catch (primaryErr) {
-    // Network errors: try fallback base once
-    if (primaryErr.name === 'AbortError' || primaryErr.message?.includes('Failed to fetch')) {
-      try {
-        let response = await fetchWithTimeout(fallbackUrl, defaultOptions);
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          
-          // Handle validation errors from express-validator
-          let errorMessage = errorData.error || errorData.message || `HTTP ${response.status}: ${response.statusText}`;
-          
-          if (errorData.errors && Array.isArray(errorData.errors)) {
-            const validationErrors = errorData.errors.map(e => e.msg || e.message || e).filter(Boolean);
-            if (validationErrors.length > 0) {
-              errorMessage = validationErrors.join(', ');
-            }
-          }
-          
-          throw new Error(errorMessage);
-        }
-        return await response.json();
-      } catch (fallbackErr) {
-        console.error('API request failed (fallback):', fallbackErr);
-        throw fallbackErr;
-      }
-    }
-    console.error('API request failed:', primaryErr);
-    throw primaryErr;
+  } catch (error) {
+    console.error('API request failed:', error);
+    throw error;
   }
 };
 

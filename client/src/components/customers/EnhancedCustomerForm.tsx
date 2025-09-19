@@ -360,16 +360,16 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
       
       {/* Modal Content */}
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        <div className="relative bg-card rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
           {/* Modal Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between p-6 border-b border-border">
             <div className="flex items-center space-x-3">
-              <Building2 className="h-6 w-6 text-blue-600" />
-              <h2 className="text-xl font-semibold text-gray-900">
+              <Building2 className="h-6 w-6 text-primary" />
+              <h2 className="text-xl font-semibold text-foreground">
                 {title}
               </h2>
               {hasUnsavedChanges && (
-                <div className="flex items-center space-x-1 text-sm text-amber-600">
+                <div className="flex items-center space-x-1 text-sm text-warning">
                   <AlertCircle className="h-4 w-4" />
                   <span>Unsaved changes</span>
                 </div>
@@ -377,24 +377,24 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
             </div>
             <button
               onClick={handleCancel}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              className="text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="h-6 w-6" />
             </button>
           </div>
 
           {/* Navigation Tabs */}
-          <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 px-6">
+          <div className="px-6 py-4">
+            <nav className="flex space-x-2">
               {sections.map(({ id, label, icon: Icon }) => (
                 <button
                   key={id}
                   onClick={() => setCurrentSection(id)}
                   className={`
-                    flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors
+                    flex items-center space-x-2 px-4 py-2 rounded-full font-medium text-sm transition-colors
                     ${currentSection === id
-                      ? 'border-blue-500 text-blue-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
                     }
                   `}
                 >
@@ -411,11 +411,11 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
               {/* Company Information */}
               {currentSection === 'company' && (
                 <div className="space-y-6">
-                  <h3 className="text-lg font-medium text-gray-900">Company Information</h3>
+                  <h3 className="text-lg font-medium text-foreground">Company Information</h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Company Name *
                       </label>
                       <Input
@@ -428,7 +428,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Website URL
                       </label>
                       <Input
@@ -440,7 +440,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Industry/Business Type
                       </label>
                       <NativeSelect
@@ -457,7 +457,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Company Logo (Optional)
                       </label>
                       <div className="flex items-center space-x-4">
@@ -470,13 +470,13 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                         />
                         <label
                           htmlFor="logo-upload"
-                          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                          className="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-secondary cursor-pointer transition-colors"
                         >
                           <Upload className="h-4 w-4" />
                           <span>Upload Logo</span>
                         </label>
                         {formData.logo && (
-                          <span className="text-sm text-gray-600">
+                          <span className="text-sm text-muted-foreground">
                             {formData.logo.name}
                           </span>
                         )}
@@ -489,11 +489,11 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
               {/* Primary Contact */}
               {currentSection === 'contact' && (
                 <div className="space-y-6">
-                  <h3 className="text-lg font-medium text-gray-900">Primary Contact</h3>
+                  <h3 className="text-lg font-medium text-foreground">Primary Contact</h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         First Name *
                       </label>
                       <Input
@@ -506,7 +506,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Last Name *
                       </label>
                       <Input
@@ -519,7 +519,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Job Title/Position
                       </label>
                       <Input
@@ -530,7 +530,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Direct Email *
                       </label>
                       <Input
@@ -544,7 +544,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Direct Phone Number
                       </label>
                       <Input
@@ -561,11 +561,11 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
               {/* Billing Address */}
               {currentSection === 'billing' && (
                 <div className="space-y-6">
-                  <h3 className="text-lg font-medium text-gray-900">Billing Address</h3>
+                  <h3 className="text-lg font-medium text-foreground">Billing Address</h3>
                   
                   <div className="space-y-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Street Address
                       </label>
                       <Input
@@ -577,7 +577,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           City
                         </label>
                         <Input
@@ -588,7 +588,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           State/Province
                         </label>
                         <Input
@@ -601,7 +601,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Postal/ZIP Code
                         </label>
                         <Input
@@ -612,7 +612,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Country
                         </label>
                         <NativeSelect
@@ -634,11 +634,11 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
               {/* Additional Settings */}
               {currentSection === 'settings' && (
                 <div className="space-y-6">
-                  <h3 className="text-lg font-medium text-gray-900">Additional Settings</h3>
+                  <h3 className="text-lg font-medium text-foreground">Additional Settings</h3>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Default Payment Terms
                       </label>
                       <NativeSelect
@@ -654,7 +654,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Tax Rate Percentage
                       </label>
                       <Input
@@ -669,7 +669,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Currency
                       </label>
                       <NativeSelect
@@ -685,7 +685,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Internal Notes/Comments
                       </label>
                       <NativeTextarea
@@ -701,26 +701,7 @@ const EnhancedCustomerForm: React.FC<EnhancedCustomerFormProps> = ({
             </div>
 
             {/* Form Actions */}
-            <div className="flex items-center justify-between p-6 border-t border-gray-200 bg-gray-50">
-              <div className="flex items-center space-x-4">
-                {sections.map(({ id, label }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setCurrentSection(id)}
-                    className={`
-                      px-3 py-1 rounded-full text-sm font-medium transition-colors
-                      ${currentSection === id
-                        ? 'bg-blue-100 text-blue-700'
-                        : 'text-gray-500 hover:text-gray-700'
-                      }
-                    `}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              
+            <div className="flex items-center justify-end p-6 border-t border-border bg-secondary">
               <div className="flex items-center space-x-3">
                 <Button
                   type="button"

@@ -182,7 +182,7 @@ const Account = () => {
       
       // Set logo preview if logo exists (only if no file is currently selected)
       if (companyProfile.logoUrl && !logoFile) {
-        setLogoPreview(`http://localhost:5000${companyProfile.logoUrl}`);
+        setLogoPreview(`http://localhost:8000${companyProfile.logoUrl}`);
       }
     }
   }, [companyProfile, logoFile]);
@@ -453,7 +453,7 @@ const Account = () => {
       const formData = new FormData();
       formData.append('logo', logoFile);
 
-      const response = await fetch('http://localhost:5000/api/company/logo', {
+      const response = await fetch('http://localhost:8000/api/company/logo', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('authToken')}`
@@ -472,7 +472,7 @@ const Account = () => {
         
         // Update logo preview with new URL
         if (data.logoUrl) {
-          setLogoPreview(`http://localhost:5000${data.logoUrl}`);
+          setLogoPreview(`http://localhost:8000${data.logoUrl}`);
         }
       } else {
         const error = await response.json();
@@ -491,7 +491,7 @@ const Account = () => {
     setMessage({ type: '', text: '' });
 
     try {
-      const response = await fetch('http://localhost:5000/api/company/logo', {
+      const response = await fetch('http://localhost:8000/api/company/logo', {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('authToken')}`,

@@ -23,64 +23,68 @@ services:
       retries: 5
       start_period: 30s
 
-  # Backend Server
+  # Backend Server (PHP/Laravel)
   server:
     build:
-      context: ./server
+      context: ./php-backend
       dockerfile: Dockerfile.dev
     container_name: invo-mvp-server-dev
     restart: unless-stopped
-    working_dir: /app
+    working_dir: /var/www/html
     environment:
-      NODE_ENV: development
-      PORT: 5000
+      APP_NAME: "Invo Backend"
+      APP_ENV: local
+      APP_DEBUG: true
+      APP_URL: http://localhost:8000
       
       # Database Configuration
+      DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: postgres
+      DB_DATABASE: invo_db
+      DB_USERNAME: postgres
       DB_PASSWORD: password
-      DB_NAME: invo_db
       
-      # Security Configuration
-      SESSION_SECRET: dev-session-secret-key-123
+      # JWT Configuration
       JWT_SECRET: dev-jwt-secret-key-123
+      JWT_TTL: 60
+      
+      # Email Configuration (Development)
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: "hello@example.com"
+      MAIL_FROM_NAME: "Invo Backend"
       
       # CORS Configuration
       CORS_ORIGIN: http://localhost:3000
       
-      # File Watching Configuration for Hot Reload
-      CHOKIDAR_USEPOLLING: "true"
-      CHOKIDAR_INTERVAL: 1000
-      
       # Development Configuration
-      DEBUG: "app:*"
+      LOG_LEVEL: debug
     volumes:
-      - ./server:/app
-      - server_node_modules:/app/node_modules
-      - /app/dist  # Exclude TypeScript build directory
+      - ./php-backend:/var/www/html
+      - php_vendor:/var/www/html/vendor
+      - php_storage:/var/www/html/storage
+      - php_bootstrap_cache:/var/www/html/bootstrap/cache
     ports:
-      - "5000:5000"
+      - "8000:80"
     depends_on:
       postgres:
         condition: service_healthy
     command: >
       sh -c "
-        echo 'Waiting for database to be ready...' &&
-        until pg_isready -h postgres -p 5432 -U postgres -d invo_db; do
-          echo 'Database not ready, waiting...'
-          sleep 2
-        done &&
-        echo 'Database is ready!' &&
-        echo 'Starting server with hot reload...' &&
-        nodemon --legacy-watch --verbose index.js
+        echo 'Setting up Laravel application...' &&
+        if [ ! -f .env ]; then cp env.example .env; fi &&
+        php artisan key:generate --no-interaction &&
+        echo 'Starting PHP development server...' &&
+        php -S 0.0.0.0:80 -t public
       "
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:5000/api/health"]
+      test: ["CMD", "curl", "-f", "http://localhost:80/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
 
   # Frontend Client
   client:
@@ -92,7 +96,7 @@ services:
     working_dir: /app
     environment:
       # React Development Server Configuration
-      REACT_APP_API_URL: http://localhost:5000
+      REACT_APP_API_URL: http://localhost:8000
       BROWSER: none
       GENERATE_SOURCEMAP: "true"
       
@@ -128,7 +132,11 @@ services:
 volumes:
   postgres_data:
     driver: local
-  server_node_modules:
+  php_vendor:
+    driver: local
+  php_storage:
+    driver: local
+  php_bootstrap_cache:
     driver: local
   client_node_modules:
     driver: local

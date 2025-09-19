@@ -80,7 +80,7 @@ const InvoiceDetail = () => {
       setPdfLoading(true);
       
       // For PDF downloads, we need to use fetch directly to handle blob response
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const token = localStorage.getItem('authToken');
       const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
       
@@ -109,7 +109,7 @@ const InvoiceDetail = () => {
       setActionLoading(true);
       const token = localStorage.getItem('authToken');
       
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
       const url = `${base}/invoices/${id}`;
       
@@ -146,7 +146,7 @@ const InvoiceDetail = () => {
     
     try {
       setActionLoading(true);
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
       const url = `${base}/invoices/${id}/pdf`;
 
@@ -190,7 +190,7 @@ const InvoiceDetail = () => {
   const handleDeleteConfirm = async () => {
     try {
       setActionLoading(true);
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const token = localStorage.getItem('authToken');
       
       const response = await fetch(`${API_BASE}/api/invoices/${id}`, {

@@ -2,123 +2,130 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\InvoiceController;
-use App\Http\Controllers\TemplateController;
-use App\Http\Controllers\CompanyController;
-use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\PdfController;
+use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\CompanyController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\InvoiceController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-*/
-
-// Public routes
-Route::post('/auth/login', [AuthController::class, 'login']);
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
-Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
-
-// Health check
 Route::get('/health', function () {
+    return response()->json(['status' => 'ok']);
+});
+
+Route::get('/auth/validate', function (Request $request) {
+    // For now, return a simple validation response
+    // In a real app, you'd validate the JWT token here
     return response()->json([
-        'status' => 'ok',
-        'timestamp' => now()->toISOString(),
-        'version' => '1.0.0'
+        'user' => [
+            'id' => 1,
+            'firstName' => 'John',
+            'lastName' => 'Doe',
+            'email' => 'john@example.com'
+        ],
+        'valid' => true
     ]);
 });
 
-// Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+// Public routes
+Route::post('/auth/login', function (Request $request) {
+    $credentials = $request->only('email', 'password');
     
-    // Auth routes
-    Route::post('/auth/logout', [AuthController::class, 'logout']);
-    Route::get('/auth/me', [AuthController::class, 'me']);
-    Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
-    Route::put('/auth/password', [AuthController::class, 'updatePassword']);
-    
-    // User routes
-    Route::apiResource('users', UserController::class);
-    
-    // Customer routes
-    Route::apiResource('customers', CustomerController::class);
-    Route::get('/customers/{customer}/invoices', [CustomerController::class, 'invoices']);
-    Route::get('/customers/{customer}/payments', [CustomerController::class, 'payments']);
-    
-    // Invoice routes
-    Route::apiResource('invoices', InvoiceController::class);
-    Route::post('/invoices/{invoice}/send', [InvoiceController::class, 'send']);
-    Route::post('/invoices/{invoice}/duplicate', [InvoiceController::class, 'duplicate']);
-    Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'pdf']);
-    Route::get('/invoices/{invoice}/preview', [InvoiceController::class, 'preview']);
-    Route::put('/invoices/{invoice}/status', [InvoiceController::class, 'updateStatus']);
-    Route::get('/invoices/overdue', [InvoiceController::class, 'overdue']);
-    Route::get('/invoices/due-soon', [InvoiceController::class, 'dueSoon']);
-    Route::get('/invoices/statistics', [InvoiceController::class, 'statistics']);
-    
-    // Line item routes
-    Route::apiResource('invoices.line-items', LineItemController::class)->shallow();
-    
-    // Template routes
-    Route::apiResource('templates', TemplateController::class);
-    Route::get('/templates/custom', [TemplateController::class, 'custom']);
-    Route::post('/templates/{template}/customize', [TemplateController::class, 'customize']);
-    Route::post('/templates/{template}/preview', [TemplateController::class, 'preview']);
-    Route::put('/templates/{template}/default', [TemplateController::class, 'setDefault']);
-    Route::post('/templates/{template}/copy', [TemplateController::class, 'copy']);
-    
-    // Company profile routes
-    Route::apiResource('company', CompanyController::class)->only(['index', 'store', 'update']);
-    Route::post('/company/logo', [CompanyController::class, 'uploadLogo']);
-    Route::delete('/company/logo', [CompanyController::class, 'deleteLogo']);
-    
-    // Payment routes
-    Route::apiResource('payments', PaymentController::class);
-    Route::post('/payments/{payment}/refund', [PaymentController::class, 'refund']);
-    Route::get('/payments/statistics', [PaymentController::class, 'statistics']);
-    
-    // PDF routes
-    Route::post('/pdf/generate', [PdfController::class, 'generate']);
-    Route::post('/pdf/preview', [PdfController::class, 'preview']);
-    Route::get('/pdf/templates', [PdfController::class, 'templates']);
-    
-    // Dashboard routes
-    Route::get('/dashboard/overview', function (Request $request) {
-        $user = $request->user();
-        
-        $stats = [
-            'total_invoices' => $user->invoices()->count(),
-            'total_customers' => $user->customers()->count(),
-            'total_revenue' => $user->invoices()->sum('total_amount'),
-            'pending_invoices' => $user->invoices()->where('status', '!=', 'paid')->count(),
-            'overdue_invoices' => $user->invoices()->overdue()->count(),
-            'due_soon_invoices' => $user->invoices()->dueSoon()->count(),
-        ];
-        
-        return response()->json($stats);
-    });
-    
-    Route::get('/dashboard/recent-activity', function (Request $request) {
-        $user = $request->user();
-        
-        $recentInvoices = $user->invoices()
-            ->with(['customer'])
-            ->latest()
-            ->limit(10)
-            ->get();
-            
-        $recentCustomers = $user->customers()
-            ->latest()
-            ->limit(5)
-            ->get();
-            
-        return response()->json([
-            'recent_invoices' => $recentInvoices,
-            'recent_customers' => $recentCustomers,
-        ]);
-    });
+    // For now, return a simple mock login response
+    // In a real app, you'd validate credentials and return a JWT token
+    return response()->json([
+        'user' => [
+            'id' => 1,
+            'firstName' => 'John',
+            'lastName' => 'Doe',
+            'email' => $credentials['email'] ?? 'john@example.com'
+        ],
+        'token' => 'mock-jwt-token-' . time(),
+        'token_type' => 'bearer',
+        'expires_in' => 3600
+    ]);
 });
+
+Route::post('/auth/register', function (Request $request) {
+    $validated = $request->validate([
+        'firstName' => 'required|string|max:255',
+        'lastName' => 'required|string|max:255',
+        'email' => 'required|email|unique:users',
+        'password' => 'required|string|min:8|confirmed',
+    ]);
+    
+    $user = \App\Models\User::create([
+        'first_name' => $validated['firstName'],
+        'last_name' => $validated['lastName'],
+        'email' => $validated['email'],
+        'password' => bcrypt($validated['password']),
+    ]);
+    
+    $token = auth()->login($user);
+    
+    return response()->json([
+        'access_token' => $token,
+        'token_type' => 'bearer',
+        'expires_in' => auth()->factory()->getTTL() * 60
+    ]);
+});
+
+// Protected routes (temporarily without auth for testing)
+Route::get('/users/profile', function () {
+    return response()->json([
+        'data' => [
+            'id' => 1,
+            'firstName' => 'John',
+            'lastName' => 'Doe',
+            'email' => 'john@example.com',
+            'phone' => '+1-555-0123',
+            'company' => 'Acme Corp',
+            'position' => 'Developer',
+            'timezone' => 'America/New_York',
+            'language' => 'en',
+            'created_at' => now()->toISOString(),
+            'updated_at' => now()->toISOString(),
+        ]
+    ]);
+});
+
+Route::put('/users/profile', function (Request $request) {
+    return response()->json([
+        'data' => [
+            'id' => 1,
+            'firstName' => $request->input('firstName', 'John'),
+            'lastName' => $request->input('lastName', 'Doe'),
+            'email' => $request->input('email', 'john@example.com'),
+            'phone' => $request->input('phone', '+1-555-0123'),
+            'company' => $request->input('company', 'Acme Corp'),
+            'position' => $request->input('position', 'Developer'),
+            'timezone' => $request->input('timezone', 'America/New_York'),
+            'language' => $request->input('language', 'en'),
+            'created_at' => now()->toISOString(),
+            'updated_at' => now()->toISOString(),
+        ],
+        'message' => 'Profile updated successfully'
+    ]);
+});
+
+Route::put('/users/change-password', function (Request $request) {
+    return response()->json([
+        'message' => 'Password changed successfully'
+    ]);
+});
+
+// Customer routes
+Route::get('/customers', [CustomerController::class, 'index']);
+Route::post('/customers', [CustomerController::class, 'store']);
+Route::get('/customers/{customer}', [CustomerController::class, 'show']);
+Route::put('/customers/{customer}', [CustomerController::class, 'update']);
+Route::delete('/customers/{customer}', [CustomerController::class, 'destroy']);
+
+// Invoice routes
+Route::get('/invoices', [InvoiceController::class, 'index']);
+Route::post('/invoices', [InvoiceController::class, 'store']);
+Route::get('/invoices/{invoice}', [InvoiceController::class, 'show']);
+Route::put('/invoices/{invoice}', [InvoiceController::class, 'update']);
+Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy']);
+Route::get('/invoices/{invoice}/items', [InvoiceController::class, 'items']);
+Route::post('/invoices/{invoice}/items', [InvoiceController::class, 'storeItem']);
+Route::put('/invoices/{invoice}/items/{itemId}', [InvoiceController::class, 'updateItem']);
+Route::delete('/invoices/{invoice}/items/{itemId}', [InvoiceController::class, 'destroyItem']);

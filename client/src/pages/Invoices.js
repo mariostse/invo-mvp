@@ -321,7 +321,7 @@ const Invoices = () => {
     try {
       setActionLoading(prev => ({ ...prev, [`delete-${id}`]: true }));
       
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
       const response = await fetch(`${base}/invoices/${id}`, {
         method: 'DELETE',
@@ -401,7 +401,7 @@ const Invoices = () => {
     try {
       setActionLoading(prev => ({ ...prev, 'bulk-delete': true }));
       
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
       const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
       
       // Delete invoices one by one (could be optimized with a bulk endpoint)
@@ -583,7 +583,7 @@ const Invoices = () => {
                     setSearchInput(e.target.value);
                   }}
                   className="w-full pl-10 pr-4 py-2 border border-border rounded-full text-sm text-foreground focus:outline-none focus:border-primary"
-                  style={{ backgroundColor: '#4A5568' }}
+                  style={{ backgroundColor: 'var(--input)' }}
                 />
               </div>
             </div>

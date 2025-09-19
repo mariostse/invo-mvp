@@ -301,7 +301,7 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
                 value={searchQuery}
                 onChange={(e: any) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2 border border-border rounded-full text-sm text-foreground focus:outline-none focus:border-primary"
-                style={{ backgroundColor: '#4A5568' }}
+                style={{ backgroundColor: 'var(--input)' }}
               />
             </div>
           </div>

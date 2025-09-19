@@ -80,7 +80,7 @@ const MoneyInput: React.FC<MoneyInputProps> = ({
         style={{ color: 'var(--percentage-positive)' }}
         {...props}
       />
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 select-none">
+      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground select-none">
         {new Intl.NumberFormat(undefined, { style: 'currency', currency }).formatToParts(0).find(p => p.type === 'currency')?.value || '$'}
       </span>
     </div>
