@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   User,
   Mail,
@@ -37,12 +37,13 @@ import { getDateFormat, setDateFormat } from '../common/utils/dateUtils';
 
 const Account = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
   const { selectedCurrency, changeCurrency, getSupportedCurrencies } = useCurrency();
   const { user, isAuthenticated, updateProfile, changePassword } = useAuth();
-  const { companyProfile, updateCompanyProfile } = useCompany();
+  const { companyProfile, updateCompanyProfile, fetchCompanyProfile } = useCompany();
   const { userProfile, updateProfilePhoto, getProfilePhoto, updateProfile: updateUserProfile } = useUserProfile();
   
   // Profile form state
@@ -111,7 +112,7 @@ const Account = () => {
   // Display preferences
   const [displayPreferences, setDisplayPreferences] = useState({
     dateFormat: getDateFormat(),
-    currency: selectedCurrency
+    currency: 'USD' // Default currency, will be updated by useEffect
   });
 
   // Check authentication on mount
@@ -122,13 +123,23 @@ const Account = () => {
     }
   }, [isAuthenticated, navigate]);
 
-  // Initialize displayPreferences.currency with selectedCurrency on mount
+  // Load currency from company profile when available (priority over localStorage)
   useEffect(() => {
-    setDisplayPreferences(prev => ({
-      ...prev,
-      currency: selectedCurrency
-    }));
-  }, []); // Only run once on mount
+    if (companyProfile?.currency) {
+      setDisplayPreferences(prev => ({
+        ...prev,
+        currency: companyProfile.currency
+      }));
+      // Also update the global currency context
+      changeCurrency(companyProfile.currency);
+    } else if (selectedCurrency) {
+      // Fallback to localStorage currency if no company profile currency
+      setDisplayPreferences(prev => ({
+        ...prev,
+        currency: selectedCurrency
+      }));
+    }
+  }, [companyProfile?.currency, selectedCurrency, changeCurrency]);
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -144,6 +155,14 @@ const Account = () => {
       fetchUserProfile();
     }
   }, [isAuthenticated, user]);
+
+  // Handle URL parameters for tab navigation
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam && ['profile', 'company', 'security', 'notifications', 'billing', 'preferences'].includes(tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
 
   // Auto-populate from Google account data
   const populateFromGoogle = () => {
@@ -365,8 +384,11 @@ const Account = () => {
       if (companyProfile && displayPreferences.currency) {
         await updateCompanyProfile({
           ...companyProfile,
-          defaultCurrency: displayPreferences.currency
+          currency: displayPreferences.currency
         });
+        
+        // Also update the global currency context
+        changeCurrency(displayPreferences.currency);
       }
       
       setMessage({ type: 'success', text: 'Display preferences saved successfully!' });
@@ -466,9 +488,8 @@ const Account = () => {
         setMessage({ type: 'success', text: 'Logo uploaded successfully!' });
         setLogoFile(null);
         
-        // Don't update the company profile through the API
-        // Just update the logoPreview locally
-        // The full profile will be refreshed when the user navigates away and back
+        // Refresh company profile to get updated logo URL from database
+        await fetchCompanyProfile();
         
         // Update logo preview with new URL
         if (data.logoUrl) {
@@ -504,9 +525,8 @@ const Account = () => {
         setLogoPreview(null);
         setLogoFile(null);
         
-        // Don't update the company profile through the API
-        // Just update the logoPreview locally
-        // The full profile will be refreshed when the user navigates away and back
+        // Refresh company profile to get updated logo URL from database
+        await fetchCompanyProfile();
       } else {
         const error = await response.json();
         setMessage({ type: 'error', text: error.error || 'Failed to delete logo' });
@@ -1299,14 +1319,12 @@ const Account = () => {
                         value={displayPreferences.currency}
                         onChange={(e) => {
                           const newCurrency = e.target.value;
-                          console.log('Currency dropdown changed to:', newCurrency);
                           
-                          // Update both the form state and global context
+                          // Update only the form state, don't save to localStorage yet
                           setDisplayPreferences(prev => ({
                             ...prev,
                             currency: newCurrency
                           }));
-                          changeCurrency(newCurrency);
                         }}
                         className="form-field form-field-dark form-field-pill"
                       >
