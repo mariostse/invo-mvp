@@ -79,29 +79,335 @@ const InvoiceDetail = () => {
     try {
       setPdfLoading(true);
       
-      // For PDF downloads, we need to use fetch directly to handle blob response
-      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
-      const token = localStorage.getItem('authToken');
-      const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
-      
-      const response = await fetch(`${base}/invoices/${id}/pdf`, {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        const pdfBlob = await response.blob();
-        const pdfUrl = URL.createObjectURL(pdfBlob);
-        setPdfUrl(pdfUrl);
-      } else {
-        console.error('Failed to load PDF preview:', response.status);
-      }
+      // Generate PDF using the same method as Create Invoice page
+      await generatePDFFromPreview();
     } catch (error) {
       console.error('Error loading PDF preview:', error);
     } finally {
       setPdfLoading(false);
     }
+  };
+
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
+
+  const generatePDFFromPreview = async () => {
+    try {
+      // Find the invoice preview element (we'll need to create one)
+      const previewElement = document.getElementById('invoice-preview');
+      
+      if (!previewElement) {
+        // Create a temporary preview element
+        const tempPreview = createInvoicePreviewElement();
+        document.body.appendChild(tempPreview);
+        
+        // Load libraries from CDN
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        
+        // Wait a moment for any animations or loading to complete
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // Capture the preview element as canvas with high quality
+        const canvas = await window.html2canvas(tempPreview, {
+          scale: 2,                    // High resolution for crisp text
+          useCORS: true,              // Handle external resources
+          allowTaint: true,           // Allow cross-origin images
+          backgroundColor: '#ffffff', // White background
+          logging: false,            // Disable console logs
+          width: tempPreview.scrollWidth,
+          height: tempPreview.scrollHeight
+        });
+        
+        // Create PDF with A4 dimensions
+        const pdf = new window.jspdf.jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        // Calculate dimensions
+        const imgWidth = 210; // A4 width in mm
+        const pageHeight = 295; // A4 height in mm
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+
+        let position = 0;
+
+        // Add image to PDF
+        pdf.addImage(canvas, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+
+        // Add new pages if content is longer than one page
+        while (heightLeft >= 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(canvas, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+
+        // Generate blob URL for preview
+        const pdfBlob = pdf.output('blob');
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+        setPdfUrl(pdfUrl);
+        
+        // Clean up temporary element
+        document.body.removeChild(tempPreview);
+      }
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      throw error;
+    }
+  };
+
+  const createInvoicePreviewElement = () => {
+    const previewDiv = document.createElement('div');
+    previewDiv.id = 'invoice-preview';
+    previewDiv.style.cssText = `
+      position: absolute;
+      top: -9999px;
+      left: -9999px;
+      width: 794px;
+      background: white;
+      font-family: 'Inter', sans-serif;
+      color: #1a1a1a;
+      line-height: 1.6;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      overflow: hidden;
+    `;
+    
+    previewDiv.innerHTML = `
+      <!-- Invoice Header -->
+      <div style="padding: 24px; border-bottom: 1px solid #e5e7eb; background: #ffffff;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+          <!-- Company Info -->
+          <div style="display: flex; align-items: flex-start; gap: 16px;">
+            <div style="width: 64px; height: 64px; background: #96ff01; color: black; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2L2 7v10c0 5.55 3.84 9.74 9 11 5.16-1.26 9-5.45 9-11V7l-10-5z"/>
+              </svg>
+            </div>
+            <div>
+              <h1 style="font-size: 24px; font-weight: 700; color: #1f2937; margin: 0; font-family: 'Inter', sans-serif;">
+                Acme Corporation
+              </h1>
+              <div style="font-size: 14px; color: #6b7280; margin-top: 4px; font-family: 'Inter', sans-serif;">
+                123 Business Street<br>
+                City, State 12345<br>
+                Phone: (555) 123-4567<br>
+                Email: info@acme.com
+              </div>
+            </div>
+          </div>
+          
+          <!-- Invoice Details -->
+          <div style="text-align: right;">
+            <h2 style="font-size: 36px; font-weight: 700; color: #3b82f6; margin: 0 0 16px 0; font-family: 'Inter', sans-serif;">
+              INVOICE
+            </h2>
+            <div style="margin-bottom: 8px;">
+              <span style="font-size: 14px; color: #6b7280; font-family: 'Inter', sans-serif;">Invoice Number:</span>
+              <div style="font-family: monospace; font-size: 18px; font-weight: 600; color: #1f2937; font-family: 'Inter', sans-serif;">
+                ${invoice.invoiceNumber}
+              </div>
+            </div>
+            <div>
+              <span style="font-size: 14px; color: #6b7280; font-family: 'Inter', sans-serif;">Status:</span>
+              <div>
+                <span style="display: inline-block; padding: 4px 12px; border-radius: 9999px; font-size: 14px; font-weight: 500; text-transform: capitalize; background: #6b7280; color: #f9fafb; font-family: 'Inter', sans-serif;">
+                  ${invoice.status}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice Dates and Client -->
+      <div style="padding: 32px; border-bottom: 1px solid #e5e7eb; font-family: 'Inter', sans-serif;">
+        <!-- Headers Row -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 4px;">
+          <div>
+            <h3 style="font-size: 14px; margin: 0; color: #6b7280; font-family: 'Inter', sans-serif;">
+              Bill To:
+            </h3>
+          </div>
+          <div>
+            <label style="font-size: 14px; margin: 0; color: #6b7280; display: block; font-family: 'Inter', sans-serif;">
+              Issue Date:
+            </label>
+          </div>
+        </div>
+
+        <!-- Content Row -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+          <!-- Bill To Content -->
+          <div>
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: 600; color: #1f2937; font-size: 14px; font-family: 'Inter', sans-serif;">
+                ${invoice.customer?.name || 'N/A'}
+              </div>
+            </div>
+            ${invoice.customer?.email ? `
+              <div style="display: flex; align-items: center; gap: 8px; color: #6b7280; font-size: 12px; margin-bottom: 4px;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                </svg>
+                <span>${invoice.customer.email}</span>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Invoice Dates Content -->
+          <div>
+            <div style="margin-bottom: 12px;">
+              <div style="font-weight: 600; color: #1f2937; font-size: 14px; font-family: 'Inter', sans-serif;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display: inline; margin-right: 8px;">
+                  <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                </svg>
+                ${formatDate(invoice.issueDate)}
+              </div>
+            </div>
+            <div style="margin-bottom: 12px;">
+              <label style="font-size: 12px; color: #6b7280; font-family: 'Inter', sans-serif;">
+                Due Date:
+              </label>
+              <div style="font-weight: 600; color: #1f2937; font-size: 14px; font-family: 'Inter', sans-serif;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display: inline; margin-right: 8px;">
+                  <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/>
+                </svg>
+                ${formatDate(invoice.dueDate)}
+              </div>
+            </div>
+            <div>
+              <label style="font-size: 12px; color: #6b7280; font-family: 'Inter', sans-serif;">
+                Payment Terms:
+              </label>
+              <div style="font-weight: 600; color: #1f2937; font-size: 14px; font-family: 'Inter', sans-serif;">
+                Net 30 days
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invoice Items -->
+      <div style="padding: 24px; border-bottom: 1px solid #e5e7eb; font-family: 'Inter', sans-serif;">
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="border-bottom: 1px solid #d1d5db;">
+                <th style="text-align: left; padding: 8px 12px; font-weight: 600; color: #1f2937; font-size: 12px; font-family: 'Inter', sans-serif;">Description</th>
+                <th style="text-align: right; padding: 8px 12px; font-weight: 600; color: #1f2937; width: 80px; font-size: 12px; font-family: 'Inter', sans-serif;">Qty</th>
+                <th style="text-align: right; padding: 8px 12px; font-weight: 600; color: #1f2937; width: 96px; font-size: 12px; font-family: 'Inter', sans-serif;">Rate</th>
+                <th style="text-align: right; padding: 8px 12px; font-weight: 600; color: #1f2937; width: 96px; font-size: 12px; font-family: 'Inter', sans-serif;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${invoice.lineItems?.map(item => `
+                <tr style="border-bottom: 1px solid #f3f4f6;">
+                  <td style="padding: 8px 12px;">
+                    <div style="font-weight: 500; color: #1f2937; font-size: 12px; font-family: 'Inter', sans-serif;">
+                      ${item.description || '<span style="font-style: italic; color: #9ca3af;">No description</span>'}
+                    </div>
+                  </td>
+                  <td style="padding: 8px 12px; text-align: right; font-family: monospace; color: #374151; font-size: 12px;">
+                    ${item.quantity}
+                  </td>
+                  <td style="padding: 8px 12px; text-align: right; font-family: monospace; color: #374151; font-size: 12px;">
+                    ${formatCurrency(item.rate)}
+                  </td>
+                  <td style="padding: 8px 12px; text-align: right; font-family: monospace; font-weight: 600; color: #1f2937; font-size: 12px;">
+                    ${formatCurrency(item.amount)}
+                  </td>
+                </tr>
+              `).join('') || ''}
+              
+              ${!invoice.lineItems || invoice.lineItems.length === 0 ? `
+                <tr>
+                  <td colspan="4" style="padding: 32px; text-align: center; color: #9ca3af; font-style: italic; font-family: 'Inter', sans-serif;">
+                    No items added yet
+                  </td>
+                </tr>
+              ` : ''}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Invoice Totals -->
+      <div style="padding: 24px; background: #f9fafb; font-family: 'Inter', sans-serif;">
+        <div style="display: flex; justify-content: flex-end;">
+          <div style="width: 100%; max-width: 384px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="color: #6b7280; font-family: 'Inter', sans-serif;">Subtotal:</span>
+              <span style="font-family: monospace; font-weight: 600; color: #1f2937; font-family: 'Inter', sans-serif;">
+                ${formatCurrency(invoice.subtotal)}
+              </span>
+            </div>
+            
+            ${invoice.taxRate > 0 ? `
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="color: #6b7280; font-family: 'Inter', sans-serif;">Tax (${invoice.taxRate}%):</span>
+                <span style="font-family: monospace; font-weight: 600; color: #1f2937; font-family: 'Inter', sans-serif;">
+                  ${formatCurrency(invoice.taxAmount)}
+                </span>
+              </div>
+            ` : ''}
+            
+            <div style="border-top: 1px solid #d1d5db; padding-top: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 20px; font-weight: 600; color: #1f2937; font-family: 'Inter', sans-serif;">Total:</span>
+                <span style="font-size: 24px; font-weight: 700; color: #96ff01; font-family: monospace;">
+                  ${formatCurrency(invoice.total)}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      ${invoice.notes ? `
+        <div style="padding: 32px; font-family: 'Inter', sans-serif;">
+          <div>
+            <h4 style="font-weight: 600; color: #1f2937; margin-bottom: 8px; display: flex; align-items: center; font-family: 'Inter', sans-serif;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px;">
+                <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+              </svg>
+              Notes
+            </h4>
+            <div style="color: #374151; white-space: pre-wrap; background: #f9fafb; padding: 16px; border-radius: 8px; font-family: 'Inter', sans-serif;">
+              ${invoice.notes}
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Footer -->
+      <div style="background: #1f2937; color: white; padding: 24px; text-align: center; font-family: 'Inter', sans-serif;">
+        <div style="font-size: 14px;">
+          Thank you for your business!
+        </div>
+        <div style="font-size: 12px; color: #d1d5db; margin-top: 4px;">
+          www.acme.com
+        </div>
+      </div>
+    `;
+    
+    return previewDiv;
   };
 
   const updateInvoiceStatus = async (newStatus) => {

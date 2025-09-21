@@ -1,0 +1,27 @@
+{
+  "name": "Modern",
+  "description": "Clean, contemporary design with bold typography and accent colors",
+  "category": "business",
+  "features": ["customizable_colors", "logo_support", "modern_typography", "gradient_header", "responsive_design"],
+  "preview": "/images/templates/modern-preview.png",
+  "version": "1.0.0",
+  "author": "Invoice System",
+  "customizable": {
+    "colors": {
+      "primary": "#2563eb",
+      "secondary": "#64748b",
+      "accent": "#10b981",
+      "background": "#ffffff"
+    },
+    "typography": {
+      "font_family": "Arial, Helvetica, sans-serif",
+      "header_size": "28px",
+      "body_size": "14px"
+    },
+    "layout": {
+      "logo_position": "left",
+      "header_style": "gradient",
+      "table_style": "modern"
+    }
+  }
+}

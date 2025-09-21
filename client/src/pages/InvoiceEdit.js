@@ -11,7 +11,9 @@ import {
   UserPlus,
   DollarSign,
   FileText,
-  ArrowLeft
+  ArrowLeft,
+  X,
+  AlertCircle
 } from 'lucide-react';
 import { useCustomers } from '../contexts/CustomerContext';
 import { useCompany } from '../contexts/CompanyContext';
@@ -45,6 +47,8 @@ const InvoiceEdit = () => {
   const [activeItemId, setActiveItemId] = useState(null); // tracks which item is active
   // Stable preview invoice tag (only for UI). Real number is assigned by backend on save
   const [previewInvoiceTag] = useState(() => `#${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     fetchCustomers();
@@ -260,6 +264,36 @@ const InvoiceEdit = () => {
     }));
   };
 
+  // Delete invoice function
+  const handleDeleteInvoice = async () => {
+    setDeleteLoading(true);
+    try {
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+      const base = API_BASE.endsWith('/api') ? API_BASE : `${API_BASE}/api`;
+      const token = localStorage.getItem('authToken');
+      
+      const response = await fetch(`${base}/invoices/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        setShowDeleteModal(false);
+        navigate('/invoices');
+      } else {
+        console.error('Failed to delete invoice:', response.status);
+        alert('Failed to delete invoice. Please try again.');
+      }
+    } catch (error) {
+      console.error('Error deleting invoice:', error);
+      alert('Failed to delete invoice. Please try again.');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   // Form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -369,7 +403,24 @@ const InvoiceEdit = () => {
             title="Edit Draft Invoice"
             subtitle="Modify your invoice details and line items"
             className="text-center"
-          />
+          >
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={() => navigate(`/invoices/${id}`)}
+                className="btn btn-outline btn-sm flex items-center space-x-2"
+              >
+                <Eye className="h-4 w-4" />
+                <span>View Invoice</span>
+              </button>
+              <button
+                onClick={() => setShowDeleteModal(true)}
+                className="btn btn-destructive btn-sm flex items-center space-x-2"
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>Delete Invoice</span>
+              </button>
+            </div>
+          </PageHeader>
         </div>
 
         {/* Main Content - Two Pane Layout */}
@@ -931,6 +982,93 @@ const InvoiceEdit = () => {
           )}
         </div>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteModal && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm"
+            onClick={() => setShowDeleteModal(false)}
+          />
+
+          {/* Modal */}
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="w-full max-w-md bg-gray-800 rounded-xl shadow-2xl border border-gray-700 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between p-6 border-b border-gray-700">
+                <h3 className="text-lg font-semibold text-white">Delete Invoice</h3>
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  className="p-1 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-all duration-200"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Content */}
+              <div className="p-6">
+                {/* Warning Box */}
+                <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-4">
+                  <div className="flex items-start space-x-3">
+                    <AlertCircle className="h-5 w-5 text-yellow-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-yellow-200 font-medium text-sm mb-1">
+                        This action cannot be undone
+                      </p>
+                      <p className="text-yellow-300 text-sm">
+                        The invoice and all associated line items will be permanently deleted.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-gray-300 leading-relaxed">
+                  Are you sure you want to delete this draft invoice? This action cannot be undone.
+                </p>
+              </div>
+
+              {/* Actions */}
+              <div className="flex items-center justify-end space-x-3 p-6 pt-0">
+                <button
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={deleteLoading}
+                  className="px-4 py-2 text-sm font-medium text-gray-300 bg-gray-700 hover:bg-gray-600 
+                           focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 
+                           focus:ring-offset-gray-800 rounded-lg transition-all duration-200 
+                           disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Cancel
+                </button>
+                
+                <button
+                  onClick={handleDeleteInvoice}
+                  disabled={deleteLoading}
+                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 
+                           focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 
+                           focus:ring-offset-gray-800 rounded-lg transition-all duration-200
+                           disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+                >
+                  {deleteLoading && (
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  )}
+                  <Trash2 className="h-4 w-4" />
+                  <span>{deleteLoading ? 'Deleting...' : 'Delete'}</span>
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        </>
+      )}
     </Layout>
   );
 };

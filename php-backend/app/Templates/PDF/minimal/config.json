@@ -1,0 +1,27 @@
+{
+  "name": "Minimal",
+  "description": "Clean, minimalist design focusing on content with subtle styling",
+  "category": "minimal",
+  "features": ["customizable_colors", "logo_support", "minimal_typography", "clean_layout", "mobile_friendly"],
+  "preview": "/images/templates/minimal-preview.png",
+  "version": "1.0.0",
+  "author": "Invoice System",
+  "customizable": {
+    "colors": {
+      "primary": "#000000",
+      "secondary": "#666666",
+      "accent": "#333333",
+      "background": "#ffffff"
+    },
+    "typography": {
+      "font_family": "Helvetica, Arial, sans-serif",
+      "header_size": "20px",
+      "body_size": "13px"
+    },
+    "layout": {
+      "logo_position": "left",
+      "header_style": "minimal",
+      "table_style": "clean"
+    }
+  }
+}

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InvoiceController;
+use App\Http\Controllers\Api\PdfController;
 
 Route::get('/health', function () {
     return response()->json(['status' => 'ok']);
@@ -112,6 +113,12 @@ Route::put('/users/change-password', function (Request $request) {
     ]);
 });
 
+// Company routes
+Route::get('/company/profile', [CompanyController::class, 'profile']);
+Route::put('/company/profile', [CompanyController::class, 'updateProfile']);
+Route::post('/company/logo', [CompanyController::class, 'uploadLogo']);
+Route::delete('/company/logo', [CompanyController::class, 'deleteLogo']);
+
 // Customer routes
 Route::get('/customers', [CustomerController::class, 'index']);
 Route::post('/customers', [CustomerController::class, 'store']);
@@ -129,3 +136,17 @@ Route::get('/invoices/{invoice}/items', [InvoiceController::class, 'items']);
 Route::post('/invoices/{invoice}/items', [InvoiceController::class, 'storeItem']);
 Route::put('/invoices/{invoice}/items/{itemId}', [InvoiceController::class, 'updateItem']);
 Route::delete('/invoices/{invoice}/items/{itemId}', [InvoiceController::class, 'destroyItem']);
+Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'generatePDF']);
+
+// PDF Generation Routes
+Route::post('/pdf/invoice', [PdfController::class, 'generateInvoicePdf']);
+Route::post('/pdf/draft', [PdfController::class, 'generateDraftPdf']);
+Route::get('/pdf/download', [PdfController::class, 'downloadPdf']);
+Route::get('/pdf/preview', [PdfController::class, 'getPdfPreview']);
+Route::get('/pdf/health', [PdfController::class, 'getHealthStatus']);
+Route::post('/pdf/cleanup', [PdfController::class, 'cleanupBrowserInstances']);
+Route::post('/pdf/test', [PdfController::class, 'testPdfGeneration']);
+
+// Template Management Routes
+Route::get('/pdf/templates', [PdfController::class, 'getTemplates']);
+Route::get('/pdf/template/config', [PdfController::class, 'getTemplateConfig']);

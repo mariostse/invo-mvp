@@ -1,0 +1,27 @@
+{
+  "name": "Classic",
+  "description": "Traditional business invoice design with elegant typography and formal layout",
+  "category": "business",
+  "features": ["customizable_colors", "logo_support", "classic_typography", "formal_layout", "print_optimized"],
+  "preview": "/images/templates/classic-preview.png",
+  "version": "1.0.0",
+  "author": "Invoice System",
+  "customizable": {
+    "colors": {
+      "primary": "#1f2937",
+      "secondary": "#6b7280",
+      "accent": "#059669",
+      "background": "#ffffff"
+    },
+    "typography": {
+      "font_family": "Times New Roman, serif",
+      "header_size": "24px",
+      "body_size": "12px"
+    },
+    "layout": {
+      "logo_position": "top",
+      "header_style": "classic",
+      "table_style": "traditional"
+    }
+  }
+}

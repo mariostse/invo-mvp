@@ -19,9 +19,10 @@ import {
   Monitor,
   Settings,
   AlertCircle,
-  Download
+  Download,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
-import { useCompany } from '../contexts/CompanyContext';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
 import { useCurrency } from '../contexts/CurrencyContext';
@@ -204,9 +205,8 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
 const InvoiceDesignerContent = () => {
   const navigate = useNavigate();
   const { isDark } = useTheme();
-  const { companyProfile } = useCompany();
   const { updateCurrentInvoice, updateCompanySettings, updateFormattedAddress } = useInvoice();
-  const { settings: companySettings, loading: settingsLoading, isComplete: settingsComplete } = useCompanySettings();
+  const { settings: companySettings, loading: settingsLoading, isComplete: settingsComplete, formattedAddress } = useCompanySettings();
   const { getSupportedCurrencies, getCurrencySymbol, changeCurrency, selectedCurrency } = useCurrency();
   
   // Form state
@@ -224,7 +224,7 @@ const InvoiceDesignerContent = () => {
     notes: '',
     currency: companySettings?.defaultCurrency || 'USD',
     lineItems: [
-      { id: 1, description: 'Design Services', quantity: 1, rate: 0, tax: false, amount: 0, showHours: true, mode: 'hourly' }
+      { id: 1, description: 'Design Services', quantity: 1, rate: 0, tax: false, amount: 0, notes: '' }
     ]
   });
 
@@ -259,6 +259,11 @@ const InvoiceDesignerContent = () => {
   // Stable preview invoice tag (only for UI). Real number is assigned by backend on save
   const [previewInvoiceTag] = useState(() => `#${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
   
+  // Template management state
+  const [availableTemplates, setAvailableTemplates] = useState([]);
+  const [selectedTemplate, setSelectedTemplate] = useState('modern');
+  const [templateConfig, setTemplateConfig] = useState(null);
+  
 
 
 
@@ -285,16 +290,78 @@ const InvoiceDesignerContent = () => {
     setActiveItemId(1);
   }, [companySettings, changeCurrency, selectedCurrency]);
 
+  // Fetch available templates on component mount
+  useEffect(() => {
+    const fetchTemplates = async () => {
+      try {
+        const response = await fetch('http://localhost:8000/api/pdf/templates');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            setAvailableTemplates(data.templates);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch templates:', error);
+      }
+    };
+
+    fetchTemplates();
+  }, []);
+
+  // Fetch template configuration when template changes
+  useEffect(() => {
+    const fetchTemplateConfig = async () => {
+      try {
+        const response = await fetch(`http://localhost:8000/api/pdf/template/config?template=${selectedTemplate}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.success) {
+            setTemplateConfig(data.config);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch template config:', error);
+      }
+    };
+
+    if (selectedTemplate) {
+      fetchTemplateConfig();
+    }
+  }, [selectedTemplate]);
+
+  // Template navigation functions
+  const getTemplateNames = () => {
+    return Object.keys(availableTemplates);
+  };
+
+  const getCurrentTemplateIndex = () => {
+    const templateNames = getTemplateNames();
+    return templateNames.indexOf(selectedTemplate);
+  };
+
+  const navigateTemplate = (direction) => {
+    const templateNames = getTemplateNames();
+    const currentIndex = getCurrentTemplateIndex();
+    
+    if (direction === 'prev') {
+      const prevIndex = currentIndex > 0 ? currentIndex - 1 : templateNames.length - 1;
+      setSelectedTemplate(templateNames[prevIndex]);
+    } else if (direction === 'next') {
+      const nextIndex = currentIndex < templateNames.length - 1 ? currentIndex + 1 : 0;
+      setSelectedTemplate(templateNames[nextIndex]);
+    }
+  };
 
   // Update invoice context whenever invoice data changes
   useEffect(() => {
-    if (companySettings && companyProfile) {
+    if (companySettings) {
       const invoiceData = convertToInvoiceFormat();
       updateCurrentInvoice(invoiceData);
       updateCompanySettings(companySettings);
-      updateFormattedAddress(`${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}`);
+      updateFormattedAddress(formattedAddress);
     }
-  }, [formData, companySettings, companyProfile, updateCurrentInvoice, updateCompanySettings, updateFormattedAddress]);
+  }, [formData, companySettings, formattedAddress, updateCurrentInvoice, updateCompanySettings, updateFormattedAddress]);
 
   // Responsive layout logic
   const isMobile = window.innerWidth < 1024;
@@ -374,8 +441,7 @@ const InvoiceDesignerContent = () => {
         rate: 0, 
         tax: false, 
         amount: 0,
-        showHours: nextItemMode === 'hourly',
-        mode: nextItemMode
+        notes: ''
       }]
     }));
     // Make the new item active
@@ -404,10 +470,8 @@ const InvoiceDesignerContent = () => {
         if (item.id === id) {
           const updatedItem = { ...item, [field]: value };
           // Recalculate amount
-          if (field === 'quantity' || field === 'rate' || field === 'mode') {
-            updatedItem.amount = (updatedItem.mode === 'hourly')
-              ? (updatedItem.quantity * updatedItem.rate)
-              : updatedItem.rate;
+          if (field === 'quantity' || field === 'rate') {
+            updatedItem.amount = updatedItem.quantity * updatedItem.rate;
           }
           return updatedItem;
         }
@@ -426,30 +490,6 @@ const InvoiceDesignerContent = () => {
       }));
     }
   };
-
-  // Toggle individual item mode
-  const toggleItemMode = (id) => {
-    setFormData(prev => ({
-      ...prev,
-      lineItems: prev.lineItems.map(item => {
-        if (item.id === id) {
-          const newMode = item.mode === 'hourly' ? 'fixed' : 'hourly';
-          const updatedItem = { 
-            ...item, 
-            mode: newMode, 
-            showHours: newMode === 'hourly' 
-          };
-          // Recalculate amount based on new mode
-          updatedItem.amount = (newMode === 'hourly') 
-            ? (updatedItem.quantity * updatedItem.rate) 
-            : updatedItem.rate;
-          return updatedItem;
-        }
-        return item;
-      })
-    }));
-  };
-
 
   // Customer handlers
   const updateCustomerField = (field, value) => {
@@ -506,7 +546,8 @@ const InvoiceDesignerContent = () => {
           quantity: item.quantity || 1,
           rate: item.rate || 0,
           amount: item.amount || 0,
-          tax: item.tax || false
+          tax: item.tax || false,
+          notes: item.notes || ''
         })),
         subtotal: totals.subtotal,
         tax: totals.taxAmount,
@@ -550,6 +591,7 @@ const InvoiceDesignerContent = () => {
       document.head.appendChild(script);
     });
   };
+
 
   // Download PDF functionality
   const handleDownloadPDF = async () => {
@@ -659,78 +701,102 @@ const InvoiceDesignerContent = () => {
 
     setSaving(true);
     try {
-      // Get the preview element
-      const previewElement = document.getElementById('invoice-preview');
-      
-      if (!previewElement) {
-        throw new Error('Preview element not found');
-      }
-      
-      // Load libraries from CDN
-      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-      
-      // Wait a moment for any animations or loading to complete
-      await new Promise(resolve => setTimeout(resolve, 100));
-      
-      // Capture the preview element as canvas with high quality
-      const canvas = await window.html2canvas(previewElement, {
-        scale: 2,                    // High resolution for crisp text
-        useCORS: true,              // Handle external resources
-        allowTaint: true,           // Allow cross-origin images
-        backgroundColor: '#ffffff', // White background
-        logging: false,            // Disable console logs
-        width: previewElement.scrollWidth,
-        height: previewElement.scrollHeight
+      // Prepare invoice data for backend PDF generation
+      const invoiceData = {
+        invoice_number: formData.invoiceNumber || `INV-${Date.now()}`,
+        issue_date: formData.issueDate || new Date().toISOString().split('T')[0],
+        due_date: formData.dueDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        status: 'Draft',
+        notes: formData.notes || '',
+        tax_rate: formData.taxRate || 0,
+        customer_name: formData.customerName || '',
+        customer_email: formData.customerEmail || '',
+        customer_phone: formData.customerPhone || '',
+        customer_address: formData.customerAddress || '',
+        customer_city: formData.customerCity || '',
+        customer_state: formData.customerState || '',
+        customer_zip_code: formData.customerZipCode || '',
+        customer_country: formData.customerCountry || '',
+        items: formData.items.map(item => ({
+          description: item.description || '',
+          quantity: item.quantity || 1,
+          price: item.price || 0,
+          total: (item.quantity || 1) * (item.price || 0)
+        }))
+      };
+
+      // Prepare company data
+      const companyData = {
+        name: companySettings.companyName || 'Your Company',
+        email: companySettings.email || '',
+        phone: companySettings.phone || '',
+        website: companySettings.website || '',
+        address_line1: companySettings.address?.street || '',
+        address_line2: companySettings.address?.street2 || '',
+        city: companySettings.address?.city || '',
+        state: companySettings.address?.state || '',
+        postal_code: companySettings.address?.zipCode || '',
+        country: companySettings.address?.country || '',
+        currency: companySettings.defaultCurrency || 'USD',
+        logo_url: uploadedLogo || companySettings.logo || null
+      };
+
+      // Prepare customization data
+      const customizationData = {
+        primary_color: customStyles.primaryColor || '#96ff01',
+        secondary_color: customStyles.secondaryColor || '#2d5016',
+        font_family: customStyles.fontFamily || 'Arial, sans-serif',
+        header_background_color: customStyles.headerBackgroundColor || '#96ff01',
+        show_logo: customStyles.showLogo !== false,
+        show_tax_number: customStyles.showTaxNumber || false,
+        show_payment_terms: customStyles.showPaymentTerms || false,
+        show_notes: customStyles.showNotes !== false,
+        show_item_codes: customStyles.showItemCodes || false,
+        show_company_address: customStyles.showCompanyAddress !== false,
+        show_website: customStyles.showWebsite !== false,
+        show_contact_info: customStyles.showContactInfo !== false
+      };
+
+      // Call backend PDF generation service
+      const response = await fetch('http://localhost:8000/api/pdf/draft', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          invoice_data: invoiceData,
+          company_data: companyData,
+          customization: customizationData,
+          template: selectedTemplate
+        })
       });
-      
-      // Create PDF with A4 dimensions
-      const pdf = new window.jspdf.jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4'
-      });
-      
-      // Calculate dimensions to fit the content
-      const imgData = canvas.toDataURL('image/png', 1.0);
-      const imgProps = pdf.getImageProperties(imgData);
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = pdf.internal.pageSize.getHeight();
-      
-      // Calculate scaling to fit content
-      const imgWidth = pdfWidth;
-      const imgHeight = (imgProps.height * pdfWidth) / imgProps.width;
-      
-      // Add image to PDF
-      pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      
-      // Handle multiple pages if content is too long
-      if (imgHeight > pdfHeight) {
-        let heightLeft = imgHeight;
-        let position = 0;
-        
-        // Add first page
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pdfHeight;
-        
-        // Add additional pages
-        while (heightLeft > 0) {
-          position = heightLeft - imgHeight;
-          pdf.addPage();
-          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-          heightLeft -= pdfHeight;
-        }
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate PDF');
       }
-      
-      // Generate filename
-      const customerName = formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled';
-      const date = new Date().toISOString().split('T')[0];
-      const filename = `invoice-${customerName}-${date}.pdf`;
+
+      const result = await response.json();
       
       // Download the PDF
-      pdf.save(filename);
+      const downloadResponse = await fetch(`http://localhost:8000/api/pdf/download?pdf_path=${encodeURIComponent(result.pdf_path)}`);
       
-      console.log('PDF downloaded successfully:', filename);
+      if (!downloadResponse.ok) {
+        throw new Error('Failed to download PDF');
+      }
+
+      const blob = await downloadResponse.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `invoice-${formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled'}-${new Date().toISOString().split('T')[0]}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log('PDF downloaded successfully');
       setHasUnsavedChanges(false);
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -827,9 +893,8 @@ const InvoiceDesignerContent = () => {
         quantity: template.quantity, 
         rate: template.rate, 
         tax: false, 
-        amount: (nextItemMode === 'hourly') ? (template.quantity * template.rate) : template.rate,
-        showHours: nextItemMode === 'hourly',
-        mode: nextItemMode
+        amount: template.quantity * template.rate,
+        notes: ''
       }]
     }));
   };
@@ -860,7 +925,8 @@ const InvoiceDesignerContent = () => {
         description: item.description,
         quantity: item.quantity,
         rate: item.rate,
-        amount: item.amount
+        amount: item.amount,
+        notes: item.notes || ''
       })),
       totals: {
         subtotal: totals.subtotal,
@@ -916,7 +982,7 @@ const InvoiceDesignerContent = () => {
                     <span className="text-xs text-warning/80">Complete your company details in Account Settings</span>
                   </div>
                   <button
-                    onClick={() => navigate('/account')}
+                    onClick={() => navigate('/account?tab=company')}
                     className="btn btn-outline btn-sm text-warning border-warning hover:bg-warning hover:text-black focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 flex-shrink-0"
                     style={{ outline: 'none', boxShadow: 'none' }}
                   >
@@ -1576,13 +1642,14 @@ const InvoiceDesignerContent = () => {
                {/* Quick Add Templates */}
                <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
                  <div className="text-sm font-medium text-foreground mb-2">Quick Add Common Items:</div>
-                 <div className="flex flex-wrap gap-2">
+                 <div className="flex flex-wrap gap-2" role="group" aria-label="Quick add common work items">
                    {workItemTemplates.map((template, index) => (
                      <button
                        key={index}
                        type="button"
                        onClick={() => addTemplateItem(template)}
-                       className="px-3 py-1.5 text-xs bg-card hover:bg-primary/10 text-foreground rounded-lg border border-border hover:border-primary transition-all duration-200 hover:shadow-sm"
+                       className="px-2 py-1 text-xs border border-[#a7ee43]/50 text-white bg-[rgba(167,238,67,0.12)] hover:border-[#a7ee43] focus:border-[#a7ee43] focus:outline-none focus:ring-2 focus:ring-[#a7ee43]/30 focus:ring-offset-1 focus:ring-offset-background rounded-[20px] transition-all duration-200 hover:shadow-sm focus:shadow-sm min-h-[32px] backdrop-blur-sm"
+                       aria-label={`Add ${template.description} to invoice`}
                      >
                        {template.description}
                      </button>
@@ -1635,17 +1702,16 @@ const InvoiceDesignerContent = () => {
 
                      </div>
 
-                     {/* Hours */}
+                     {/* Quantity */}
                      <div className="col-span-2">
                        <input
                          type="number"
                          step="0.25"
                          min="0"
-                         placeholder="Hours"
+                         placeholder="Qty"
                          value={item.quantity}
                          onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                         disabled={item.mode !== 'hourly'}
-                         className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                          style={{ backgroundColor: 'var(--input)' }}
                        />
                      </div>
@@ -1656,7 +1722,7 @@ const InvoiceDesignerContent = () => {
                          type="number"
                          step="0.01"
                          min="0"
-                         placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
+                         placeholder="Rate"
                          value={item.rate}
                          onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
                          className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
@@ -1703,44 +1769,36 @@ const InvoiceDesignerContent = () => {
                          exit={{ height: 0, opacity: 0, y: -8 }}
                          transition={{ duration: 0.25, ease: 'easeInOut' }}
                        >
-                         <div className="flex items-center justify-between p-1">
-                           <div className="flex items-center bg-card rounded-full border border-border p-1">
+                         <div className="space-y-3">
+                           {/* Notes field */}
+                           <div>
+                             <label className="text-xs text-muted-foreground mb-1 block">Notes (optional)</label>
+                             <textarea
+                               placeholder="Add any additional notes for this item..."
+                               value={item.notes || ''}
+                               onChange={(e) => updateLineItem(item.id, 'notes', e.target.value)}
+                               className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
+                               style={{ backgroundColor: 'var(--input)' }}
+                               rows={2}
+                             />
+                           </div>
+                           
+                           <div className="flex items-center justify-between">
+                             <div className="text-xs text-muted-foreground">
+                               Amount: {getCurrencySymbol(formData.currency)}{(item.quantity * item.rate).toFixed(2)}
+                             </div>
                              <button
                                type="button"
                                onClick={(e) => {
                                  e.stopPropagation();
-                                 if (item.mode !== 'hourly') toggleItemMode(item.id);
+                                 addLineItem();
                                }}
-                               className={`px-3 py-1 text-xs rounded-full transition-colors ${
-                                 item.mode === 'hourly' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                               }`}
+                               className="btn btn-primary btn-sm flex items-center space-x-2"
                              >
-                               Hourly
-                             </button>
-                             <button
-                               type="button"
-                               onClick={(e) => {
-                                 e.stopPropagation();
-                                 if (item.mode !== 'fixed') toggleItemMode(item.id);
-                               }}
-                               className={`ml-1 px-3 py-1 text-xs rounded-full transition-colors ${
-                                 item.mode === 'fixed' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                               }`}
-                             >
-                               Fixed price
+                               <Plus className="h-4 w-4" />
+                               <span>Add Item</span>
                              </button>
                            </div>
-                           <button
-                             type="button"
-                             onClick={(e) => {
-                               e.stopPropagation();
-                               addLineItem();
-                             }}
-                             className="btn btn-primary btn-sm flex items-center space-x-2"
-                           >
-                             <Plus className="h-4 w-4" />
-                             <span>Add Item</span>
-                           </button>
                          </div>
                        </motion.div>
                      )}
@@ -1794,14 +1852,19 @@ const InvoiceDesignerContent = () => {
                     animate={{ width: '50%', opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className="overflow-y-auto bg-card"
+                    className="h-full overflow-y-auto rounded-xl"
                   >
+                    
                     <InvoiceLivePreview
                       invoice={convertToInvoiceFormat()}
                       companySettings={companySettings}
-                      formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
+                      formattedAddress={formattedAddress}
                       customization={customStyles}
                       uploadedLogo={uploadedLogo}
+                      template={selectedTemplate}
+                      availableTemplates={availableTemplates}
+                      templateConfig={templateConfig}
+                      onTemplateChange={navigateTemplate}
                     />
                   </motion.div>
                 )}
@@ -2072,13 +2135,14 @@ const InvoiceDesignerContent = () => {
                         {/* Quick Add Templates */}
                         <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
                           <div className="text-sm font-medium text-foreground mb-2">Quick Add Common Items:</div>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-2" role="group" aria-label="Quick add common work items">
                             {workItemTemplates.map((template, index) => (
                               <button
                                 key={index}
                                 type="button"
                                 onClick={() => addTemplateItem(template)}
-                                className="px-3 py-1.5 text-xs bg-card hover:bg-primary/10 text-foreground rounded-lg border border-border hover:border-primary transition-all duration-200 hover:shadow-sm"
+                                className="px-2 py-1 text-xs border border-[#a7ee43]/50 text-white bg-[rgba(167,238,67,0.12)] hover:border-[#a7ee43] focus:border-[#a7ee43] focus:outline-none focus:ring-2 focus:ring-[#a7ee43]/30 focus:ring-offset-1 focus:ring-offset-background rounded-[20px] transition-all duration-200 hover:shadow-sm focus:shadow-sm min-h-[32px] backdrop-blur-sm"
+                                aria-label={`Add ${template.description} to invoice`}
                               >
                                 {template.description}
                               </button>
@@ -2197,45 +2261,37 @@ const InvoiceDesignerContent = () => {
                                       exit={{ height: 0, opacity: 0, y: -8 }}
                                       transition={{ duration: 0.25, ease: 'easeInOut' }}
                                     >
-                                      <div className="flex items-center justify-between p-1">
-                                        <div className="flex items-center bg-card rounded-full border border-border p-1">
+                                      <div className="space-y-3">
+                                        {/* Notes field */}
+                                        <div>
+                                          <label className="text-xs text-muted-foreground mb-1 block">Notes (optional)</label>
+                                          <textarea
+                                            placeholder="Add any additional notes for this item..."
+                                            value={item.notes || ''}
+                                            onChange={(e) => updateLineItem(item.id, 'notes', e.target.value)}
+                                            className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
+                                            style={{ backgroundColor: 'var(--input)' }}
+                                            rows={2}
+                                          />
+                                        </div>
+                                        
+                                        <div className="flex items-center justify-between">
+                                          <div className="text-xs text-muted-foreground">
+                                            Amount: {getCurrencySymbol(formData.currency)}{(item.quantity * item.rate).toFixed(2)}
+                                          </div>
                                           <button
                                             type="button"
                                             onClick={(e) => {
                                               e.stopPropagation();
-                                              if (item.mode !== 'hourly') toggleItemMode(item.id);
+                                              addLineItem();
                                             }}
-                                            className={`px-3 py-1 text-xs rounded-full transition-colors ${
-                                              item.mode === 'hourly' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                                            }`}
+                                            className="btn btn-primary btn-sm flex items-center space-x-2"
                                           >
-                                            Hourly
+                                            <Plus className="h-4 w-4" />
+                                            <span>Add Item</span>
                                           </button>
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              if (item.mode !== 'fixed') toggleItemMode(item.id);
-                                            }}
-                                            className={`ml-1 px-3 py-1 text-xs rounded-full transition-colors ${
-                                              item.mode === 'fixed' ? 'bg-primary text-primary-foreground border border-primary' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                                            }`}
-                                          >
-                                            Fixed price
-                                          </button>
-                  </div>
-                                        <button
-                                          type="button"
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            addLineItem();
-                                          }}
-                                          className="btn btn-primary btn-sm flex items-center space-x-2"
-                                        >
-                                          <Plus className="h-4 w-4" />
-                                          <span>Add Item</span>
-                                        </button>
-                </div>
+                                        </div>
+                                      </div>
                                     </motion.div>
                                   )}
                                 </AnimatePresence>
@@ -2302,7 +2358,7 @@ const InvoiceDesignerContent = () => {
                 <InvoiceLivePreview
                   invoice={convertToInvoiceFormat()}
                   companySettings={companySettings}
-                  formattedAddress={companyProfile ? `${companyProfile.addressLine1}, ${companyProfile.city}, ${companyProfile.state} ${companyProfile.postalCode}` : ''}
+                  formattedAddress={formattedAddress}
                   customization={customStyles}
                   uploadedLogo={uploadedLogo}
                 />

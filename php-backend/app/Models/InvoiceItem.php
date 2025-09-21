@@ -13,14 +13,14 @@ class InvoiceItem extends Model
         'invoice_id',
         'description',
         'quantity',
-        'rate',
-        'amount',
+        'unit_price',
+        'total',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
-        'rate' => 'decimal:2',
-        'amount' => 'decimal:2',
+        'unit_price' => 'decimal:2',
+        'total' => 'decimal:2',
     ];
 
     public function invoice()

@@ -1,0 +1,27 @@
+{
+  "name": "Professional",
+  "description": "Corporate-grade invoice template with sophisticated design and comprehensive features",
+  "category": "corporate",
+  "features": ["customizable_colors", "logo_support", "professional_typography", "corporate_layout", "comprehensive_fields"],
+  "preview": "/images/templates/professional-preview.png",
+  "version": "1.0.0",
+  "author": "Invoice System",
+  "customizable": {
+    "colors": {
+      "primary": "#1e40af",
+      "secondary": "#64748b",
+      "accent": "#059669",
+      "background": "#ffffff"
+    },
+    "typography": {
+      "font_family": "Georgia, serif",
+      "header_size": "26px",
+      "body_size": "13px"
+    },
+    "layout": {
+      "logo_position": "top",
+      "header_style": "corporate",
+      "table_style": "professional"
+    }
+  }
+}

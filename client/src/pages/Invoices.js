@@ -873,6 +873,10 @@ const Invoices = () => {
                           <span className="text-foreground">{formatDate(invoice.dueDate)}</span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Issue Date</span>
+                          <span className="text-foreground">{formatDate(invoice.issueDate)}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
                           <span className="text-muted-foreground">Created</span>
                           <span className="text-foreground">{formatDate(invoice.createdAt)}</span>
                         </div>
@@ -890,6 +894,16 @@ const Invoices = () => {
                           >
                             <Eye className="h-4 w-4" />
                           </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigate(`/invoices/${invoice.id}/edit`);
+                            }}
+                            className="text-blue-400 hover:text-blue-300 p-1 rounded hover:bg-blue-500/10 transition-colors"
+                            title="Edit invoice"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </button>
                           {canMarkAsPaid(invoice) && (
                             <button
                               onClick={(e) => {
@@ -897,7 +911,7 @@ const Invoices = () => {
                                 updateInvoiceStatus(invoice.id, 'Paid');
                               }}
                               disabled={actionLoading[invoice.id]}
-                              className="text-green-400 hover:text-green-300 p-1 rounded hover:bg-green-500 disabled:opacity-50 transition-colors"
+                              className="text-green-400 hover:text-green-300 p-1 rounded hover:bg-green-500/10 disabled:opacity-50 transition-colors"
                               title="Mark as paid"
                             >
                               {actionLoading[invoice.id] ? (
@@ -914,7 +928,7 @@ const Invoices = () => {
                                 openDeleteModal(invoice);
                               }}
                               disabled={actionLoading[`delete-${invoice.id}`]}
-                              className="text-red-400 hover:text-red-300 p-1 rounded hover:bg-red-500 disabled:opacity-50 transition-colors"
+                              className="text-red-400 hover:text-red-300 p-1 rounded hover:bg-red-500/10 disabled:opacity-50 transition-colors"
                               title="Delete invoice"
                             >
                               {actionLoading[`delete-${invoice.id}`] ? (
@@ -924,6 +938,30 @@ const Invoices = () => {
                               )}
                             </button>
                           )}
+                        </div>
+                        <div className="flex items-center space-x-1">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle download functionality
+                              console.log('Download invoice:', invoice.id);
+                            }}
+                            className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-muted transition-colors"
+                            title="Download PDF"
+                          >
+                            <Download className="h-4 w-4" />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle send functionality
+                              console.log('Send invoice:', invoice.id);
+                            }}
+                            className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-muted transition-colors"
+                            title="Send invoice"
+                          >
+                            <Send className="h-4 w-4" />
+                          </button>
                         </div>
                       </div>
                     </div>

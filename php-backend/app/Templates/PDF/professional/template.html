@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice {{invoice.number}}</title>
+    <style>
+        /* Professional Template Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: {{customization.primary_color}};
+            --secondary-color: {{customization.secondary_color}};
+            --accent-color: {{customization.accent_color}};
+            --text-dark: #1e293b;
+            --text-medium: #475569;
+            --text-light: #64748b;
+            --border-color: #cbd5e1;
+            --bg-light: #f8fafc;
+            --bg-accent: #f1f5f9;
+        }
+
+        body {
+            font-family: {{customization.font_family}};
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: white;
+            font-size: 13px;
+        }
+
+        .invoice-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 25mm;
+            min-height: 297mm;
+        }
+
+        /* Header Styles */
+        .invoice-header {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 3px solid var(--primary-color);
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .company-section {
+            flex: 1;
+        }
+
+        .company-logo {
+            max-width: 120px;
+            max-height: 80px;
+            object-fit: contain;
+            margin-bottom: 15px;
+        }
+
+        .company-name {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .company-details {
+            color: var(--text-medium);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .company-details p {
+            margin-bottom: 3px;
+        }
+
+        .invoice-section {
+            text-align: right;
+            flex-shrink: 0;
+            min-width: 200px;
+        }
+
+        .invoice-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .invoice-number {
+            font-size: 16px;
+            color: var(--text-medium);
+            font-weight: 600;
+            background: var(--bg-accent);
+            padding: 8px 12px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .header-bottom {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .company-summary {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-medium);
+        }
+
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        /* Invoice Details */
+        .invoice-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            gap: 40px;
+        }
+
+        .bill-to-section {
+            flex: 1;
+        }
+
+        .invoice-info-section {
+            flex-shrink: 0;
+            min-width: 250px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+        }
+
+        .customer-info {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .customer-name {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .customer-details {
+            font-size: 12px;
+            color: var(--text-medium);
+            line-height: 1.5;
+        }
+
+        .customer-details div {
+            margin-bottom: 3px;
+        }
+
+        .invoice-meta {
+            background: var(--bg-accent);
+            padding: 18px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .meta-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+
+        .meta-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .meta-row .label {
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        .meta-row .value {
+            color: var(--text-medium);
+            font-weight: 500;
+        }
+
+        /* Line Items Table */
+        .line-items-section {
+            margin-bottom: 25px;
+        }
+
+        .line-items-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .line-items-table thead th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            padding: 14px 10px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .line-items-table tbody td {
+            padding: 14px 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .line-items-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .line-items-table tbody tr:nth-child(even) {
+            background: var(--bg-light);
+        }
+
+        .description-col { width: 45%; }
+        .quantity-col { width: 12%; text-align: center; }
+        .rate-col { width: 15%; text-align: right; }
+        .tax-col { width: 13%; text-align: right; }
+        .amount-col { width: 15%; text-align: right; }
+
+        .line-item .description {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .line-item .quantity {
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .line-item .rate,
+        .line-item .tax,
+        .line-item .amount {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        /* Totals Section */
+        .totals-section {
+            margin-bottom: 25px;
+        }
+
+        .totals-container {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .totals-table {
+            min-width: 300px;
+            background: white;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        .total-row:last-child {
+            border-bottom: none;
+        }
+
+        .total-row.subtotal,
+        .total-row.discount,
+        .total-row.tax {
+            background: var(--bg-light);
+        }
+
+        .total-row.grand-total {
+            background: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .total-row .label {
+            font-weight: bold;
+        }
+
+        .total-row .value {
+            font-weight: 500;
+        }
+
+        /* Notes Section */
+        .notes-section {
+            margin-bottom: 25px;
+        }
+
+        .notes-content {
+            background: var(--bg-light);
+            padding: 18px;
+            border-radius: 6px;
+            border-left: 4px solid var(--accent-color);
+            font-size: 12px;
+            line-height: 1.6;
+            color: var(--text-medium);
+        }
+
+        /* Footer */
+        .invoice-footer {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px solid var(--primary-color);
+            text-align: center;
+        }
+
+        .footer-content {
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: var(--text-medium);
+        }
+
+        .footer-content p {
+            margin-bottom: 5px;
+        }
+
+        .generation-info {
+            font-size: 10px;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        /* Print Optimizations */
+        @media print {
+            .invoice-container {
+                margin: 0;
+                padding: 15mm;
+            }
+            
+            .invoice-header {
+                page-break-after: avoid;
+            }
+            
+            .line-items-table {
+                page-break-inside: avoid;
+            }
+            
+            .totals-section {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Responsive Design */
+        @media screen and (max-width: 768px) {
+            .header-top {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .invoice-details {
+                flex-direction: column;
+                gap: 25px;
+            }
+            
+            .company-summary {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <!-- Header Section -->
+        <header class="invoice-header">
+            <div class="header-top">
+                <div class="company-section">
+                    {{#if customization.show_logo}}
+                    {{#if company.logo_url}}
+                    <img src="{{company.logo_url}}" alt="{{company.name}}" class="company-logo">
+                    {{/if}}
+                    {{/if}}
+                    <h1 class="company-name">{{company.name}}</h1>
+                    {{#if customization.show_company_address}}
+                    <div class="company-details">
+                        {{#if company.address_line1}}
+                        <p>{{company.address_line1}}</p>
+                        {{/if}}
+                        {{#if company.address_line2}}
+                        <p>{{company.address_line2}}</p>
+                        {{/if}}
+                        {{#if company.city}}
+                        <p>{{company.city}}, {{company.state}} {{company.postal_code}}</p>
+                        {{/if}}
+                        {{#if company.country}}
+                        <p>{{company.country}}</p>
+                        {{/if}}
+                        {{#if customization.show_contact_info}}
+                        {{#if company.email}}<p>{{company.email}}</p>{{/if}}
+                        {{#if company.phone}}<p>{{company.phone}}</p>{{/if}}
+                        {{#if customization.show_website}}
+                        {{#if company.website}}<p>{{company.website}}</p>{{/if}}
+                        {{/if}}
+                        {{/if}}
+                    </div>
+                    {{/if}}
+                </div>
+                <div class="invoice-section">
+                    <div class="invoice-title">INVOICE</div>
+                    <div class="invoice-number">{{invoice.number}}</div>
+                </div>
+            </div>
+            <div class="header-bottom">
+                <div class="company-summary">
+                    <div class="summary-item">
+                        <div class="summary-label">Established</div>
+                        <div class="summary-value">2024</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">License</div>
+                        <div class="summary-value">Business</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Payment Terms</div>
+                        <div class="summary-value">30 Days</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Currency</div>
+                        <div class="summary-value">{{invoice.currency}}</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Invoice Details Section -->
+        <section class="invoice-details">
+            <div class="bill-to-section">
+                <h3 class="section-title">Bill To</h3>
+                <div class="customer-info">
+                    <div class="customer-name">{{customer.name}}</div>
+                    <div class="customer-details">
+                        {{#if customer.email}}
+                        <div>{{customer.email}}</div>
+                        {{/if}}
+                        {{#if customer.phone}}
+                        <div>{{customer.phone}}</div>
+                        {{/if}}
+                        {{#if customer.address}}
+                        <div>{{customer.address}}</div>
+                        {{/if}}
+                        {{#if customer.city}}
+                        <div>{{customer.city}}, {{customer.state}} {{customer.postal_code}}</div>
+                        {{/if}}
+                        {{#if customer.country}}
+                        <div>{{customer.country}}</div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+            <div class="invoice-info-section">
+                <div class="invoice-meta">
+                    <div class="meta-row">
+                        <span class="label">Issue Date:</span>
+                        <span class="value">{{invoice.issue_date}}</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="label">Due Date:</span>
+                        <span class="value">{{invoice.due_date}}</span>
+                    </div>
+                    {{#if customization.show_payment_terms}}
+                    <div class="meta-row">
+                        <span class="label">Payment Terms:</span>
+                        <span class="value">30 days</span>
+                    </div>
+                    {{/if}}
+                    {{#if customization.show_tax_number}}
+                    {{#if company.tax_number}}
+                    <div class="meta-row">
+                        <span class="label">Tax ID:</span>
+                        <span class="value">{{company.tax_number}}</span>
+                    </div>
+                    {{/if}}
+                    {{/if}}
+                    <div class="meta-row">
+                        <span class="label">Invoice Status:</span>
+                        <span class="value">{{invoice.status}}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Line Items Table -->
+        <section class="line-items-section">
+            <table class="line-items-table">
+                <thead>
+                    <tr>
+                        <th class="description-col">Description</th>
+                        <th class="quantity-col">Qty</th>
+                        <th class="rate-col">Rate</th>
+                        <th class="amount-col">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each invoice.items}}
+                    <tr class="line-item">
+                        <td class="description">{{description}}</td>
+                        <td class="quantity">{{quantity}}</td>
+                        <td class="rate">{{currency_symbol}}{{price}}</td>
+                        <td class="amount">{{currency_symbol}}{{total}}</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Totals Section -->
+        <section class="totals-section">
+            <div class="totals-container">
+                <div class="totals-table">
+                    <div class="total-row subtotal">
+                        <span class="label">Subtotal:</span>
+                        <span class="value">{{currency_symbol}}{{invoice.subtotal}}</span>
+                    </div>
+                    {{#if invoice.tax_rate}}
+                    <div class="total-row tax">
+                        <span class="label">Tax ({{invoice.tax_rate}}%):</span>
+                        <span class="value">{{currency_symbol}}{{invoice.tax_amount}}</span>
+                    </div>
+                    {{/if}}
+                    <div class="total-row grand-total">
+                        <span class="label">Total:</span>
+                        <span class="value">{{currency_symbol}}{{invoice.total}}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Notes Section -->
+        {{#if customization.show_notes}}
+        {{#if invoice.notes}}
+        <section class="notes-section">
+            <h3 class="section-title">Notes</h3>
+            <div class="notes-content">{{invoice.notes}}</div>
+        </section>
+        {{/if}}
+        {{/if}}
+
+        <!-- Footer -->
+        <footer class="invoice-footer">
+            <div class="footer-content">
+                <p><strong>Thank you for your business!</strong></p>
+                {{#if company.email}}
+                <p>For questions regarding this invoice, please contact us at <strong>{{company.email}}</strong></p>
+                {{/if}}
+                <p>Payment is due within 30 days of invoice date.</p>
+            </div>
+            <div class="generation-info">
+                Generated on {{invoice.issue_date}} | Professional Invoice Template
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

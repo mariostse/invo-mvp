@@ -60,6 +60,11 @@ function App() {
                           <InvoiceDesigner />
                         </ProtectedRoute>
                       } />
+                      <Route path="/new-invoice" element={
+                        <ProtectedRoute>
+                          <InvoiceDesigner />
+                        </ProtectedRoute>
+                      } />
                       <Route path="/customers" element={
                         <ProtectedRoute>
                           <NewLayout>

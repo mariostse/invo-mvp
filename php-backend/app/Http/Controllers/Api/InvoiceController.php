@@ -15,27 +15,27 @@ class InvoiceController extends Controller
         
         return response()->json([
             'data' => [
-                'invoices' => $invoices->map(function ($invoice) {
-                    return [
-                        'id' => $invoice->id,
-                        'invoice_number' => $invoice->invoice_number,
-                        'customer' => $invoice->customer ? [
-                            'id' => $invoice->customer->id,
-                            'name' => $invoice->customer->name,
-                            'email' => $invoice->customer->email,
-                        ] : null,
-                        'issue_date' => $invoice->issue_date->toISOString(),
-                        'due_date' => $invoice->due_date->toISOString(),
-                        'subtotal' => $invoice->subtotal,
-                        'tax_rate' => $invoice->tax_rate,
-                        'tax_amount' => $invoice->tax_amount,
-                        'total' => $invoice->total,
-                        'status' => $invoice->status,
-                        'notes' => $invoice->notes,
-                        'created_at' => $invoice->created_at->toISOString(),
-                        'updated_at' => $invoice->updated_at->toISOString(),
-                    ];
-                }),
+                  'invoices' => $invoices->map(function ($invoice) {
+                      return [
+                          'id' => $invoice->id,
+                          'invoiceNumber' => $invoice->invoice_number,
+                          'customer' => $invoice->customer ? [
+                              'id' => $invoice->customer->id,
+                              'name' => $invoice->customer->name,
+                              'email' => $invoice->customer->email,
+                          ] : null,
+                          'issueDate' => $invoice->issue_date->toISOString(),
+                          'dueDate' => $invoice->due_date->toISOString(),
+                          'subtotal' => $invoice->subtotal,
+                          'taxRate' => $invoice->tax_rate,
+                          'taxAmount' => $invoice->tax_amount,
+                          'total' => $invoice->total,
+                          'status' => $invoice->status,
+                          'notes' => $invoice->notes,
+                          'createdAt' => $invoice->created_at->toISOString(),
+                          'updatedAt' => $invoice->updated_at->toISOString(),
+                      ];
+                  }),
                 'pagination' => [
                     'page' => 1,
                     'limit' => 10,
@@ -69,6 +69,11 @@ class InvoiceController extends Controller
 
         // For now, set user_id to 1 since we don't have authentication
         $validated['user_id'] = 1;
+        
+        // Set default status to Draft if not provided
+        if (!isset($validated['status']) || empty($validated['status'])) {
+            $validated['status'] = 'Draft';
+        }
 
         $invoice = Invoice::create($validated);
 
@@ -94,27 +99,36 @@ class InvoiceController extends Controller
 
     public function show(Invoice $invoice): JsonResponse
     {
-        $invoice->load('customer');
+        $invoice->load(['customer', 'items']);
         
         return response()->json([
             'data' => [
                 'id' => $invoice->id,
-                'invoice_number' => $invoice->invoice_number,
+                'invoiceNumber' => $invoice->invoice_number,
                 'customer' => $invoice->customer ? [
                     'id' => $invoice->customer->id,
                     'name' => $invoice->customer->name,
                     'email' => $invoice->customer->email,
                 ] : null,
-                'issue_date' => $invoice->issue_date->toISOString(),
-                'due_date' => $invoice->due_date->toISOString(),
+                'issueDate' => $invoice->issue_date->toISOString(),
+                'dueDate' => $invoice->due_date->toISOString(),
                 'subtotal' => $invoice->subtotal,
-                'tax_rate' => $invoice->tax_rate,
-                'tax_amount' => $invoice->tax_amount,
+                'taxRate' => $invoice->tax_rate,
+                'taxAmount' => $invoice->tax_amount,
                 'total' => $invoice->total,
                 'status' => $invoice->status,
                 'notes' => $invoice->notes,
-                'created_at' => $invoice->created_at->toISOString(),
-                'updated_at' => $invoice->updated_at->toISOString(),
+                'lineItems' => $invoice->items->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'description' => $item->description,
+                        'quantity' => $item->quantity,
+                        'rate' => $item->unit_price,
+                        'amount' => $item->total,
+                    ];
+                }),
+                'createdAt' => $invoice->created_at->toISOString(),
+                'updatedAt' => $invoice->updated_at->toISOString(),
             ]
         ]);
     }
@@ -243,6 +257,43 @@ class InvoiceController extends Controller
 
         return response()->json([
             'message' => 'Invoice item deleted successfully'
+        ]);
+    }
+
+    public function generatePDF(Invoice $invoice): JsonResponse
+    {
+        $invoice->load(['customer', 'items']);
+        
+        // For now, return a simple JSON response indicating PDF generation
+        // In a real implementation, you would generate an actual PDF here
+        return response()->json([
+            'message' => 'PDF generation will be implemented using the preview data. No backend customer creation required.',
+            'invoice' => [
+                'id' => $invoice->id,
+                'invoiceNumber' => $invoice->invoice_number,
+                'customer' => $invoice->customer ? [
+                    'id' => $invoice->customer->id,
+                    'name' => $invoice->customer->name,
+                    'email' => $invoice->customer->email,
+                ] : null,
+                'issueDate' => $invoice->issue_date->toISOString(),
+                'dueDate' => $invoice->due_date->toISOString(),
+                'subtotal' => $invoice->subtotal,
+                'taxRate' => $invoice->tax_rate,
+                'taxAmount' => $invoice->tax_amount,
+                'total' => $invoice->total,
+                'status' => $invoice->status,
+                'notes' => $invoice->notes,
+                'lineItems' => $invoice->items->map(function ($item) {
+                    return [
+                        'id' => $item->id,
+                        'description' => $item->description,
+                        'quantity' => $item->quantity,
+                        'rate' => $item->unit_price,
+                        'amount' => $item->total,
+                    ];
+                }),
+            ]
         ]);
     }
 }

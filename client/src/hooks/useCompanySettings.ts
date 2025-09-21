@@ -51,11 +51,29 @@ export const useCompanySettings = () => {
           const responseData = await response.json();
           const data = responseData.data; // API returns { data: companyProfile }
           
+          // Convert logo URL to base64 if it exists
+          let logoBase64 = undefined;
+          if (data.logoUrl) {
+            try {
+              const logoUrl = `${API_BASE}${data.logoUrl}`;
+              const response = await fetch(logoUrl);
+              const blob = await response.blob();
+              const base64 = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.readAsDataURL(blob);
+              });
+              logoBase64 = base64 as string;
+            } catch (error) {
+              console.error('Failed to convert logo to base64:', error);
+            }
+          }
+
           // Transform API response to our CompanySettings format
           const companySettings: CompanySettings = {
             id: data.id?.toString(),
             companyName: data.name || 'Your Company',
-            logo: data.logoUrl ? `${API_BASE}${data.logoUrl}` : undefined,
+            logo: logoBase64 || (data.logoUrl ? `${API_BASE}${data.logoUrl}` : undefined),
             address: {
               street: data.addressLine1,
               city: data.city,
@@ -66,9 +84,9 @@ export const useCompanySettings = () => {
             phone: data.phone,
             email: data.email,
             website: data.website,
-            defaultCurrency: data.defaultCurrency || 'USD',
+            defaultCurrency: data.currency || 'USD',
             defaultTaxRate: 0, // Not available in CompanyProfile model
-            defaultPaymentTerms: data.defaultPaymentTerms || 30,
+            defaultPaymentTerms: data.paymentTerms || 30,
             paymentInstructions: '', // Not available in CompanyProfile model
             brandColor: data.primaryColor || '#96ff01'
           };
@@ -76,6 +94,7 @@ export const useCompanySettings = () => {
           console.log('Company settings loaded:', {
             logoUrl: data.logoUrl,
             fullLogoUrl: companySettings.logo,
+            logoType: logoBase64 ? 'base64' : 'url',
             companyName: companySettings.companyName
           });
 
