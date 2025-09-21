@@ -629,7 +629,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           }}>
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
           {/* Company Info */}
-          <div className="flex items-start space-x-4">
+          <div className={`flex items-start ${customization?.showLogo === false ? 'items-center' : ''}`}>
             {customization?.showLogo !== false && (uploadedLogo || companySettings.logo) && !logoError ? (
               <img
                 src={uploadedLogo || companySettings.logo}
@@ -637,21 +637,21 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 className="h-16 w-auto object-contain"
                 onError={() => setLogoError(true)}
               />
-            ) : (
+            ) : customization?.showLogo !== false ? (
               <div className="h-16 w-16 bg-gray-200 rounded-lg flex items-center justify-center">
                 <Building2 className="w-8 h-8" />
               </div>
-            )}
+            ) : null}
             
-            <div>
-              <h1 className={`text-xl font-bold`} style={{ 
+            <div className={customization?.showLogo === false ? 'ml-0' : 'ml-4'}>
+              <h1 className={`text-xl font-bold ${customization?.showLogo === false ? 'text-right lg:text-left' : ''}`} style={{ 
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6'),
                 fontFamily: customStyles.fontFamily 
               }}>
                 {companySettings.companyName}
               </h1>
               {customization?.showCompanyAddress !== false && formattedAddress && (
-                <div className={`text-sm mt-1 whitespace-pre-line`} style={{ 
+                <div className={`text-sm mt-1 whitespace-pre-line ${customization?.showLogo === false ? 'text-right lg:text-left' : ''}`} style={{ 
                   color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                   fontFamily: customStyles.fontFamily 
                 }}>
@@ -659,7 +659,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 </div>
               )}
               {companySettings.phone && (
-                <div className={`text-sm mt-1`} style={{ 
+                <div className={`text-sm mt-1 ${customization?.showLogo === false ? 'text-right lg:text-left' : ''}`} style={{ 
                   color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                   fontFamily: customStyles.fontFamily 
                 }}>
@@ -668,7 +668,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 </div>
               )}
               {companySettings.email && (
-                <div className={`text-sm mt-1`} style={{ 
+                <div className={`text-sm mt-1 ${customization?.showLogo === false ? 'text-right lg:text-left' : ''}`} style={{ 
                   color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                   fontFamily: customStyles.fontFamily 
                 }}>
