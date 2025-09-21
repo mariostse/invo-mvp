@@ -229,7 +229,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           }}>
         <div className="flex justify-between items-start">
           {/* Left: Company Info */}
-          <div className={`${customization?.showLogo === false ? 'text-right' : 'flex-1'}`}>
+          <div className={`${customization?.showLogo === false ? 'text-left' : 'flex-1'}`}>
             {customization?.showLogo !== false && (uploadedLogo || companySettings.logo) && !logoError ? (
               <img
                 src={uploadedLogo || companySettings.logo}
