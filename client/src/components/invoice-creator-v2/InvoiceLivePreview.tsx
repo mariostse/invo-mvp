@@ -738,7 +738,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <div>
             <h3 
               className="text-sm mb-0"
-              style={{ color: customStyles.primaryColor || '#3B82F6', fontFamily: customStyles.fontFamily }}
+              style={{ 
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                fontFamily: customStyles.fontFamily 
+              }}
             >
               Bill To:
             </h3>
