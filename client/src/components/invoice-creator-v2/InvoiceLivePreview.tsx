@@ -229,7 +229,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           }}>
         <div className="flex justify-between items-start">
           {/* Left: Company Info */}
-          <div className="flex-1">
+          <div className={`${customization?.showLogo === false ? 'text-right' : 'flex-1'}`}>
             {customization?.showLogo !== false && (uploadedLogo || companySettings.logo) && !logoError ? (
               <img
                 src={uploadedLogo || companySettings.logo}
@@ -237,11 +237,11 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 className="h-16 w-auto mb-4"
                 onError={() => setLogoError(true)}
               />
-            ) : (
+            ) : customization?.showLogo !== false ? (
               <div className="h-16 w-16 bg-white/20 rounded-lg flex items-center justify-center mb-4">
                 <Building2 className="w-8 h-8 text-white" />
               </div>
-            )}
+            ) : null}
             <h1 className={`text-xl font-bold mb-2`} style={{ 
               color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
             }}>
