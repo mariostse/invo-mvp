@@ -23,7 +23,6 @@ interface InvoiceLivePreviewProps {
   formattedAddress?: string;
   customization?: {
     primaryColor: string;
-    secondaryColor: string;
     fontFamily: string;
     headerBackgroundColor: string;
     logoPosition: string;
@@ -107,7 +106,6 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     return {
       fontFamily: fontFamily,
       primaryColor: customization.primaryColor,
-      secondaryColor: customization.secondaryColor,
       headerBackgroundColor: customization.headerBackgroundColor || '#FFFFFF',
     };
   };

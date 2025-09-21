@@ -245,7 +245,6 @@ const InvoiceDesignerContent = () => {
   const [showLineItems, setShowLineItems] = useState(true);
   const [customStyles, setCustomStyles] = useState({
     primaryColor: '#3B82F6',
-    secondaryColor: '#6B7280',
     fontFamily: 'Inter',
     headerBackgroundColor: '#FFFFFF',
     showLogo: true,
@@ -744,7 +743,6 @@ const InvoiceDesignerContent = () => {
       // Prepare customization data
       const customizationData = {
         primary_color: customStyles.primaryColor || '#96ff01',
-        secondary_color: customStyles.secondaryColor || '#2d5016',
         font_family: customStyles.fontFamily || 'Arial, sans-serif',
         header_background_color: customStyles.headerBackgroundColor || '#96ff01',
         show_logo: customStyles.showLogo !== false,
@@ -1175,25 +1173,6 @@ const InvoiceDesignerContent = () => {
                                 type="text"
                                 value={customStyles.primaryColor || '#3B82F6'}
                                 onChange={(e) => updateCustomStyle('primaryColor', e.target.value)}
-                                className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                                style={{ backgroundColor: 'var(--input)' }}
-                              />
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Secondary Color</label>
-                            <div className="flex items-center space-x-2">
-                              <input
-                                type="color"
-                                value={customStyles.secondaryColor || '#6B7280'}
-                                onChange={(e) => updateCustomStyle('secondaryColor', e.target.value)}
-                                className="w-8 h-8 rounded border border-border cursor-pointer"
-                              />
-                              <input
-                                type="text"
-                                value={customStyles.secondaryColor || '#6B7280'}
-                                onChange={(e) => updateCustomStyle('secondaryColor', e.target.value)}
                                 className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
                                 style={{ backgroundColor: 'var(--input)' }}
                               />
