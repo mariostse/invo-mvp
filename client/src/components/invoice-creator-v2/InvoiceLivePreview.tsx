@@ -735,7 +735,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       <div className="p-4 border-b border-gray-200" style={{ fontFamily: customStyles.fontFamily }}>
         {/* Headers Row */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-0">
-          <div>
+          <div className="pl-2">
             <h3 
               className="text-sm mb-0"
               style={{ 
