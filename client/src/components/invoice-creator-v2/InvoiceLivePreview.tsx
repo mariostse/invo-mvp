@@ -487,7 +487,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             borderLeftColor: templateStyles.accentColor 
           }}>
         <div className="flex justify-between items-center">
-          <div className="flex items-center space-x-6">
+          <div className={`flex items-center ${customization?.showLogo === false ? 'items-start' : ''}`}>
             {customization?.showLogo !== false && (uploadedLogo || companySettings.logo) && !logoError ? (
               <img
                 src={uploadedLogo || companySettings.logo}
@@ -495,19 +495,19 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 className="h-20 w-auto"
                 onError={() => setLogoError(true)}
               />
-            ) : (
+            ) : customization?.showLogo !== false ? (
               <div className="h-20 w-20 bg-white/20 rounded-lg flex items-center justify-center">
                 <Building2 className="w-10 h-10 text-white" />
               </div>
-            )}
-            <div>
-              <h1 className={`text-xl font-bold`} style={{ 
+            ) : null}
+            <div className={customization?.showLogo === false ? 'ml-0' : 'ml-6'}>
+              <h1 className={`text-xl font-bold ${customization?.showLogo === false ? 'mb-4' : ''}`} style={{ 
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
               }}>
                 {companySettings.companyName}
               </h1>
               {customization?.showCompanyAddress !== false && formattedAddress && (
-                <div className={`text-sm`} style={{ 
+                <div className={`text-sm ${customization?.showLogo === false ? 'mb-4' : ''}`} style={{ 
                   color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
                 }}>
                   {formattedAddress}
