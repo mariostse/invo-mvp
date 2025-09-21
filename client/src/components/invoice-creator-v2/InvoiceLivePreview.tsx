@@ -696,7 +696,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div>
                 <span 
                   className="text-sm"
-                  style={{ color: customStyles.secondaryColor || '#6B7280', fontFamily: customStyles.fontFamily }}
+                  style={{ 
+                    color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                    fontFamily: customStyles.fontFamily 
+                  }}
                 >
                   Invoice Number:
                 </span>
@@ -710,7 +713,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div>
                 <span 
                   className="text-sm"
-                  style={{ color: customStyles.secondaryColor || '#6B7280', fontFamily: customStyles.fontFamily }}
+                  style={{ 
+                    color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                    fontFamily: customStyles.fontFamily 
+                  }}
                 >
                   Status:
                 </span>
@@ -777,7 +783,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div>
                 <label 
                   className="text-sm"
-                  style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                  style={{ 
+                    color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+                  }}
                 >
                   Due Date:
                 </label>
@@ -792,11 +800,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div>
                 <label 
                   className="text-sm"
-                  style={{ color: customStyles.secondaryColor || '#6B7280' }}
+                  style={{ 
+                    color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+                  }}
                 >
                   Payment Terms:
                 </label>
-                <div className="font-semibold text-gray-900 text-sm">30 days</div>
+                <div className="font-semibold text-sm" style={{ 
+                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+                }}>30 days</div>
               </div>
               )}
             </div>
