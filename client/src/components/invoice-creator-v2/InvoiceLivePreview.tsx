@@ -700,7 +700,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 >
                   Invoice Number:
                 </span>
-                <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>
+                <div className="font-semibold" style={{ 
+                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6'),
+                  fontFamily: customStyles.fontFamily 
+                }}>
                   {invoice.invoiceNumber || 'Draft'}
                 </div>
               </div>
@@ -764,7 +767,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <div>
             <div className="space-y-3">
               <div>
-                <div className="font-semibold text-gray-900 text-sm">
+                <div className="font-semibold text-sm" style={{ 
+                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+                }}>
                   <Calendar className="w-3 h-3 inline mr-2" />
                   {formatDate(invoice.issueDate)}
                 </div>
@@ -776,7 +781,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 >
                   Due Date:
                 </label>
-                <div className="font-semibold text-gray-900 text-sm">
+                <div className="font-semibold text-sm" style={{ 
+                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+                }}>
                   <Calendar className="w-3 h-3 inline mr-2" />
                   {formatDate(invoice.dueDate)}
                 </div>
