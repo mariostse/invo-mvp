@@ -206,7 +206,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const renderModernLayout = () => (
     <div className="bg-white">
           {/* Modern Header - Side by side layout */}
-          <div className={`p-8 ${templateStyles.headerBg} border-l-4`} style={{ borderLeftColor: templateStyles.accentColor }}>
+          <div className={`p-8 bg-gray-100 border-l-4`} style={{ borderLeftColor: templateStyles.accentColor }}>
         <div className="flex justify-between items-start">
           {/* Left: Company Info */}
           <div className="flex-1">
@@ -222,11 +222,11 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 <Building2 className="w-8 h-8 text-white" />
               </div>
             )}
-            <h1 className={`text-3xl font-bold ${templateStyles.headerText} mb-2`}>
+            <h1 className={`text-xl font-bold text-gray-900 mb-2`}>
               {companySettings.companyName}
             </h1>
             {customization?.showCompanyAddress !== false && formattedAddress && (
-              <div className={`text-sm ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`}>
+              <div className={`text-sm text-gray-600`}>
                 {formattedAddress}
               </div>
             )}
@@ -234,10 +234,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           
           {/* Right: Invoice Info */}
           <div className="text-right">
-            <div className={`text-5xl font-black ${templateStyles.headerText} mb-2`}>
+            <div className={`text-2xl font-bold text-gray-900 mb-2`}>
               INVOICE
             </div>
-            <div className={`text-lg ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`}>
+            <div className={`text-lg text-gray-600`}>
               #{invoice.invoiceNumber || 'Draft'}
             </div>
           </div>
@@ -336,16 +336,16 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const renderMinimalLayout = () => (
     <div className="bg-white">
       {/* Minimal Header - Clean with subtle accent */}
-      <div className="p-8 bg-gray-50 border-l-4" style={{ borderLeftColor: templateStyles.accentColor }}>
+      <div className="p-8 bg-gray-100 border-l-4" style={{ borderLeftColor: templateStyles.accentColor }}>
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-medium text-gray-900 mb-1">{companySettings.companyName}</h1>
+            <h1 className="text-xl font-bold text-gray-900 mb-1">{companySettings.companyName}</h1>
             {customization?.showCompanyAddress !== false && formattedAddress && (
               <div className="text-sm text-gray-500">{formattedAddress}</div>
             )}
           </div>
           <div className="text-right">
-            <div className="text-2xl font-medium text-gray-900">Invoice</div>
+            <div className="text-2xl font-bold text-gray-900">Invoice</div>
             <div className="text-sm text-gray-500 mt-1">#{invoice.invoiceNumber || 'Draft'}</div>
           </div>
         </div>
@@ -443,7 +443,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const renderProfessionalLayout = () => (
     <div className="bg-white">
           {/* Professional Header */}
-          <div className={`p-8 ${templateStyles.headerBg} border-l-4`} style={{ borderLeftColor: templateStyles.accentColor }}>
+          <div className={`p-8 bg-gray-100 border-l-4`} style={{ borderLeftColor: templateStyles.accentColor }}>
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-6">
             {customization?.showLogo !== false && (uploadedLogo || companySettings.logo) && !logoError ? (
@@ -459,11 +459,11 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               </div>
             )}
             <div>
-              <h1 className={`text-2xl font-bold ${templateStyles.headerText}`}>
+              <h1 className={`text-xl font-bold text-gray-900`}>
                 {companySettings.companyName}
               </h1>
               {customization?.showCompanyAddress !== false && formattedAddress && (
-                <div className={`text-sm ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`}>
+                <div className={`text-sm text-gray-600`}>
                   {formattedAddress}
                 </div>
               )}
@@ -471,10 +471,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           </div>
           
           <div className="text-right">
-            <div className={`text-3xl font-bold ${templateStyles.headerText} mb-2`}>
+            <div className={`text-2xl font-bold text-gray-900 mb-2`}>
               INVOICE
             </div>
-            <div className={`text-sm ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`}>
+            <div className={`text-sm text-gray-600`}>
               Invoice #{invoice.invoiceNumber || 'Draft'}
             </div>
           </div>
@@ -573,7 +573,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const renderClassicLayout = () => (
     <div className="bg-white">
           {/* Classic Header - Original layout */}
-          <div className={`p-6 border-b border-neutral-200 ${templateStyles.headerBg} border-l-4`} style={{ borderLeftColor: templateStyles.accentColor }}>
+          <div className={`p-6 border-b border-gray-200 bg-gray-100 border-l-4`} style={{ borderLeftColor: templateStyles.accentColor }}>
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
           {/* Company Info */}
           <div className="flex items-start space-x-4">
@@ -591,22 +591,22 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             )}
             
             <div>
-              <h1 className={`text-2xl font-bold ${templateStyles.headerText}`} style={{ fontFamily: customStyles.fontFamily }}>
+              <h1 className={`text-xl font-bold text-gray-900`} style={{ fontFamily: customStyles.fontFamily }}>
                 {companySettings.companyName}
               </h1>
               {customization?.showCompanyAddress !== false && formattedAddress && (
-                <div className={`text-sm mt-1 whitespace-pre-line ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`} style={{ fontFamily: customStyles.fontFamily }}>
+                <div className={`text-sm mt-1 whitespace-pre-line text-gray-600`} style={{ fontFamily: customStyles.fontFamily }}>
                   {formattedAddress}
                 </div>
               )}
               {companySettings.phone && (
-                <div className={`text-sm mt-1 ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`} style={{ fontFamily: customStyles.fontFamily }}>
+                <div className={`text-sm mt-1 text-gray-600`} style={{ fontFamily: customStyles.fontFamily }}>
                   <Phone className="w-3 h-3 inline mr-1" />
                   {companySettings.phone}
                 </div>
               )}
               {companySettings.email && (
-                <div className={`text-sm mt-1 ${templateStyles.headerText === 'text-white' ? 'text-gray-200' : 'text-gray-600'}`} style={{ fontFamily: customStyles.fontFamily }}>
+                <div className={`text-sm mt-1 text-gray-600`} style={{ fontFamily: customStyles.fontFamily }}>
                   <Mail className="w-3 h-3 inline mr-1" />
                   {companySettings.email}
                 </div>
@@ -617,7 +617,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           {/* Invoice Details */}
           <div className="text-right lg:text-left">
             <h2 
-              className={`text-4xl font-bold mb-4 ${templateStyles.headerText}`}
+              className={`text-2xl font-bold mb-4 text-gray-900`}
               style={{ fontFamily: customStyles.fontFamily }}
             >
               INVOICE
