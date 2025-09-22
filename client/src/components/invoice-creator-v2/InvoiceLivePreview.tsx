@@ -876,7 +876,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 <div className="flex justify-between items-center">
                   <span className="text-xl font-semibold text-gray-900">Total:</span>
                   <div className="bg-gray-100 border-l-4 px-4 py-2 rounded" style={{ borderLeftColor: templateStyles.accentColor }}>
-                    <span className="text-2xl font-bold text-black font-mono">
+                    <span className="text-2xl font-bold text-black" style={{ fontFamily: customStyles.fontFamily }}>
                       {formatCurrency(invoice.totals.total)}
                     </span>
                   </div>
