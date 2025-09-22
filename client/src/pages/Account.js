@@ -192,6 +192,7 @@ const Account = () => {
   useEffect(() => {
     if (companyProfile) {
       console.log('Loading company profile data:', companyProfile);
+      console.log('Company logo URL:', companyProfile.logoUrl);
       setCompanyForm({
         name: companyProfile.name || '',
         email: companyProfile.email || '',
@@ -210,10 +211,19 @@ const Account = () => {
 
   // Separate useEffect for logo handling - always show logo from company profile
   useEffect(() => {
+    console.log('Logo useEffect triggered:', {
+      companyProfileLogoUrl: companyProfile?.logoUrl,
+      logoFile: logoFile,
+      currentLogoPreview: logoPreview
+    });
+    
     // Always show logo from company profile if available and no file is selected
     if (companyProfile?.logoUrl && !logoFile) {
-      setLogoPreview(`http://localhost:8000${companyProfile.logoUrl}`);
+      const logoUrl = `http://localhost:8000${companyProfile.logoUrl}`;
+      console.log('Setting logo preview from company profile:', logoUrl);
+      setLogoPreview(logoUrl);
     } else if (!companyProfile?.logoUrl && !logoFile) {
+      console.log('Clearing logo preview - no logo in company profile');
       setLogoPreview(null);
     }
   }, [companyProfile?.logoUrl, logoFile]);
@@ -497,16 +507,22 @@ const Account = () => {
 
       if (response.ok) {
         const data = await response.json();
+        console.log('Logo upload response:', data);
         setMessage({ type: 'success', text: 'Logo uploaded successfully!' });
         setLogoFile(null);
         
-        // Refresh company profile to get updated logo URL from database
-        await fetchCompanyProfile();
-        
-        // Update logo preview with new URL
+        // Update logo preview immediately with the response URL
         if (data.logoUrl) {
           setLogoPreview(`http://localhost:8000${data.logoUrl}`);
+          console.log('Logo preview set to:', `http://localhost:8000${data.logoUrl}`);
         }
+        
+        // Refresh company profile to get updated logo URL from database
+        console.log('Fetching company profile after logo upload...');
+        await fetchCompanyProfile();
+        
+        // Double-check logo preview after profile refresh
+        console.log('Company profile after refresh:', companyProfile);
       } else {
         const error = await response.json();
         setMessage({ type: 'error', text: error.error || 'Failed to upload logo' });
