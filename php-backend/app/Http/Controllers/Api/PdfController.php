@@ -115,15 +115,17 @@ class PdfController extends Controller
             $request->validate([
                 'invoice_data' => 'required|array',
                 'company_data' => 'required|array',
-                'customization' => 'sometimes|array'
+                'customization' => 'sometimes|array',
+                'template' => 'sometimes|string|in:modern,classic,minimal,professional'
             ]);
             
             $invoiceData = $request->input('invoice_data');
             $companyData = $request->input('company_data');
             $customization = $request->input('customization', []);
+            $template = $request->input('template', 'modern');
             
-                // Generate PDF
-                $pdfPath = $this->pdfService->generateInvoicePdf($invoiceData, $companyData, $customization, $template);
+            // Generate PDF
+            $pdfPath = $this->pdfService->generateInvoicePdf($invoiceData, $companyData, $customization, $template);
             
             // Return PDF URL
             $pdfUrl = Storage::url($pdfPath);
