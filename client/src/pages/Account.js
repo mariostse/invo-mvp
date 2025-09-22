@@ -77,7 +77,6 @@ const Account = () => {
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState(null);
   const [logoUploading, setLogoUploading] = useState(false);
-  const [logoInitialized, setLogoInitialized] = useState(false);
   
   // Password change state
   const [passwordForm, setPasswordForm] = useState({
@@ -182,6 +181,13 @@ const Account = () => {
     }
   };
 
+  // Fetch company profile on component mount
+  useEffect(() => {
+    if (!companyProfile) {
+      fetchCompanyProfile();
+    }
+  }, []);
+
   // Update company form when company profile loads
   useEffect(() => {
     if (companyProfile) {
@@ -199,14 +205,18 @@ const Account = () => {
         postalCode: companyProfile.postalCode || '',
         country: companyProfile.country || 'United States'
       });
-      
-      // Set logo preview if logo exists (only if no file is currently selected and not already initialized)
-      if (companyProfile.logoUrl && !logoFile && !logoInitialized) {
-        setLogoPreview(`http://localhost:8000${companyProfile.logoUrl}`);
-        setLogoInitialized(true);
-      }
     }
-  }, [companyProfile, logoFile, logoInitialized]);
+  }, [companyProfile]);
+
+  // Separate useEffect for logo handling - always show logo from company profile
+  useEffect(() => {
+    // Always show logo from company profile if available and no file is selected
+    if (companyProfile?.logoUrl && !logoFile) {
+      setLogoPreview(`http://localhost:8000${companyProfile.logoUrl}`);
+    } else if (!companyProfile?.logoUrl && !logoFile) {
+      setLogoPreview(null);
+    }
+  }, [companyProfile?.logoUrl, logoFile]);
 
   const fetchUserProfile = async () => {
     try {
@@ -453,7 +463,6 @@ const Account = () => {
       }
 
       setLogoFile(file);
-      setLogoInitialized(false); // Reset initialization flag when new file is selected
 
       // Create preview
       const reader = new FileReader();
@@ -490,7 +499,6 @@ const Account = () => {
         const data = await response.json();
         setMessage({ type: 'success', text: 'Logo uploaded successfully!' });
         setLogoFile(null);
-        setLogoInitialized(false); // Reset initialization flag
         
         // Refresh company profile to get updated logo URL from database
         await fetchCompanyProfile();
@@ -498,7 +506,6 @@ const Account = () => {
         // Update logo preview with new URL
         if (data.logoUrl) {
           setLogoPreview(`http://localhost:8000${data.logoUrl}`);
-          setLogoInitialized(true);
         }
       } else {
         const error = await response.json();
@@ -529,7 +536,6 @@ const Account = () => {
         setMessage({ type: 'success', text: 'Logo deleted successfully!' });
         setLogoPreview(null);
         setLogoFile(null);
-        setLogoInitialized(false); // Reset initialization flag
         
         // Refresh company profile to get updated logo URL from database
         await fetchCompanyProfile();
