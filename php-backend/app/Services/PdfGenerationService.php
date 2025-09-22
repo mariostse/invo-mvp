@@ -61,8 +61,9 @@ class PdfGenerationService
             // Validate input data
             $this->validateInputData($invoiceData, $companyData, $customization);
             
-            // Generate PDF by capturing live preview page (modern approach)
-            $pdfPath = $this->generatePdfFromLivePreviewUrl($invoiceData, $companyData, $customization, $templateName);
+            // Generate PDF directly from HTML (simpler approach)
+            $html = $this->generateHtmlFromLivePreview($invoiceData, $companyData, $customization, $templateName);
+            $pdfPath = $this->generatePdfWithPuppeteer($html, $customization, $tempFiles);
             
             $duration = microtime(true) - $startTime;
             Log::info('PDF generation completed successfully', [
