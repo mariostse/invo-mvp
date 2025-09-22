@@ -355,7 +355,14 @@ class PdfGenerationService
         ];
         
         $queryString = http_build_query($params);
-        return $previewUrl . '?' . $queryString;
+        $fullUrl = $previewUrl . '?' . $queryString;
+        
+        Log::info('Created preview URL', [
+            'url' => $fullUrl,
+            'template' => $templateName
+        ]);
+        
+        return $fullUrl;
     }
 
     /**
@@ -366,62 +373,8 @@ class PdfGenerationService
         $tempFiles = [];
         
         try {
-            // Launch Puppeteer with optimized settings for PDF generation
-            $browser = $this->launchPuppeteerBrowser();
-            $page = $browser->newPage();
-            
-            // Set viewport for consistent rendering
-            $page->setViewport([
-                'width' => 1200,
-                'height' => 800,
-                'deviceScaleFactor' => 2
-            ]);
-            
-            // Navigate to the preview URL
-            $page->goto($previewUrl, [
-                'waitUntil' => 'networkidle0',
-                'timeout' => 30000
-            ]);
-            
-            // Wait for fonts and images to load
-            $page->evaluate('() => {
-                return new Promise((resolve) => {
-                    if (document.fonts && document.fonts.ready) {
-                        document.fonts.ready.then(resolve);
-                    } else {
-                        setTimeout(resolve, 1000);
-                    }
-                });
-            }');
-            
-            // Generate PDF with optimized settings for exact match
-            $pdfPath = 'invoices/invoice_' . uniqid() . '.pdf';
-            $fullPath = storage_path('app/public/' . $pdfPath);
-            
-            // Ensure directory exists
-            $directory = dirname($fullPath);
-            if (!is_dir($directory)) {
-                mkdir($directory, 0755, true);
-            }
-            
-            $page->pdf([
-                'path' => $fullPath,
-                'format' => 'A4',
-                'printBackground' => true,
-                'margin' => [
-                    'top' => '0mm',
-                    'right' => '0mm',
-                    'bottom' => '0mm',
-                    'left' => '0mm'
-                ],
-                'displayHeaderFooter' => false,
-                'preferCSSPageSize' => true,
-                'scale' => 1.0,
-                'width' => '210mm',
-                'height' => '297mm'
-            ]);
-            
-            $browser->close();
+            // Generate PDF using the existing Puppeteer implementation
+            $pdfPath = $this->generatePdfWithPuppeteerFromUrl($previewUrl, $tempFiles);
             
             Log::info('PDF generated from live preview', ['path' => $pdfPath]);
             return $pdfPath;
@@ -429,6 +382,140 @@ class PdfGenerationService
         } catch (Exception $e) {
             Log::error('Puppeteer PDF capture failed', ['error' => $e->getMessage()]);
             throw new Exception('Failed to capture live preview as PDF: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Generate PDF using Puppeteer from a URL (for live preview capture)
+     */
+    private function generatePdfWithPuppeteerFromUrl(string $url, array &$tempFiles): string
+    {
+        try {
+            // Enhanced Puppeteer script for URL capture
+            $puppeteerScript = "
+            const puppeteer = require('/var/www/html/node_modules/puppeteer');
+            
+            (async () => {
+                let browser;
+                try {
+                    browser = await puppeteer.launch({
+                        headless: true,
+                        args: [
+                            '--no-sandbox',
+                            '--disable-setuid-sandbox',
+                            '--disable-dev-shm-usage',
+                            '--disable-accelerated-2d-canvas',
+                            '--no-first-run',
+                            '--no-zygote',
+                            '--disable-gpu',
+                            '--disable-web-security',
+                            '--disable-features=VizDisplayCompositor'
+                        ]
+                    });
+                    
+                    const page = await browser.newPage();
+                    
+                    // Set viewport for consistent rendering
+                    await page.setViewport({
+                        width: 1200,
+                        height: 800,
+                        deviceScaleFactor: 2
+                    });
+                    
+                    // Navigate to the preview URL
+                    await page.goto('{$url}', {
+                        waitUntil: 'networkidle0',
+                        timeout: 30000
+                    });
+                    
+                    // Wait for fonts and images to load
+                    await page.evaluate(() => {
+                        return new Promise((resolve) => {
+                            if (document.fonts && document.fonts.ready) {
+                                document.fonts.ready.then(resolve);
+                            } else {
+                                setTimeout(resolve, 1000);
+                            }
+                        });
+                    });
+                    
+                    // Generate PDF with optimized settings for exact match
+                    const pdfPath = '/var/www/html/storage/app/public/invoices/invoice_' + Date.now() + '.pdf';
+                    
+                    await page.pdf({
+                        path: pdfPath,
+                        format: 'A4',
+                        printBackground: true,
+                        margin: {
+                            top: '0mm',
+                            right: '0mm',
+                            bottom: '0mm',
+                            left: '0mm'
+                        },
+                        displayHeaderFooter: false,
+                        preferCSSPageSize: true,
+                        scale: 1.0,
+                        width: '210mm',
+                        height: '297mm'
+                    });
+                    
+                    console.log('PDF generated successfully:', pdfPath);
+                    
+                } catch (error) {
+                    console.error('Puppeteer error:', error.message);
+                    process.exit(1);
+                } finally {
+                    if (browser) {
+                        await browser.close();
+                    }
+                }
+            })();
+            ";
+
+            // Execute Puppeteer script
+            $scriptFile = tempnam(sys_get_temp_dir(), 'puppeteer_url_script_') . '.js';
+            $tempFiles[] = $scriptFile;
+            file_put_contents($scriptFile, $puppeteerScript);
+
+            $output = '';
+            $returnCode = 0;
+            exec("cd /var/www/html && node {$scriptFile} 2>&1", $output, $returnCode);
+
+            if ($returnCode !== 0) {
+                $errorOutput = implode("\n", $output);
+                throw new Exception("Puppeteer URL capture failed: {$errorOutput}");
+            }
+
+            // Extract PDF path from output
+            $pdfPath = null;
+            foreach ($output as $line) {
+                if (strpos($line, 'PDF generated successfully:') !== false) {
+                    $pdfPath = trim(str_replace('PDF generated successfully:', '', $line));
+                    break;
+                }
+            }
+
+            if (!$pdfPath || !file_exists($pdfPath)) {
+                throw new Exception("PDF file not found after generation");
+            }
+
+            // Convert absolute path to relative path for storage
+            $relativePath = 'invoices/invoice_' . basename($pdfPath);
+            
+            Log::info('PDF generated from URL successfully', [
+                'url' => $url,
+                'pdf_path' => $relativePath
+            ]);
+
+            return $relativePath;
+
+        } catch (Exception $e) {
+            Log::error('Puppeteer URL PDF generation failed', [
+                'url' => $url,
+                'error' => $e->getMessage(),
+                'output' => $output ?? 'No output'
+            ]);
+            throw new Exception('Failed to generate PDF from URL: ' . $e->getMessage());
         }
     }
 
