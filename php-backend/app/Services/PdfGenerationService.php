@@ -343,8 +343,9 @@ class PdfGenerationService
      */
     private function createPreviewUrl(array $invoiceData, array $companyData, array $customization, string $templateName): string
     {
-        // Use the dedicated preview endpoint that serves the exact same HTML/CSS as frontend
-        $baseUrl = config('app.url', 'http://localhost:8000');
+        // Use the internal Docker network URL for Puppeteer access
+        // From inside the container, we need to use the internal IP
+        $baseUrl = 'http://172.19.0.3:80'; // Use internal IP and port
         $previewUrl = $baseUrl . '/pdf-preview/' . $templateName;
         
         // Add data as query parameters
@@ -359,10 +360,46 @@ class PdfGenerationService
         
         Log::info('Created preview URL', [
             'url' => $fullUrl,
-            'template' => $templateName
+            'template' => $templateName,
+            'base_url' => $baseUrl
         ]);
         
+        // Test if the preview endpoint is accessible
+        $this->testPreviewEndpoint($baseUrl);
+        
         return $fullUrl;
+    }
+
+    /**
+     * Test if the preview endpoint is accessible
+     */
+    private function testPreviewEndpoint(string $baseUrl): void
+    {
+        try {
+            $testUrl = $baseUrl . '/pdf-preview/modern';
+            $context = stream_context_create([
+                'http' => [
+                    'timeout' => 5,
+                    'method' => 'GET'
+                ]
+            ]);
+            
+            $result = @file_get_contents($testUrl, false, $context);
+            
+            if ($result === false) {
+                Log::warning('Preview endpoint not accessible', [
+                    'url' => $testUrl,
+                    'error' => error_get_last()['message'] ?? 'Unknown error'
+                ]);
+            } else {
+                Log::info('Preview endpoint accessible', ['url' => $testUrl]);
+            }
+        } catch (Exception $e) {
+            Log::warning('Preview endpoint test failed', [
+                'url' => $baseUrl,
+                'error' => $e->getMessage()
+            ]);
+        }
     }
 
     /**
