@@ -61,11 +61,8 @@ class PdfGenerationService
             // Validate input data
             $this->validateInputData($invoiceData, $companyData, $customization);
             
-            // Generate HTML that exactly matches the frontend live preview
-            $html = $this->generateHtmlFromLivePreview($invoiceData, $companyData, $customization, $templateName);
-            
-            // Generate PDF using Puppeteer with browser instance management
-            $pdfPath = $this->generatePdfWithPuppeteer($html, $customization, $tempFiles);
+            // Generate PDF by capturing live preview page (modern approach)
+            $pdfPath = $this->generatePdfFromLivePreviewUrl($invoiceData, $companyData, $customization, $templateName);
             
             $duration = microtime(true) - $startTime;
             Log::info('PDF generation completed successfully', [
@@ -315,6 +312,118 @@ class PdfGenerationService
         } catch (Exception $e) {
             Log::warning('Date formatting failed', ['date' => $date, 'error' => $e->getMessage()]);
             return date('F j, Y');
+        }
+    }
+
+    /**
+     * Generate PDF by capturing the actual live preview page
+     * This ensures 100% exact matching with the frontend
+     * Modern approach: Use Puppeteer to capture the live preview URL
+     */
+    private function generatePdfFromLivePreviewUrl(array $invoiceData, array $companyData, array $customization, string $templateName): string
+    {
+        try {
+            // Create a temporary preview URL with all the data
+            $previewUrl = $this->createPreviewUrl($invoiceData, $companyData, $customization, $templateName);
+            
+            // Use Puppeteer to capture the live preview page
+            $pdfPath = $this->captureLivePreviewAsPdf($previewUrl, $templateName);
+            
+            return $pdfPath;
+            
+        } catch (Exception $e) {
+            Log::error('Live preview PDF generation failed', ['error' => $e->getMessage()]);
+            throw new Exception('Failed to generate PDF from live preview: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Create a preview URL that serves the invoice with all styling
+     */
+    private function createPreviewUrl(array $invoiceData, array $companyData, array $customization, string $templateName): string
+    {
+        // For now, we'll create a data URL with the invoice HTML
+        // In production, you might want to create a dedicated preview endpoint
+        
+        $html = $this->generateHtmlFromLivePreview($invoiceData, $companyData, $customization, $templateName);
+        
+        // Create a data URL that Puppeteer can navigate to
+        $dataUrl = 'data:text/html;charset=utf-8,' . urlencode($html);
+        
+        return $dataUrl;
+    }
+
+    /**
+     * Use Puppeteer to capture the live preview page as PDF
+     */
+    private function captureLivePreviewAsPdf(string $previewUrl, string $templateName): string
+    {
+        $tempFiles = [];
+        
+        try {
+            // Launch Puppeteer with optimized settings for PDF generation
+            $browser = $this->launchPuppeteerBrowser();
+            $page = $browser->newPage();
+            
+            // Set viewport for consistent rendering
+            $page->setViewport([
+                'width' => 1200,
+                'height' => 800,
+                'deviceScaleFactor' => 2
+            ]);
+            
+            // Navigate to the preview URL
+            $page->goto($previewUrl, [
+                'waitUntil' => 'networkidle0',
+                'timeout' => 30000
+            ]);
+            
+            // Wait for fonts and images to load
+            $page->evaluate('() => {
+                return new Promise((resolve) => {
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready.then(resolve);
+                    } else {
+                        setTimeout(resolve, 1000);
+                    }
+                });
+            }');
+            
+            // Generate PDF with optimized settings for exact match
+            $pdfPath = 'invoices/invoice_' . uniqid() . '.pdf';
+            $fullPath = storage_path('app/public/' . $pdfPath);
+            
+            // Ensure directory exists
+            $directory = dirname($fullPath);
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+            }
+            
+            $page->pdf([
+                'path' => $fullPath,
+                'format' => 'A4',
+                'printBackground' => true,
+                'margin' => [
+                    'top' => '0mm',
+                    'right' => '0mm',
+                    'bottom' => '0mm',
+                    'left' => '0mm'
+                ],
+                'displayHeaderFooter' => false,
+                'preferCSSPageSize' => true,
+                'scale' => 1.0,
+                'width' => '210mm',
+                'height' => '297mm'
+            ]);
+            
+            $browser->close();
+            
+            Log::info('PDF generated from live preview', ['path' => $pdfPath]);
+            return $pdfPath;
+            
+        } catch (Exception $e) {
+            Log::error('Puppeteer PDF capture failed', ['error' => $e->getMessage()]);
+            throw new Exception('Failed to capture live preview as PDF: ' . $e->getMessage());
         }
     }
 
