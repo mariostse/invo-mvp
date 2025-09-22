@@ -306,6 +306,12 @@ const Account = () => {
       formData.website = 'https://' + formData.website;
     }
 
+    // Preserve the logo URL from the current company profile
+    if (companyProfile?.logoUrl) {
+      formData.logoUrl = companyProfile.logoUrl;
+      console.log('Preserving logo URL:', companyProfile.logoUrl);
+    }
+
     console.log('Submitting company form data:', formData);
 
     try {
