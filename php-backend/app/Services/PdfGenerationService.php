@@ -401,32 +401,70 @@ class PdfGenerationService
             return $logoUrl;
         }
 
-        // If it's a relative path, convert to full URL
+        // Convert storage path to base64 data URL for better compatibility with Puppeteer
+        if (strpos($logoUrl, '/storage/') === 0 || strpos($logoUrl, 'storage/') === 0) {
+            $filePath = str_replace('/storage/', '', $logoUrl);
+            $filePath = str_replace('storage/', '', $filePath);
+            
+            Log::info('Converting storage path to base64', [
+                'original_path' => $logoUrl,
+                'file_path' => $filePath
+            ]);
+            
+            try {
+                $fullPath = storage_path('app/public/' . $filePath);
+                Log::info('Full file path', ['path' => $fullPath, 'exists' => file_exists($fullPath)]);
+                
+                if (file_exists($fullPath)) {
+                    $imageData = file_get_contents($fullPath);
+                    $mimeType = mime_content_type($fullPath);
+                    $base64 = base64_encode($imageData);
+                    $dataUrl = 'data:' . $mimeType . ';base64,' . $base64;
+                    
+                    Log::info('Successfully converted to base64 data URL', [
+                        'mime_type' => $mimeType,
+                        'data_length' => strlen($base64)
+                    ]);
+                    
+                    return $dataUrl;
+                } else {
+                    Log::warning('Logo file not found', ['path' => $fullPath]);
+                    return null;
+                }
+            } catch (Exception $e) {
+                Log::error('Failed to convert logo to base64', ['error' => $e->getMessage()]);
+                return null;
+            }
+        }
+
+        // If it's a relative path, try to convert to base64
         if (strpos($logoUrl, '/') === 0) {
-            $baseUrl = config('app.url', 'http://localhost:8000');
-            $fullUrl = $baseUrl . $logoUrl;
-            Log::info('Converted relative path to full URL', [
-                'base_url' => $baseUrl,
-                'full_url' => $fullUrl
+            $filePath = public_path($logoUrl);
+            Log::info('Trying to convert relative path to base64', [
+                'original_path' => $logoUrl,
+                'file_path' => $filePath,
+                'exists' => file_exists($filePath)
             ]);
-            return $fullUrl;
+            
+            try {
+                if (file_exists($filePath)) {
+                    $imageData = file_get_contents($filePath);
+                    $mimeType = mime_content_type($filePath);
+                    $base64 = base64_encode($imageData);
+                    $dataUrl = 'data:' . $mimeType . ';base64,' . $base64;
+                    
+                    Log::info('Successfully converted relative path to base64');
+                    return $dataUrl;
+                }
+            } catch (Exception $e) {
+                Log::error('Failed to convert relative path to base64', ['error' => $e->getMessage()]);
+            }
         }
 
-        // If it's a storage path, convert to full URL
-        if (strpos($logoUrl, 'storage/') === 0) {
-            $baseUrl = config('app.url', 'http://localhost:8000');
-            $fullUrl = $baseUrl . '/' . $logoUrl;
-            Log::info('Converted storage path to full URL', [
-                'base_url' => $baseUrl,
-                'full_url' => $fullUrl
-            ]);
-            return $fullUrl;
-        }
-
-        // Default: assume it's a relative path
+        // Fallback: try to convert to full URL (may not work in Docker)
         $baseUrl = config('app.url', 'http://localhost:8000');
         $fullUrl = $baseUrl . '/' . ltrim($logoUrl, '/');
-        Log::info('Default conversion to full URL', [
+        Log::info('Fallback: converted to full URL', [
             'base_url' => $baseUrl,
             'full_url' => $fullUrl
         ]);
