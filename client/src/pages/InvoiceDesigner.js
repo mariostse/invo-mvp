@@ -21,7 +21,8 @@ import {
   AlertCircle,
   Download,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Loader2
 } from 'lucide-react';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
@@ -1079,8 +1080,12 @@ const InvoiceDesignerContent = () => {
                       : 'btn-primary'
                   }`}
                 >
-                  <Download className="w-4 h-4 mr-2" />
-                  Download PDF
+                  {saving ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4 mr-2" />
+                  )}
+                  {saving ? 'Generating PDF...' : 'Download PDF'}
                 </button>
               </div>
             </div>
@@ -2327,11 +2332,11 @@ const InvoiceDesignerContent = () => {
                         }`}
                       >
                         {saving ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Download className="h-4 w-4" />
                         )}
-                        <span>{saving ? 'Downloading...' : 'Download PDF'}</span>
+                        <span>{saving ? 'Generating PDF...' : 'Download PDF'}</span>
                       </button>
                 </div>
                   </div>
