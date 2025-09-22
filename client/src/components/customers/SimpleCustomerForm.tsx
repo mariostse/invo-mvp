@@ -104,22 +104,22 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden"
+        className="bg-card rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden border border-border"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 text-white">
+        <div className="bg-gradient-to-r from-primary to-accent px-6 py-4 text-primary-foreground">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-xl font-semibold">
                 {customer ? 'Edit Customer' : 'Create New Customer'}
               </h2>
-              <p className="text-blue-100 text-sm mt-1">
+              <p className="text-primary-foreground/80 text-sm mt-1">
                 Step {currentStep} of 3: {steps[currentStep - 1].title}
               </p>
             </div>
             <button
               onClick={onCancel}
-              className="text-white hover:text-blue-200 transition-colors"
+              className="text-primary-foreground hover:text-primary-foreground/80 transition-colors"
             >
               <X className="w-6 h-6" />
             </button>
@@ -127,7 +127,7 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
         </div>
 
         {/* Progress Steps */}
-        <div className="px-6 py-4 bg-gray-50 border-b">
+        <div className="px-6 py-4 bg-muted border-b border-border">
           <div className="flex items-center justify-between">
             {steps.map((step, index) => {
               const Icon = step.icon;
@@ -139,10 +139,10 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
                   <div className={`
                     flex items-center justify-center w-10 h-10 rounded-full border-2 transition-all
                     ${isCompleted 
-                      ? 'bg-green-500 border-green-500 text-white' 
+                      ? 'bg-success text-white border-success' 
                       : isActive 
-                        ? 'bg-blue-600 border-blue-600 text-white' 
-                        : 'bg-white border-gray-300 text-gray-400'
+                        ? 'bg-primary text-primary-foreground border-primary' 
+                        : 'bg-card border-border text-muted-foreground'
                     }
                   `}>
                     {isCompleted ? (
@@ -153,14 +153,14 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
                   </div>
                   <div className="ml-3">
                     <p className={`text-sm font-medium ${
-                      isActive ? 'text-blue-600' : isCompleted ? 'text-green-600' : 'text-gray-500'
+                      isActive ? 'text-primary' : isCompleted ? 'text-success' : 'text-muted-foreground'
                     }`}>
                       {step.title}
                     </p>
                   </div>
                   {index < steps.length - 1 && (
                     <div className={`w-12 h-0.5 mx-4 ${
-                      isCompleted ? 'bg-green-500' : 'bg-gray-300'
+                      isCompleted ? 'bg-success' : 'bg-border'
                     }`} />
                   )}
                 </div>
@@ -183,41 +183,41 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
               {currentStep === 1 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Customer Information</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-4">Customer Information</h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Customer Name *
                         </label>
                         <input
                           type="text"
                           value={formData.name}
                           onChange={(e) => handleInputChange('name', e.target.value)}
-                          className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
-                            errors.name ? 'border-red-500' : 'border-gray-300'
+                          className={`form-field ${
+                            errors.name ? 'form-field-error' : ''
                           }`}
                           placeholder="Enter customer name"
                         />
                         {errors.name && (
-                          <p className="text-red-500 text-sm mt-1">{errors.name}</p>
+                          <p className="form-error">{errors.name}</p>
                         )}
                       </div>
                       
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Email Address *
                         </label>
                         <input
                           type="email"
                           value={formData.email}
                           onChange={(e) => handleInputChange('email', e.target.value)}
-                          className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors ${
-                            errors.email ? 'border-red-500' : 'border-gray-300'
+                          className={`form-field ${
+                            errors.email ? 'form-field-error' : ''
                           }`}
                           placeholder="customer@example.com"
                         />
                         {errors.email && (
-                          <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                          <p className="form-error">{errors.email}</p>
                         )}
                       </div>
                     </div>
@@ -229,30 +229,30 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
               {currentStep === 2 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Details</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-4">Contact Details</h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Phone Number
                         </label>
                         <input
                           type="tel"
                           value={formData.phone}
                           onChange={(e) => handleInputChange('phone', e.target.value)}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                          className="form-field"
                           placeholder="+1 (555) 123-4567"
                         />
                       </div>
                       
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Address
                         </label>
                         <textarea
                           value={formData.address}
                           onChange={(e) => handleInputChange('address', e.target.value)}
                           rows={3}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
+                          className="form-field resize-none"
                           placeholder="Enter customer address"
                         />
                       </div>
@@ -265,17 +265,17 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
               {currentStep === 3 && (
                 <div className="space-y-6">
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Additional Information</h3>
+                    <h3 className="text-lg font-semibold text-foreground mb-4">Additional Information</h3>
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-foreground mb-2">
                           Notes
                         </label>
                         <textarea
                           value={formData.notes}
                           onChange={(e) => handleInputChange('notes', e.target.value)}
                           rows={4}
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
+                          className="form-field resize-none"
                           placeholder="Any additional notes about this customer..."
                         />
                       </div>
@@ -288,12 +288,12 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t flex items-center justify-between">
+        <div className="px-6 py-4 bg-muted border-t border-border flex items-center justify-between">
           <div className="flex space-x-3">
             {currentStep > 1 && (
               <button
                 onClick={handlePrevious}
-                className="flex items-center px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+                className="flex items-center px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
                 Previous
@@ -304,7 +304,7 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
           <div className="flex space-x-3">
             <button
               onClick={onCancel}
-              className="px-6 py-2 text-gray-600 hover:text-gray-800 transition-colors"
+              className="px-6 py-2 text-muted-foreground hover:text-foreground transition-colors"
             >
               Cancel
             </button>
@@ -312,7 +312,7 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
             {currentStep < 3 ? (
               <button
                 onClick={handleNext}
-                className="flex items-center px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="btn btn-primary flex items-center px-6 py-2"
               >
                 Next
                 <ArrowRight className="w-4 h-4 ml-2" />
@@ -321,7 +321,7 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="btn btn-primary flex items-center px-6 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
