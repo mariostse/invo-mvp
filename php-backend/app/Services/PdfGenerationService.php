@@ -339,18 +339,23 @@ class PdfGenerationService
 
     /**
      * Create a preview URL that serves the invoice with all styling
+     * Uses the dedicated preview endpoint for exact frontend matching
      */
     private function createPreviewUrl(array $invoiceData, array $companyData, array $customization, string $templateName): string
     {
-        // For now, we'll create a data URL with the invoice HTML
-        // In production, you might want to create a dedicated preview endpoint
+        // Use the dedicated preview endpoint that serves the exact same HTML/CSS as frontend
+        $baseUrl = config('app.url', 'http://localhost:8000');
+        $previewUrl = $baseUrl . '/pdf-preview/' . $templateName;
         
-        $html = $this->generateHtmlFromLivePreview($invoiceData, $companyData, $customization, $templateName);
+        // Add data as query parameters
+        $params = [
+            'invoice_data' => $invoiceData,
+            'company_data' => $companyData,
+            'customization' => $customization
+        ];
         
-        // Create a data URL that Puppeteer can navigate to
-        $dataUrl = 'data:text/html;charset=utf-8,' . urlencode($html);
-        
-        return $dataUrl;
+        $queryString = http_build_query($params);
+        return $previewUrl . '?' . $queryString;
     }
 
     /**
