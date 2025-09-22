@@ -409,22 +409,22 @@ class PdfGenerationService
         // Generate template-specific HTML based on templateName
         switch ($templateName) {
             case 'modern':
-                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
             case 'classic':
-                return $this->generateClassicTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+                return $this->generateClassicTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
             case 'minimal':
-                return $this->generateMinimalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+                return $this->generateMinimalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
             case 'professional':
-                return $this->generateProfessionalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+                return $this->generateProfessionalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
             default:
-                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
         }
     }
 
     /**
      * Generate Modern template HTML that matches frontend exactly
      */
-    private function generateModernTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    private function generateModernTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
     {
         $showLogo = $customization['show_logo'] ?? true;
         $logoUrl = $companyData['logo_url'] ?? null;
@@ -581,7 +581,7 @@ class PdfGenerationService
     /**
      * Generate Classic template HTML that matches frontend exactly
      */
-    private function generateClassicTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    private function generateClassicTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
     {
         $showLogo = $customization['show_logo'] ?? true;
         $logoUrl = $companyData['logo_url'] ?? null;
@@ -739,7 +739,7 @@ class PdfGenerationService
     /**
      * Generate Minimal template HTML that matches frontend exactly
      */
-    private function generateMinimalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    private function generateMinimalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
     {
         $showLogo = $customization['show_logo'] ?? true;
         $logoUrl = $companyData['logo_url'] ?? null;
@@ -886,7 +886,7 @@ class PdfGenerationService
     /**
      * Generate Professional template HTML that matches frontend exactly
      */
-    private function generateProfessionalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    private function generateProfessionalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
     {
         $showLogo = $customization['show_logo'] ?? true;
         $logoUrl = $companyData['logo_url'] ?? null;
