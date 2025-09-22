@@ -142,14 +142,17 @@
 
         /* Invoice Details */
         .invoice-details {
-            display: flex;
-            justify-content: space-between;
+            display: grid;
+            grid-template-columns: 1fr auto;
             margin-bottom: 35px;
             gap: 40px;
         }
 
         .bill-to-section {
-            flex: 1;
+            background: var(--bg-accent);
+            padding: 18px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
         }
 
         .invoice-info-section {
