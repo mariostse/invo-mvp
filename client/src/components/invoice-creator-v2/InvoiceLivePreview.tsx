@@ -375,20 +375,24 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-xl font-bold mb-1" style={{ 
-              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6'),
+              fontFamily: customStyles.fontFamily
             }}>{companySettings.companyName}</h1>
             {customization?.showCompanyAddress !== false && formattedAddress && (
               <div className="text-sm" style={{ 
-                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                fontFamily: customStyles.fontFamily
               }}>{formattedAddress}</div>
             )}
           </div>
           <div className="text-right">
             <div className="text-2xl font-bold" style={{ 
-              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6'),
+              fontFamily: customStyles.fontFamily
             }}>Invoice</div>
             <div className="text-sm mt-1" style={{ 
-              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+              fontFamily: customStyles.fontFamily
             }}>#{invoice.invoiceNumber || 'Draft'}</div>
           </div>
         </div>
