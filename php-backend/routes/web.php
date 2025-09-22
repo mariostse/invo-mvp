@@ -16,13 +16,3 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
-
-// PDF Preview Route - serves invoice HTML for Puppeteer capture
-Route::get('/pdf-preview/{template}', function ($template) {
-    return view('pdf-preview', [
-        'template' => $template,
-        'invoiceData' => request()->get('invoice_data', []),
-        'companyData' => request()->get('company_data', []),
-        'customization' => request()->get('customization', [])
-    ]);
-});

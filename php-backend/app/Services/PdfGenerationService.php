@@ -346,7 +346,7 @@ class PdfGenerationService
         // Use the internal Docker network URL for Puppeteer access
         // From inside the container, we need to use the internal IP
         $baseUrl = 'http://172.19.0.3:80'; // Use internal IP and port
-        $previewUrl = $baseUrl . '/pdf-preview/' . $templateName;
+        $previewUrl = $baseUrl . '/api/pdf-preview/' . $templateName; // Use API route to avoid CSRF
         
         // Add data as query parameters
         $params = [
@@ -376,7 +376,7 @@ class PdfGenerationService
     private function testPreviewEndpoint(string $baseUrl): void
     {
         try {
-            $testUrl = $baseUrl . '/pdf-preview/modern';
+            $testUrl = $baseUrl . '/api/pdf-preview/modern';
             $context = stream_context_create([
                 'http' => [
                     'timeout' => 5,

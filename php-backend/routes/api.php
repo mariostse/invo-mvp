@@ -12,6 +12,25 @@ Route::get('/health', function () {
     return response()->json(['status' => 'ok']);
 });
 
+// PDF Preview Route - serves invoice HTML for Puppeteer capture (no CSRF protection)
+Route::get('/pdf-preview/{template}', function ($template) {
+    // Simple test version first
+    return '<!DOCTYPE html>
+<html>
+<head>
+    <title>Test PDF Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div class="p-8">
+        <h1 class="text-2xl font-bold">Test PDF Preview</h1>
+        <p>Template: ' . htmlspecialchars($template) . '</p>
+        <p>Invoice Data: ' . json_encode(request()->get('invoice_data', [])) . '</p>
+    </div>
+</body>
+</html>';
+});
+
 Route::get('/auth/validate', function (Request $request) {
     // For now, return a simple validation response
     // In a real app, you'd validate the JWT token here
