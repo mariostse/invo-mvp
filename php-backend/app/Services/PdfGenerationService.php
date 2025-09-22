@@ -377,34 +377,60 @@ class PdfGenerationService
     private function processLogoUrl(?string $logoUrl): ?string
     {
         if (!$logoUrl) {
+            Log::info('No logo URL provided');
             return null;
         }
 
+        Log::info('Processing logo URL', [
+            'original_url' => $logoUrl,
+            'url_length' => strlen($logoUrl),
+            'starts_with_http' => strpos($logoUrl, 'http') === 0,
+            'starts_with_data' => strpos($logoUrl, 'data:') === 0,
+            'starts_with_slash' => strpos($logoUrl, '/') === 0
+        ]);
+
         // If it's already a full URL, return as is
         if (strpos($logoUrl, 'http') === 0) {
+            Log::info('Logo URL is already full URL');
             return $logoUrl;
         }
 
         // If it's a base64 data URL, return as is
         if (strpos($logoUrl, 'data:') === 0) {
+            Log::info('Logo URL is base64 data URL');
             return $logoUrl;
         }
 
         // If it's a relative path, convert to full URL
         if (strpos($logoUrl, '/') === 0) {
             $baseUrl = config('app.url', 'http://localhost:8000');
-            return $baseUrl . $logoUrl;
+            $fullUrl = $baseUrl . $logoUrl;
+            Log::info('Converted relative path to full URL', [
+                'base_url' => $baseUrl,
+                'full_url' => $fullUrl
+            ]);
+            return $fullUrl;
         }
 
         // If it's a storage path, convert to full URL
         if (strpos($logoUrl, 'storage/') === 0) {
             $baseUrl = config('app.url', 'http://localhost:8000');
-            return $baseUrl . '/' . $logoUrl;
+            $fullUrl = $baseUrl . '/' . $logoUrl;
+            Log::info('Converted storage path to full URL', [
+                'base_url' => $baseUrl,
+                'full_url' => $fullUrl
+            ]);
+            return $fullUrl;
         }
 
         // Default: assume it's a relative path
         $baseUrl = config('app.url', 'http://localhost:8000');
-        return $baseUrl . '/' . ltrim($logoUrl, '/');
+        $fullUrl = $baseUrl . '/' . ltrim($logoUrl, '/');
+        Log::info('Default conversion to full URL', [
+            'base_url' => $baseUrl,
+            'full_url' => $fullUrl
+        ]);
+        return $fullUrl;
     }
 
     /**
@@ -851,7 +877,9 @@ class PdfGenerationService
         Log::info('Classic template logo processing', [
             'original_logo_url' => $companyData['logo_url'] ?? null,
             'processed_logo_url' => $logoUrl,
-            'show_logo' => $showLogo
+            'show_logo' => $showLogo,
+            'logo_url_type' => $logoUrl ? gettype($logoUrl) : 'null',
+            'logo_url_length' => $logoUrl ? strlen($logoUrl) : 0
         ]);
         
         return '<!DOCTYPE html>
@@ -1186,6 +1214,7 @@ class PdfGenerationService
                 <!-- Company Info -->
                 <div class="flex items-start ' . ($showLogo === false ? 'items-center' : '') . '">
                     ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto object-contain">' : '') . '
+                    ' . ($showLogo && !$logoUrl ? '<div class="h-16 w-16 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-xs">No Logo</div>' : '') . '
                     
                     <div class="' . ($showLogo === false ? 'ml-0' : 'ml-4') . '">
                         <h1 class="text-xl font-bold ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
