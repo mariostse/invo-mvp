@@ -6,6 +6,7 @@ use LightnCandy\LightnCandy;
 use Symfony\Component\Process\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Cache;
 use Exception;
 use RuntimeException;
 
@@ -122,6 +123,7 @@ class PdfGenerationService
 
     /**
      * Validate input data for PDF generation
+     * Enhanced validation to match frontend requirements
      */
     private function validateInputData(array $invoiceData, array $companyData, array $customization): void
     {
@@ -141,7 +143,7 @@ class PdfGenerationService
             $errors[] = 'Company name is required';
         }
         
-        // Validate items structure
+        // Validate items structure - support both frontend and backend formats
         if (isset($invoiceData['items'])) {
             foreach ($invoiceData['items'] as $index => $item) {
                 if (!isset($item['description']) || empty($item['description'])) {
@@ -150,62 +152,97 @@ class PdfGenerationService
                 if (!isset($item['quantity']) || !is_numeric($item['quantity'])) {
                     $errors[] = "Item {$index}: quantity must be numeric";
                 }
-                if (!isset($item['price']) || !is_numeric($item['price'])) {
+                // Support both 'rate' and 'price' fields
+                if (!isset($item['rate']) && !isset($item['price'])) {
+                    $errors[] = "Item {$index}: rate/price is required";
+                }
+                if (isset($item['rate']) && !is_numeric($item['rate'])) {
+                    $errors[] = "Item {$index}: rate must be numeric";
+                }
+                if (isset($item['price']) && !is_numeric($item['price'])) {
                     $errors[] = "Item {$index}: price must be numeric";
                 }
             }
         }
         
+        // Validate customization data
+        if (isset($customization['primary_color']) && !preg_match('/^#[0-9A-Fa-f]{6}$/', $customization['primary_color'])) {
+            $errors[] = 'Primary color must be a valid hex color';
+        }
+        
+        if (isset($customization['header_background_color']) && !preg_match('/^#[0-9A-Fa-f]{6}$/', $customization['header_background_color'])) {
+            $errors[] = 'Header background color must be a valid hex color';
+        }
+        
         if (!empty($errors)) {
+            Log::error('PDF generation validation failed', ['errors' => $errors]);
             throw new Exception('Validation failed: ' . implode(', ', $errors));
         }
     }
 
     /**
      * Prepare template data for Handlebars with comprehensive calculations
+     * Enhanced to match frontend data structure exactly
      */
     private function prepareTemplateData(array $invoiceData, array $companyData, array $customization): array
     {
         try {
-            // Calculate totals with error handling
+            // Calculate totals with error handling - match frontend calculation logic
             $subtotal = 0;
             $items = $invoiceData['items'] ?? [];
             
             foreach ($items as $item) {
                 $quantity = floatval($item['quantity'] ?? 1);
-                $price = floatval($item['price'] ?? 0);
-                $itemTotal = $quantity * $price;
-                $subtotal += $itemTotal;
+                $rate = floatval($item['rate'] ?? $item['price'] ?? 0); // Support both 'rate' and 'price'
+                $amount = floatval($item['amount'] ?? ($quantity * $rate)); // Support both 'amount' and calculated
+                $subtotal += $amount;
                 
-                // Add calculated total to item
-                $item['total'] = number_format($itemTotal, 2);
+                // Ensure item has all required fields
+                $item['quantity'] = $quantity;
+                $item['rate'] = $rate;
+                $item['amount'] = $amount;
+                $item['total'] = number_format($amount, 2);
+                $item['notes'] = $item['notes'] ?? '';
             }
             
             $taxRate = floatval($invoiceData['tax_rate'] ?? 0);
             $taxAmount = $subtotal * ($taxRate / 100);
             $total = $subtotal + $taxAmount;
             
-            // Format dates with fallbacks
+            // Format dates with fallbacks - match frontend format
             $issueDate = $this->formatDate($invoiceData['issue_date'] ?? null);
             $dueDate = $this->formatDate($invoiceData['due_date'] ?? null, '+30 days');
             
+            // Enhanced data structure to match frontend exactly
             return [
                 'invoice' => [
                     'number' => $invoiceData['invoice_number'] ?? 'INV-' . date('Ymd'),
+                    'invoiceNumber' => $invoiceData['invoice_number'] ?? 'INV-' . date('Ymd'), // Frontend uses camelCase
                     'issue_date' => $issueDate,
+                    'issueDate' => $issueDate, // Frontend uses camelCase
                     'due_date' => $dueDate,
+                    'dueDate' => $dueDate, // Frontend uses camelCase
                     'status' => $invoiceData['status'] ?? 'Draft',
                     'notes' => $invoiceData['notes'] ?? '',
                     'items' => $items,
                     'subtotal' => number_format($subtotal, 2),
                     'tax_rate' => $taxRate,
+                    'taxRate' => $taxRate, // Frontend uses camelCase
                     'tax_amount' => number_format($taxAmount, 2),
+                    'taxAmount' => number_format($taxAmount, 2), // Frontend uses camelCase
                     'total' => number_format($total, 2),
                     'currency' => $companyData['currency'] ?? 'USD',
-                    'currency_symbol' => $this->getCurrencySymbol($companyData['currency'] ?? 'USD')
+                    'currency_symbol' => $this->getCurrencySymbol($companyData['currency'] ?? 'USD'),
+                    'totals' => [ // Frontend structure
+                        'subtotal' => $subtotal,
+                        'taxRate' => $taxRate,
+                        'taxAmount' => $taxAmount,
+                        'total' => $total
+                    ]
                 ],
                 'company' => [
                     'name' => $companyData['name'] ?? 'Your Company',
+                    'companyName' => $companyData['name'] ?? 'Your Company', // Frontend uses camelCase
                     'email' => $companyData['email'] ?? '',
                     'phone' => $companyData['phone'] ?? '',
                     'website' => $companyData['website'] ?? '',
@@ -217,7 +254,8 @@ class PdfGenerationService
                         'postal_code' => $companyData['postal_code'] ?? '',
                         'country' => $companyData['country'] ?? ''
                     ],
-                    'logo_url' => $companyData['logo_url'] ?? null
+                    'logo_url' => $companyData['logo_url'] ?? null,
+                    'logo' => $companyData['logo_url'] ?? null // Frontend uses 'logo'
                 ],
                 'customer' => [
                     'name' => $invoiceData['customer_name'] ?? '',
@@ -233,17 +271,27 @@ class PdfGenerationService
                 ],
                 'customization' => [
                     'primary_color' => $customization['primary_color'] ?? '#96ff01',
-                    'secondary_color' => $customization['secondary_color'] ?? '#2d5016',
+                    'primaryColor' => $customization['primary_color'] ?? '#96ff01', // Frontend uses camelCase
                     'font_family' => $customization['font_family'] ?? 'Arial, sans-serif',
+                    'fontFamily' => $customization['font_family'] ?? 'Arial, sans-serif', // Frontend uses camelCase
                     'header_background_color' => $customization['header_background_color'] ?? '#96ff01',
+                    'headerBackgroundColor' => $customization['header_background_color'] ?? '#96ff01', // Frontend uses camelCase
                     'show_logo' => $customization['show_logo'] ?? true,
+                    'showLogo' => $customization['show_logo'] ?? true, // Frontend uses camelCase
                     'show_tax_number' => $customization['show_tax_number'] ?? false,
+                    'showTaxNumber' => $customization['show_tax_number'] ?? false, // Frontend uses camelCase
                     'show_payment_terms' => $customization['show_payment_terms'] ?? false,
+                    'showPaymentTerms' => $customization['show_payment_terms'] ?? false, // Frontend uses camelCase
                     'show_notes' => $customization['show_notes'] ?? true,
+                    'showNotes' => $customization['show_notes'] ?? true, // Frontend uses camelCase
                     'show_item_codes' => $customization['show_item_codes'] ?? false,
+                    'showItemCodes' => $customization['show_item_codes'] ?? false, // Frontend uses camelCase
                     'show_company_address' => $customization['show_company_address'] ?? true,
+                    'showCompanyAddress' => $customization['show_company_address'] ?? true, // Frontend uses camelCase
                     'show_website' => $customization['show_website'] ?? true,
-                    'show_contact_info' => $customization['show_contact_info'] ?? true
+                    'showWebsite' => $customization['show_website'] ?? true, // Frontend uses camelCase
+                    'show_contact_info' => $customization['show_contact_info'] ?? true,
+                    'showContactInfo' => $customization['show_contact_info'] ?? true // Frontend uses camelCase
                 ]
             ];
         } catch (Exception $e) {
@@ -275,15 +323,16 @@ class PdfGenerationService
 
     /**
      * Render Handlebars template with fallbacks using LightNCandy
+     * Enhanced with caching for better performance
      */
     private function renderTemplateWithFallbacks(string $templateName, array $data): string
     {
-        $templateFile = $this->templatePath . '/' . $templateName . '.hbs';
+        $templateFile = $this->templatePath . '/' . $templateName . '/template.html';
         
-        // Try primary template
+        // Try primary template with caching
         if (file_exists($templateFile)) {
             try {
-                $template = file_get_contents($templateFile);
+                $template = $this->getCachedTemplate($templateName, $data);
                 return $this->compileTemplateWithLightNCandy($template, $data);
             } catch (Exception $e) {
                 Log::warning('Primary template failed', ['template' => $templateFile, 'error' => $e->getMessage()]);
@@ -298,6 +347,22 @@ class PdfGenerationService
         }
         
         throw new Exception("Template not found: {$templateName}");
+    }
+
+    /**
+     * Get cached template content for better performance
+     */
+    private function getCachedTemplate(string $templateName, array $data): string
+    {
+        $templateFile = $this->templatePath . '/' . $templateName . '/template.html';
+        $cacheKey = "template_{$templateName}_" . md5(filemtime($templateFile));
+        
+        return Cache::remember($cacheKey, 3600, function() use ($templateFile) {
+            if (!file_exists($templateFile)) {
+                throw new Exception("Template file not found: {$templateFile}");
+            }
+            return file_get_contents($templateFile);
+        });
     }
 
     /**
@@ -560,18 +625,23 @@ class PdfGenerationService
                     // Wait for any images to load
                     await new Promise(resolve => setTimeout(resolve, 1000));
                     
-                    // Generate PDF with enhanced options
+                    // Generate PDF with enhanced options for exact match with live preview
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
                         margin: {
-                            top: '20mm',
-                            right: '20mm',
-                            bottom: '20mm',
-                            left: '20mm'
+                            top: '0mm',
+                            right: '0mm',
+                            bottom: '0mm',
+                            left: '0mm'
                         },
                         displayHeaderFooter: false,
-                        preferCSSPageSize: true
+                        preferCSSPageSize: true,
+                        scale: 1.0,
+                        timeout: 30000,
+                        // Ensure consistent rendering
+                        width: '210mm',
+                        height: '297mm'
                     });
                     
                     // Save PDF

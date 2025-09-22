@@ -716,11 +716,14 @@ const InvoiceDesignerContent = () => {
         customer_state: formData.customerState || '',
         customer_zip_code: formData.customerZipCode || '',
         customer_country: formData.customerCountry || '',
-        items: formData.items.map(item => ({
+        items: formData.lineItems.map(item => ({
           description: item.description || '',
           quantity: item.quantity || 1,
-          price: item.price || 0,
-          total: (item.quantity || 1) * (item.price || 0)
+          rate: item.rate || 0,
+          price: item.rate || 0, // Support both 'rate' and 'price' for backend compatibility
+          amount: item.amount || 0,
+          total: item.amount || 0, // Support both 'amount' and 'total' for backend compatibility
+          notes: item.notes || ''
         }))
       };
 
