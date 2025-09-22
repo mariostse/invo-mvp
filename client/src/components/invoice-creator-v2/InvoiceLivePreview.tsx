@@ -82,9 +82,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
     // Return black text for light backgrounds, white for dark backgrounds
     if (isSecondary) {
-      return brightness > 110 ? '#6B7280' : '#D1D5DB';
+      return brightness > 90 ? '#6B7280' : '#D1D5DB';
     }
-    return brightness > 110 ? '#111827' : '#FFFFFF';
+    return brightness > 90 ? '#111827' : '#FFFFFF';
   };
 
   const formatDate = (date: Date) => {
@@ -174,7 +174,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         const brightness = (r * 299 + g * 587 + b * 114) / 1000;
         
         // Return black text for light backgrounds, white for dark backgrounds
-        return brightness > 110 ? 'text-black' : 'text-white';
+        return brightness > 90 ? 'text-black' : 'text-white';
       };
 
       return {
