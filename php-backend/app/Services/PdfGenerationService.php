@@ -61,11 +61,8 @@ class PdfGenerationService
             // Validate input data
             $this->validateInputData($invoiceData, $companyData, $customization);
             
-            // Prepare template data
-            $templateData = $this->prepareTemplateData($invoiceData, $companyData, $customization);
-            
-                // Generate HTML from Handlebars template with fallbacks
-                $html = $this->renderTemplateWithFallbacks($templateName, $templateData);
+            // Generate HTML that exactly matches the frontend live preview
+            $html = $this->generateHtmlFromLivePreview($invoiceData, $companyData, $customization, $templateName);
             
             // Generate PDF using Puppeteer with browser instance management
             $pdfPath = $this->generatePdfWithPuppeteer($html, $customization, $tempFiles);
@@ -322,31 +319,726 @@ class PdfGenerationService
     }
 
     /**
-     * Render Handlebars template with fallbacks using LightNCandy
-     * Enhanced with caching for better performance
+     * Generate HTML that exactly matches the frontend live preview
+     * This ensures PDF output matches the live preview exactly
      */
-    private function renderTemplateWithFallbacks(string $templateName, array $data): string
+    private function generateHtmlFromLivePreview(array $invoiceData, array $companyData, array $customization, string $templateName): string
     {
-        $templateFile = $this->templatePath . '/' . $templateName . '/template.html';
-        
-        // Try primary template with caching
-        if (file_exists($templateFile)) {
-            try {
-                $template = $this->getCachedTemplate($templateName, $data);
-                return $this->compileTemplateWithLightNCandy($template, $data);
-            } catch (Exception $e) {
-                Log::warning('Primary template failed', ['template' => $templateFile, 'error' => $e->getMessage()]);
+        // Get text color based on background brightness (same logic as frontend)
+        $getTextColorForBackground = function($backgroundColor, $isSecondary = false) {
+            if (!$backgroundColor) return $isSecondary ? '#6B7280' : '#111827';
+            
+            $hex = str_replace('#', '', $backgroundColor);
+            $r = hexdec(substr($hex, 0, 2));
+            $g = hexdec(substr($hex, 2, 2));
+            $b = hexdec(substr($hex, 4, 2));
+            
+            $brightness = ($r * 299 + $g * 587 + $b * 114) / 1000;
+            
+            if ($isSecondary) {
+                return $brightness > 170 ? '#6B7280' : '#D1D5DB';
             }
-        }
+            return $brightness > 170 ? '#111827' : '#FFFFFF';
+        };
+
+        $primaryColor = $customization['primary_color'] ?? '#96ff01';
+        $headerBgColor = $customization['header_background_color'] ?? '#f3f4f6';
+        $fontFamily = $customization['font_family'] ?? 'Inter';
         
-        // Try fallback template
-        $fallbackTemplate = $this->getFallbackTemplate();
-        if ($fallbackTemplate) {
-            Log::info('Using fallback template', ['template' => $templateName]);
-            return $this->compileTemplateWithLightNCandy($fallbackTemplate, $data);
+        // Format company address (3-line format)
+        $companyAddress = '';
+        if ($customization['show_company_address'] !== false) {
+            $addressParts = [];
+            if (!empty($companyData['address_line1'])) {
+                $line1 = $companyData['address_line1'];
+                if (!empty($companyData['address_line2'])) {
+                    $line1 .= ', ' . $companyData['address_line2'];
+                }
+                $addressParts[] = $line1;
+            }
+            if (!empty($companyData['city'])) {
+                $cityLine = $companyData['city'];
+                if (!empty($companyData['state'])) {
+                    $cityLine .= ', ' . $companyData['state'];
+                }
+                if (!empty($companyData['postal_code'])) {
+                    $cityLine .= ' ' . $companyData['postal_code'];
+                }
+                $addressParts[] = $cityLine;
+            }
+            if (!empty($companyData['country'])) {
+                $addressParts[] = $companyData['country'];
+            }
+            $companyAddress = implode('<br>', $addressParts);
         }
+
+        // Format customer address
+        $customerAddress = '';
+        if (!empty($invoiceData['customer_address'])) {
+            $customerAddress .= $invoiceData['customer_address'] . '<br>';
+        }
+        if (!empty($invoiceData['customer_city'])) {
+            $customerAddress .= $invoiceData['customer_city'];
+            if (!empty($invoiceData['customer_state'])) {
+                $customerAddress .= ', ' . $invoiceData['customer_state'];
+            }
+            if (!empty($invoiceData['customer_zip_code'])) {
+                $customerAddress .= ' ' . $invoiceData['customer_zip_code'];
+            }
+            $customerAddress .= '<br>';
+        }
+        if (!empty($invoiceData['customer_country'])) {
+            $customerAddress .= $invoiceData['customer_country'];
+        }
+
+        // Calculate totals
+        $subtotal = 0;
+        foreach ($invoiceData['items'] as $item) {
+            $subtotal += floatval($item['amount'] ?? 0);
+        }
+        $taxRate = floatval($invoiceData['tax_rate'] ?? 0);
+        $taxAmount = $subtotal * ($taxRate / 100);
+        $total = $subtotal + $taxAmount;
+
+        // Format currency
+        $currencySymbol = $this->getCurrencySymbol($companyData['currency'] ?? 'USD');
+        $formatCurrency = function($amount) use ($currencySymbol) {
+            return $currencySymbol . number_format($amount, 2);
+        };
+
+        // Generate template-specific HTML based on templateName
+        switch ($templateName) {
+            case 'modern':
+                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'classic':
+                return $this->generateClassicTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'minimal':
+                return $this->generateMinimalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'professional':
+                return $this->generateProfessionalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            default:
+                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+        }
+    }
+
+    /**
+     * Generate Modern template HTML that matches frontend exactly
+     */
+    private function generateModernTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        $showLogo = $customization['show_logo'] ?? true;
+        $logoUrl = $companyData['logo_url'] ?? null;
         
-        throw new Exception("Template not found: {$templateName}");
+        return '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        .invoice-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; padding: 20px; background: ' . $headerBgColor . '; border-radius: 12px; border-left: 4px solid ' . $primaryColor . '; }
+        .company-info { flex: 1; }
+        .company-name { font-size: 20px; font-weight: bold; color: ' . $getTextColorForBackground($headerBgColor) . '; margin-bottom: 8px; }
+        .company-address { font-size: 14px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; }
+        .invoice-title-section { text-align: center; }
+        .invoice-title { font-size: 28px; font-weight: bold; margin-bottom: 8px; letter-spacing: 2px; text-align: center; }
+        .invoice-number { font-size: 16px; font-weight: 600; opacity: 0.9; text-align: center; }
+        .invoice-content { margin-bottom: 30px; }
+        .invoice-details { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .bill-to-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .bill-to-section .client-name { font-weight: 600; font-size: 18px; color: #111827; margin-bottom: 8px; }
+        .bill-to-section .client-email { font-size: 14px; color: #6B7280; margin-bottom: 8px; }
+        .bill-to-section .client-address { font-size: 14px; color: #6B7280; }
+        .invoice-meta { background: #f9fafb; padding: 16px; border-radius: 8px; }
+        .invoice-meta h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .meta-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .meta-label { font-size: 14px; color: #6B7280; }
+        .meta-value { font-size: 14px; color: #111827; font-weight: 500; }
+        .line-items { margin-bottom: 30px; }
+        .line-items h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table th { background: #f3f4f6; padding: 12px; text-align: left; font-weight: 600; color: #374151; border-bottom: 2px solid #e5e7eb; }
+        .items-table td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
+        .item-description { font-weight: 500; color: #111827; }
+        .item-notes { font-size: 12px; color: #6B7280; margin-top: 4px; }
+        .item-quantity, .item-rate, .item-total { text-align: right; color: #374151; }
+        .item-total { font-weight: 600; color: #111827; }
+        .totals-section { margin-top: 20px; }
+        .totals-table { width: 100%; }
+        .totals-row { display: flex; justify-content: space-between; padding: 8px 0; }
+        .totals-label { color: #6B7280; }
+        .totals-value { font-weight: 500; color: #111827; }
+        .total-row { border-top: 2px solid #e5e7eb; margin-top: 8px; padding-top: 12px; background: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding-left: 12px; }
+        .total-row .totals-label { font-weight: bold; color: #111827; }
+        .total-row .totals-value { font-weight: bold; font-size: 18px; color: #111827; }
+        .notes-section { margin-top: 30px; }
+        .notes-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .notes-content { background: #f9fafb; padding: 16px; border-radius: 8px; color: #374151; }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div class="company-info">
+                ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" style="max-height: 60px; margin-bottom: 16px;">' : '') . '
+                <div class="company-name">' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '</div>
+                <div class="company-address">' . $companyAddress . '</div>
+            </div>
+            <div class="invoice-title-section">
+                <div class="invoice-title">INVOICE</div>
+                <div class="invoice-number">' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</div>
+            </div>
+        </div>
+
+        <div class="invoice-content">
+            <div class="invoice-details">
+                <div class="bill-to-section">
+                    <h3>Bill To</h3>
+                    <div class="client-name">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
+                    ' . ($invoiceData['customer_email'] ? '<div class="client-email">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                    ' . ($customerAddress ? '<div class="client-address">' . $customerAddress . '</div>' : '') . '
+                </div>
+                <div class="invoice-meta">
+                    <h3>Invoice Details</h3>
+                    <div class="meta-row">
+                        <span class="meta-label">Issue Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['issue_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Due Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['due_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Status:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['status'] ?? 'Draft') . '</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="line-items">
+                <h3>Items</h3>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th style="text-align: right;">Quantity</th>
+                            <th style="text-align: right;">Rate</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ' . implode('', array_map(function($item) use ($formatCurrency) {
+                            return '<tr>
+                                <td>
+                                    <div class="item-description">' . htmlspecialchars($item['description'] ?? '') . '</div>
+                                    ' . ($item['notes'] ? '<div class="item-notes">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                </td>
+                                <td class="item-quantity">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="item-rate">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="item-total">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                            </tr>';
+                        }, $invoiceData['items'] ?? [])) . '
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="totals-section">
+                <table class="totals-table">
+                    <tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Subtotal:</span>
+                            <span class="totals-value">' . $formatCurrency($subtotal) . '</span>
+                        </td>
+                    </tr>
+                    ' . ($taxRate > 0 ? '<tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Tax (' . $taxRate . '%):</span>
+                            <span class="totals-value">' . $formatCurrency($taxAmount) . '</span>
+                        </td>
+                    </tr>' : '') . '
+                    <tr>
+                        <td class="total-row">
+                            <span class="totals-label">Total:</span>
+                            <span class="totals-value">' . $formatCurrency($total) . '</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            ' . ($invoiceData['notes'] ? '<div class="notes-section">
+                <h3>Notes</h3>
+                <div class="notes-content">' . nl2br(htmlspecialchars($invoiceData['notes'])) . '</div>
+            </div>' : '') . '
+        </div>
+    </div>
+</body>
+</html>';
+    }
+
+    /**
+     * Generate Classic template HTML that matches frontend exactly
+     */
+    private function generateClassicTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        $showLogo = $customization['show_logo'] ?? true;
+        $logoUrl = $companyData['logo_url'] ?? null;
+        
+        return '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        .invoice-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; padding: 16px; background: ' . $headerBgColor . '; border-left: 4px solid ' . $primaryColor . '; }
+        .company-info { flex: 1; }
+        .company-name { font-size: 20px; font-weight: bold; color: ' . $getTextColorForBackground($headerBgColor) . '; margin-bottom: 8px; }
+        .company-address { font-size: 14px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; }
+        .invoice-title-section { text-align: center; }
+        .invoice-title { font-size: 28px; font-weight: bold; color: ' . $primaryColor . '; margin-bottom: 8px; text-align: center; letter-spacing: 2px; }
+        .invoice-number { font-size: 16px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-weight: 600; text-align: center; }
+        .invoice-content { margin-bottom: 20px; }
+        .invoice-details { display: grid; grid-template-columns: 1fr auto; margin-bottom: 20px; gap: 20px; }
+        .bill-to-section { padding-left: 8px; }
+        .bill-to-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .bill-to-section .client-name { font-weight: 600; font-size: 18px; color: #111827; margin-bottom: 6px; }
+        .bill-to-section .client-email { font-size: 14px; color: #6B7280; margin-bottom: 6px; }
+        .bill-to-section .client-address { font-size: 14px; color: #6B7280; }
+        .invoice-meta { background: #f9fafb; padding: 12px; border-radius: 6px; }
+        .invoice-meta h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .meta-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .meta-label { font-size: 14px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; }
+        .meta-value { font-size: 14px; color: ' . $getTextColorForBackground($headerBgColor) . '; font-weight: 500; }
+        .line-items { margin-bottom: 20px; }
+        .line-items h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table th { background: #f3f4f6; padding: 8px; text-align: left; font-weight: 600; color: #374151; border-bottom: 2px solid #e5e7eb; }
+        .items-table td { padding: 8px; border-bottom: 1px solid #e5e7eb; }
+        .item-description { font-weight: 500; color: #111827; }
+        .item-notes { font-size: 12px; color: #6B7280; margin-top: 4px; }
+        .item-quantity, .item-rate, .item-total { text-align: right; color: #374151; }
+        .item-total { font-weight: 600; color: #111827; }
+        .totals-section { margin-top: 16px; }
+        .totals-table { width: 100%; }
+        .totals-row { display: flex; justify-content: space-between; padding: 6px 0; }
+        .totals-label { color: #6B7280; }
+        .totals-value { font-weight: 500; color: #111827; }
+        .total-row { border-top: 2px solid #e5e7eb; margin-top: 6px; padding-top: 8px; background: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding-left: 8px; }
+        .total-row .totals-label { font-weight: bold; color: #111827; }
+        .total-row .totals-value { font-weight: bold; font-size: 18px; color: #111827; }
+        .notes-section { margin-top: 20px; }
+        .notes-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .notes-content { background: #f9fafb; padding: 12px; border-radius: 6px; color: #374151; }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div class="company-info">
+                ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" style="max-height: 50px; margin-bottom: 12px;">' : '') . '
+                <div class="company-name">' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '</div>
+                <div class="company-address">' . $companyAddress . '</div>
+            </div>
+            <div class="invoice-title-section">
+                <div class="invoice-title">INVOICE</div>
+                <div class="invoice-number">' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</div>
+            </div>
+        </div>
+
+        <div class="invoice-content">
+            <div class="invoice-details">
+                <div class="bill-to-section">
+                    <h3>Bill To</h3>
+                    <div class="client-name">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
+                    ' . ($invoiceData['customer_email'] ? '<div class="client-email">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                    ' . ($customerAddress ? '<div class="client-address">' . $customerAddress . '</div>' : '') . '
+                </div>
+                <div class="invoice-meta">
+                    <h3>Invoice Details</h3>
+                    <div class="meta-row">
+                        <span class="meta-label">Issue Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['issue_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Due Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['due_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Status:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['status'] ?? 'Draft') . '</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="line-items">
+                <h3>Items</h3>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th style="text-align: right;">Quantity</th>
+                            <th style="text-align: right;">Rate</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ' . implode('', array_map(function($item) use ($formatCurrency) {
+                            return '<tr>
+                                <td>
+                                    <div class="item-description">' . htmlspecialchars($item['description'] ?? '') . '</div>
+                                    ' . ($item['notes'] ? '<div class="item-notes">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                </td>
+                                <td class="item-quantity">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="item-rate">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="item-total">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                            </tr>';
+                        }, $invoiceData['items'] ?? [])) . '
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="totals-section">
+                <table class="totals-table">
+                    <tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Subtotal:</span>
+                            <span class="totals-value">' . $formatCurrency($subtotal) . '</span>
+                        </td>
+                    </tr>
+                    ' . ($taxRate > 0 ? '<tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Tax (' . $taxRate . '%):</span>
+                            <span class="totals-value">' . $formatCurrency($taxAmount) . '</span>
+                        </td>
+                    </tr>' : '') . '
+                    <tr>
+                        <td class="total-row">
+                            <span class="totals-label">Total:</span>
+                            <span class="totals-value">' . $formatCurrency($total) . '</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            ' . ($invoiceData['notes'] ? '<div class="notes-section">
+                <h3>Notes</h3>
+                <div class="notes-content">' . nl2br(htmlspecialchars($invoiceData['notes'])) . '</div>
+            </div>' : '') . '
+        </div>
+    </div>
+</body>
+</html>';
+    }
+
+    /**
+     * Generate Minimal template HTML that matches frontend exactly
+     */
+    private function generateMinimalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        $showLogo = $customization['show_logo'] ?? true;
+        $logoUrl = $companyData['logo_url'] ?? null;
+        
+        return '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        .invoice-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; padding: 20px; background: ' . $headerBgColor . '; border-left: 4px solid ' . $primaryColor . '; }
+        .company-info { flex: 1; }
+        .company-name { font-size: 20px; font-weight: bold; color: ' . $getTextColorForBackground($headerBgColor) . '; margin-bottom: 8px; }
+        .company-address { font-size: 14px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; }
+        .invoice-title-section { text-align: center; }
+        .invoice-title { font-size: 28px; font-weight: bold; color: #111827; margin-bottom: 8px; letter-spacing: 2px; text-align: center; }
+        .invoice-number { font-size: 16px; color: #6B7280; font-weight: 600; text-align: center; }
+        .invoice-content { margin-bottom: 30px; }
+        .invoice-details { display: flex; justify-content: space-between; margin-bottom: 30px; }
+        .bill-to-section { flex: 1; }
+        .bill-to-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .bill-to-section .client-name { font-weight: 600; font-size: 18px; color: #111827; margin-bottom: 8px; }
+        .bill-to-section .client-email { font-size: 14px; color: #6B7280; margin-bottom: 8px; }
+        .bill-to-section .client-address { font-size: 14px; color: #6B7280; }
+        .invoice-meta { flex: 1; text-align: right; }
+        .invoice-meta h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .meta-row { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+        .meta-label { font-size: 14px; color: #6B7280; margin-right: 8px; }
+        .meta-value { font-size: 14px; color: #111827; font-weight: 500; }
+        .line-items { margin-bottom: 30px; }
+        .line-items h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .items-list { list-style: none; }
+        .item-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+        .item-description { flex: 1; }
+        .item-description .item-name { font-weight: 500; color: #111827; }
+        .item-description .item-notes { font-size: 12px; color: #6B7280; margin-top: 4px; }
+        .item-quantity { font-size: 14px; color: #6B7280; margin-right: 16px; }
+        .item-total { font-weight: 600; color: #111827; }
+        .totals-section { margin-top: 20px; }
+        .totals-table { width: 100%; }
+        .totals-row { display: flex; justify-content: space-between; padding: 8px 0; }
+        .totals-label { color: #6B7280; }
+        .totals-value { font-weight: 500; color: #111827; }
+        .total-row { border-top: 2px solid #e5e7eb; margin-top: 8px; padding-top: 12px; background: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding-left: 12px; }
+        .total-row .totals-label { font-weight: bold; color: #111827; }
+        .total-row .totals-value { font-weight: bold; font-size: 18px; color: #111827; }
+        .notes-section { margin-top: 30px; }
+        .notes-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .notes-content { background: #f9fafb; padding: 16px; border-radius: 8px; color: #374151; }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div class="company-info">
+                ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" style="max-height: 60px; margin-bottom: 16px;">' : '') . '
+                <div class="company-name">' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '</div>
+                <div class="company-address">' . $companyAddress . '</div>
+            </div>
+            <div class="invoice-title-section">
+                <div class="invoice-title">Invoice</div>
+                <div class="invoice-number">' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</div>
+            </div>
+        </div>
+
+        <div class="invoice-content">
+            <div class="invoice-details">
+                <div class="bill-to-section">
+                    <h3>Bill To</h3>
+                    <div class="client-name">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
+                    ' . ($invoiceData['customer_email'] ? '<div class="client-email">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                    ' . ($customerAddress ? '<div class="client-address">' . $customerAddress . '</div>' : '') . '
+                </div>
+                <div class="invoice-meta">
+                    <h3>Invoice Details</h3>
+                    <div class="meta-row">
+                        <span class="meta-label">Issue Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['issue_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Due Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['due_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Status:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['status'] ?? 'Draft') . '</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="line-items">
+                <h3>Items</h3>
+                <ul class="items-list">
+                    ' . implode('', array_map(function($item) use ($formatCurrency) {
+                        return '<li class="item-row">
+                            <div class="item-description">
+                                <div class="item-name">' . htmlspecialchars($item['description'] ?? '') . '</div>
+                                ' . ($item['notes'] ? '<div class="item-notes">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                            </div>
+                            <div class="item-quantity">' . htmlspecialchars($item['quantity'] ?? 1) . ' × ' . $formatCurrency($item['rate'] ?? 0) . '</div>
+                            <div class="item-total">' . $formatCurrency($item['amount'] ?? 0) . '</div>
+                        </li>';
+                    }, $invoiceData['items'] ?? [])) . '
+                </ul>
+            </div>
+
+            <div class="totals-section">
+                <table class="totals-table">
+                    <tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Subtotal:</span>
+                            <span class="totals-value">' . $formatCurrency($subtotal) . '</span>
+                        </td>
+                    </tr>
+                    ' . ($taxRate > 0 ? '<tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Tax (' . $taxRate . '%):</span>
+                            <span class="totals-value">' . $formatCurrency($taxAmount) . '</span>
+                        </td>
+                    </tr>' : '') . '
+                    <tr>
+                        <td class="total-row">
+                            <span class="totals-label">Total:</span>
+                            <span class="totals-value">' . $formatCurrency($total) . '</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            ' . ($invoiceData['notes'] ? '<div class="notes-section">
+                <h3>Notes</h3>
+                <div class="notes-content">' . nl2br(htmlspecialchars($invoiceData['notes'])) . '</div>
+            </div>' : '') . '
+        </div>
+    </div>
+</body>
+</html>';
+    }
+
+    /**
+     * Generate Professional template HTML that matches frontend exactly
+     */
+    private function generateProfessionalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        $showLogo = $customization['show_logo'] ?? true;
+        $logoUrl = $companyData['logo_url'] ?? null;
+        
+        return '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        .invoice-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 35px; padding: 20px; background: ' . $headerBgColor . '; border-radius: 8px; border-left: 4px solid ' . $primaryColor . '; }
+        .company-info { flex: 1; }
+        .company-name { font-size: 20px; font-weight: bold; color: ' . $getTextColorForBackground($headerBgColor) . '; margin-bottom: 8px; }
+        .company-address { font-size: 14px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; }
+        .invoice-title-section { text-align: center; }
+        .invoice-title { font-size: 28px; font-weight: bold; color: ' . $primaryColor . '; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 2px; text-align: center; }
+        .invoice-number { font-size: 16px; color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-weight: 600; text-align: center; }
+        .invoice-content { margin-bottom: 35px; }
+        .invoice-details { display: grid; grid-template-columns: 1fr auto; margin-bottom: 35px; gap: 40px; }
+        .bill-to-section { background: #f8fafc; padding: 18px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .bill-to-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .bill-to-section .client-name { font-weight: 600; font-size: 18px; color: #111827; margin-bottom: 8px; }
+        .bill-to-section .client-email { font-size: 14px; color: #6B7280; margin-bottom: 8px; }
+        .bill-to-section .client-address { font-size: 14px; color: #6B7280; }
+        .invoice-meta { background: #f8fafc; padding: 18px; border-radius: 6px; border: 1px solid #e2e8f0; }
+        .invoice-meta h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .meta-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .meta-label { font-size: 14px; color: #6B7280; }
+        .meta-value { font-size: 14px; color: #111827; font-weight: 500; }
+        .line-items { margin-bottom: 35px; }
+        .line-items h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px; }
+        .items-table { width: 100%; border-collapse: collapse; }
+        .items-table th { background: #f1f5f9; padding: 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #cbd5e1; }
+        .items-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        .item-description { font-weight: 500; color: #111827; }
+        .item-notes { font-size: 12px; color: #6B7280; margin-top: 4px; }
+        .item-quantity, .item-rate, .item-total { text-align: right; color: #475569; }
+        .item-total { font-weight: 600; color: #111827; }
+        .totals-section { margin-top: 20px; }
+        .totals-table { width: 100%; }
+        .totals-row { display: flex; justify-content: space-between; padding: 8px 0; }
+        .totals-label { color: #6B7280; }
+        .totals-value { font-weight: 500; color: #111827; }
+        .total-row { border-top: 2px solid #e2e8f0; margin-top: 8px; padding-top: 12px; background: #f1f5f9; border-left: 4px solid ' . $primaryColor . '; padding-left: 12px; }
+        .total-row .totals-label { font-weight: bold; color: #111827; }
+        .total-row .totals-value { font-weight: bold; font-size: 18px; color: #111827; }
+        .notes-section { margin-top: 35px; }
+        .notes-section h3 { font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 12px; }
+        .notes-content { background: #f8fafc; padding: 16px; border-radius: 6px; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="invoice-container">
+        <div class="invoice-header">
+            <div class="company-info">
+                ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" style="max-height: 60px; margin-bottom: 16px;">' : '') . '
+                <div class="company-name">' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '</div>
+                <div class="company-address">' . $companyAddress . '</div>
+            </div>
+            <div class="invoice-title-section">
+                <div class="invoice-title">INVOICE</div>
+                <div class="invoice-number">' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</div>
+            </div>
+        </div>
+
+        <div class="invoice-content">
+            <div class="invoice-details">
+                <div class="bill-to-section">
+                    <h3>Bill To</h3>
+                    <div class="client-name">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
+                    ' . ($invoiceData['customer_email'] ? '<div class="client-email">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                    ' . ($customerAddress ? '<div class="client-address">' . $customerAddress . '</div>' : '') . '
+                </div>
+                <div class="invoice-meta">
+                    <h3>Invoice Details</h3>
+                    <div class="meta-row">
+                        <span class="meta-label">Issue Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['issue_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Due Date:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['due_date'] ?? '') . '</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-label">Status:</span>
+                        <span class="meta-value">' . htmlspecialchars($invoiceData['status'] ?? 'Draft') . '</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="line-items">
+                <h3>Items</h3>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th style="text-align: right;">Quantity</th>
+                            <th style="text-align: right;">Rate</th>
+                            <th style="text-align: right;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ' . implode('', array_map(function($item) use ($formatCurrency) {
+                            return '<tr>
+                                <td>
+                                    <div class="item-description">' . htmlspecialchars($item['description'] ?? '') . '</div>
+                                    ' . ($item['notes'] ? '<div class="item-notes">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                </td>
+                                <td class="item-quantity">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="item-rate">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="item-total">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                            </tr>';
+                        }, $invoiceData['items'] ?? [])) . '
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="totals-section">
+                <table class="totals-table">
+                    <tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Subtotal:</span>
+                            <span class="totals-value">' . $formatCurrency($subtotal) . '</span>
+                        </td>
+                    </tr>
+                    ' . ($taxRate > 0 ? '<tr>
+                        <td class="totals-row">
+                            <span class="totals-label">Tax (' . $taxRate . '%):</span>
+                            <span class="totals-value">' . $formatCurrency($taxAmount) . '</span>
+                        </td>
+                    </tr>' : '') . '
+                    <tr>
+                        <td class="total-row">
+                            <span class="totals-label">Total:</span>
+                            <span class="totals-value">' . $formatCurrency($total) . '</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            ' . ($invoiceData['notes'] ? '<div class="notes-section">
+                <h3>Notes</h3>
+                <div class="notes-content">' . nl2br(htmlspecialchars($invoiceData['notes'])) . '</div>
+            </div>' : '') . '
+        </div>
+    </div>
+</body>
+</html>';
     }
 
     /**
