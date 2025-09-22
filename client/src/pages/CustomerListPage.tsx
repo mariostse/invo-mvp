@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { Button, Input, NativeSelect, Modal, NotificationProvider } from '../common/components/ui';
 import CustomerCard from '../components/customers/CustomerCard';
-import EnhancedCustomerForm from '../components/customers/EnhancedCustomerForm';
+import SimpleCustomerForm from '../components/customers/SimpleCustomerForm';
 import { CustomerAttributes } from '../common/types/customer';
 import { authenticatedRequest } from '../common/utils/api';
 
@@ -131,8 +131,17 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
   };
 
   // Handle customer actions
-  const handleCreateCustomer = async (customerData: Partial<CustomerAttributes>) => {
+  const handleCreateCustomer = async (formData: any) => {
     try {
+      // Transform simplified form data to match API expectations
+      const customerData = {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone || '',
+        address: formData.address || '',
+        notes: formData.notes || ''
+      };
+
       await authenticatedRequest('/customers', {
         method: 'POST',
         body: customerData
@@ -146,10 +155,19 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
     }
   };
 
-  const handleEditCustomer = async (customerData: Partial<CustomerAttributes>) => {
+  const handleEditCustomer = async (formData: any) => {
     if (!editingCustomer) return;
 
     try {
+      // Transform simplified form data to match API expectations
+      const customerData = {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone || '',
+        address: formData.address || '',
+        notes: formData.notes || ''
+      };
+
       await authenticatedRequest(`/customers/${editingCustomer.id}`, {
         method: 'PUT',
         body: customerData
@@ -534,19 +552,19 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
       )}
 
       {/* Modals */}
-      <EnhancedCustomerForm
+      <SimpleCustomerForm
         isOpen={showCreateModal}
         onSubmit={handleCreateCustomer}
         onCancel={() => setShowCreateModal(false)}
-        title="Add New Customer"
+        isSubmitting={loading}
       />
 
-      <EnhancedCustomerForm
+      <SimpleCustomerForm
         isOpen={!!editingCustomer}
-        customer={editingCustomer || undefined}
+        customer={editingCustomer}
         onSubmit={handleEditCustomer}
         onCancel={() => setEditingCustomer(null)}
-        title="Edit Customer"
+        isSubmitting={loading}
       />
 
       <Modal
