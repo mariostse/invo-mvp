@@ -372,6 +372,42 @@ class PdfGenerationService
     }
 
     /**
+     * Process logo URL to ensure it's accessible to Puppeteer
+     */
+    private function processLogoUrl(?string $logoUrl): ?string
+    {
+        if (!$logoUrl) {
+            return null;
+        }
+
+        // If it's already a full URL, return as is
+        if (strpos($logoUrl, 'http') === 0) {
+            return $logoUrl;
+        }
+
+        // If it's a base64 data URL, return as is
+        if (strpos($logoUrl, 'data:') === 0) {
+            return $logoUrl;
+        }
+
+        // If it's a relative path, convert to full URL
+        if (strpos($logoUrl, '/') === 0) {
+            $baseUrl = config('app.url', 'http://localhost:8000');
+            return $baseUrl . $logoUrl;
+        }
+
+        // If it's a storage path, convert to full URL
+        if (strpos($logoUrl, 'storage/') === 0) {
+            $baseUrl = config('app.url', 'http://localhost:8000');
+            return $baseUrl . '/' . $logoUrl;
+        }
+
+        // Default: assume it's a relative path
+        $baseUrl = config('app.url', 'http://localhost:8000');
+        return $baseUrl . '/' . ltrim($logoUrl, '/');
+    }
+
+    /**
      * Test if the preview endpoint is accessible
      */
     private function testPreviewEndpoint(string $baseUrl): void
@@ -667,7 +703,13 @@ class PdfGenerationService
     private function generateModernTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
     {
         $showLogo = $customization['show_logo'] ?? true;
-        $logoUrl = $companyData['logo_url'] ?? null;
+        $logoUrl = $this->processLogoUrl($companyData['logo_url'] ?? null);
+        
+        Log::info('Modern template logo processing', [
+            'original_logo_url' => $companyData['logo_url'] ?? null,
+            'processed_logo_url' => $logoUrl,
+            'show_logo' => $showLogo
+        ]);
         
         return '<!DOCTYPE html>
 <html lang="en">
