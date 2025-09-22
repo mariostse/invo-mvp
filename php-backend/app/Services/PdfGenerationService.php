@@ -25,7 +25,7 @@ class PdfGenerationService
         $this->storageDisk = Storage::disk('public');
         
         // Configuration from environment or defaults
-        $this->executablePath = env('PUPPETEER_EXECUTABLE_PATH', '/usr/bin/google-chrome-stable');
+        $this->executablePath = env('PUPPETEER_EXECUTABLE_PATH', '/root/.cache/puppeteer/chrome/linux-140.0.7339.82/chrome-linux64/chrome');
         $this->timeout = env('PDF_GENERATION_TIMEOUT', 30000); // 30 seconds default
         
         // Ensure template directory exists
@@ -400,6 +400,7 @@ class PdfGenerationService
                 try {
                     browser = await puppeteer.launch({
                         headless: true,
+                        executablePath: '/root/.cache/puppeteer/chrome/linux-140.0.7339.82/chrome-linux64/chrome',
                         args: [
                             '--no-sandbox',
                             '--disable-setuid-sandbox',
