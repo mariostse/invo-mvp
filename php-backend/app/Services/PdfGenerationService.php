@@ -846,7 +846,13 @@ class PdfGenerationService
     private function generateClassicTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
     {
         $showLogo = $customization['show_logo'] ?? true;
-        $logoUrl = $companyData['logo_url'] ?? null;
+        $logoUrl = $this->processLogoUrl($companyData['logo_url'] ?? null);
+        
+        Log::info('Classic template logo processing', [
+            'original_logo_url' => $companyData['logo_url'] ?? null,
+            'processed_logo_url' => $logoUrl,
+            'show_logo' => $showLogo
+        ]);
         
         return '<!DOCTYPE html>
 <html lang="en">
