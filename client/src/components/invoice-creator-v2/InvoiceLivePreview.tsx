@@ -548,12 +548,12 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         {/* Bill To & Invoice Details */}
         <div className="grid grid-cols-2 gap-12 mb-8">
           <div>
-            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4">Bill To</h3>
+            <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-4" style={{ fontFamily: customStyles.fontFamily }}>Bill To</h3>
             <div className="text-gray-700">
-              <div className="font-semibold text-lg">{invoice.client?.name || 'No client name'}</div>
-              {invoice.client?.email && <div className="text-sm">{invoice.client.email}</div>}
+              <div className="font-semibold text-lg" style={{ fontFamily: customStyles.fontFamily }}>{invoice.client?.name || 'No client name'}</div>
+              {invoice.client?.email && <div className="text-sm" style={{ fontFamily: customStyles.fontFamily }}>{invoice.client.email}</div>}
               {invoice.client?.address && (
-                <div className="mt-2 text-sm">
+                <div className="mt-2 text-sm" style={{ fontFamily: customStyles.fontFamily }}>
                   {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
                   {invoice.client.address.city && (
                     <div>{invoice.client.address.city}, {invoice.client.address.state} {invoice.client.address.zipCode}</div>
