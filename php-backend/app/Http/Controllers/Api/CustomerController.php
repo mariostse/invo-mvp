@@ -38,6 +38,8 @@ class CustomerController extends Controller
     {
         \Log::info('CustomerController@store called', [
             'request_data' => $request->all(),
+            'raw_content' => $request->getContent(),
+            'content_type' => $request->header('Content-Type'),
             'headers' => $request->headers->all(),
             'method' => $request->method(),
             'url' => $request->url()
