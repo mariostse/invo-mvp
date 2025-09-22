@@ -433,13 +433,10 @@
                     {{#if customization.show_company_address}}
                     <div class="company-details">
                         {{#if company.address_line1}}
-                        <p class="address">{{company.address_line1}}</p>
-                        {{/if}}
-                        {{#if company.address_line2}}
-                        <p class="address">{{company.address_line2}}</p>
+                        <p class="address">{{company.address_line1}}{{#if company.address_line2}}, {{company.address_line2}}{{/if}}</p>
                         {{/if}}
                         {{#if company.city}}
-                        <p class="address">{{company.city}}, {{company.state}} {{company.postal_code}}</p>
+                        <p class="address">{{company.city}}{{#if company.state}}, {{company.state}}{{/if}}{{#if company.postal_code}} {{company.postal_code}}{{/if}}</p>
                         {{/if}}
                         {{#if company.country}}
                         <p class="address">{{company.country}}</p>
