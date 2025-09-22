@@ -510,13 +510,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             ) : null}
             <div className={customization?.showLogo === false ? 'ml-0' : 'ml-6'}>
               <h1 className={`text-xl font-bold ${customization?.showLogo === false ? 'mb-4' : ''}`} style={{ 
-                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6'),
+                fontFamily: customStyles.fontFamily
               }}>
                 {companySettings.companyName}
               </h1>
               {customization?.showCompanyAddress !== false && formattedAddress && (
                 <div className={`text-sm ${customization?.showLogo === false ? 'mb-4' : ''}`} style={{ 
-                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                  fontFamily: customStyles.fontFamily
                 }}>
                   {formattedAddress}
                 </div>
@@ -526,12 +528,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           
           <div className="text-right">
             <div className={`text-2xl font-bold mb-2`} style={{ 
-              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6')
+              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6'),
+              fontFamily: customStyles.fontFamily
             }}>
               INVOICE
             </div>
             <div className={`text-sm`} style={{ 
-              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+              color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+              fontFamily: customStyles.fontFamily
             }}>
               Invoice #{invoice.invoiceNumber || 'Draft'}
             </div>
