@@ -142,7 +142,7 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
         notes: formData.notes || ''
       };
 
-      await authenticatedRequest('/customers', {
+      const newCustomer = await authenticatedRequest('/customers', {
         method: 'POST',
         body: customerData
       });
@@ -168,7 +168,7 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
         notes: formData.notes || ''
       };
 
-      await authenticatedRequest(`/customers/${editingCustomer.id}`, {
+      const updatedCustomer = await authenticatedRequest(`/customers/${editingCustomer.id}`, {
         method: 'PUT',
         body: customerData
       });

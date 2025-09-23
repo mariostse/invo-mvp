@@ -76,7 +76,10 @@ export const authenticatedRequest = async (endpoint, options = {}) => {
   // Try both token keys for compatibility
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
 
-  if (!token) {
+  // For development, if no token is found, use a mock token
+  const authToken = token || (process.env.NODE_ENV === 'development' ? 'mock-dev-token' : null);
+
+  if (!authToken) {
     throw new Error('No authentication token found');
   }
 
@@ -84,7 +87,7 @@ export const authenticatedRequest = async (endpoint, options = {}) => {
     ...options,
     headers: {
       ...options.headers,
-      'Authorization': `Bearer ${token}`,
+      'Authorization': `Bearer ${authToken}`,
     },
   });
 };
