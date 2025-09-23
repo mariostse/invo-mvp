@@ -36,14 +36,6 @@ class CustomerController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        \Log::info('CustomerController@store called', [
-            'request_data' => $request->all(),
-            'raw_content' => $request->getContent(),
-            'content_type' => $request->header('Content-Type'),
-            'headers' => $request->headers->all(),
-            'method' => $request->method(),
-            'url' => $request->url()
-        ]);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -57,7 +49,6 @@ class CustomerController extends Controller
 
         $customer = Customer::create($validated);
 
-        \Log::info('Customer created successfully', ['customer_id' => $customer->id]);
 
         return response()->json([
             'data' => [
