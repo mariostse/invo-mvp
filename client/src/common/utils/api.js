@@ -14,9 +14,7 @@ const joinUrl = (base, endpoint) => {
     e = e.replace(/^\/api/, ''); // drop one /api to avoid duplication
   }
   
-  const result = `${b}${e}`;
-  console.log('joinUrl result:', { base: b, endpoint: e, result });
-  return result;
+  return `${b}${e}`;
 };
 
 // Small fetch with timeout helper
@@ -33,14 +31,6 @@ const fetchWithTimeout = (url, options = {}, timeoutMs = 10000) => {
 // Generic API request function
 export const apiRequest = async (endpoint, options = {}) => {
   const url = joinUrl(API_BASE, endpoint);
-  
-  console.log('API Request:', {
-    endpoint,
-    url,
-    method: options.method || 'GET',
-    headers: options.headers,
-    body: options.body
-  });
 
   const defaultOptions = {
     headers: {
@@ -60,30 +50,8 @@ export const apiRequest = async (endpoint, options = {}) => {
   try {
     let response = await fetchWithTimeout(url, defaultOptions);
     
-    console.log('API Response:', {
-      url,
-      status: response.status,
-      statusText: response.statusText,
-      headers: Object.fromEntries(response.headers.entries())
-    });
-    
-    // Check if response is HTML instead of JSON
-    const contentType = response.headers.get('content-type');
-    console.log('Response content-type:', contentType);
-    
     if (!response.ok) {
-      // Try to get response text first to see what we're actually getting
-      const responseText = await response.text();
-      console.log('Error response text:', responseText);
-      
-      // Try to parse as JSON, but don't fail if it's not JSON
-      let errorData = {};
-      try {
-        errorData = JSON.parse(responseText);
-      } catch (parseError) {
-        console.log('Response is not JSON, treating as text error');
-        throw new Error(`HTTP ${response.status}: ${response.statusText} - ${responseText.substring(0, 100)}...`);
-      }
+      const errorData = await response.json().catch(() => ({}));
       
       // Handle validation errors from express-validator
       let errorMessage = errorData.error || errorData.message || `HTTP ${response.status}: ${response.statusText}`;
@@ -97,14 +65,6 @@ export const apiRequest = async (endpoint, options = {}) => {
       
       throw new Error(errorMessage);
     }
-    
-    // Check if response is JSON before trying to parse
-    if (!contentType || !contentType.includes('application/json')) {
-      const responseText = await response.text();
-      console.log('Non-JSON response received:', responseText.substring(0, 200));
-      throw new Error(`Expected JSON response but got ${contentType || 'unknown content type'}`);
-    }
-    
     return await response.json();
   } catch (error) {
     console.error('API request failed:', error);
@@ -114,22 +74,16 @@ export const apiRequest = async (endpoint, options = {}) => {
 
 // API request with authentication
 export const authenticatedRequest = async (endpoint, options = {}) => {
-  console.log('authenticatedRequest called with:', { endpoint, options });
-  
   // Try both token keys for compatibility
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
 
   // For development, if no token is found, use a mock token
   const authToken = token || (process.env.NODE_ENV === 'development' ? 'mock-dev-token' : null);
 
-  console.log('Auth token:', authToken);
-
   if (!authToken) {
     throw new Error('No authentication token found');
   }
 
-  console.log('Making authenticated request to:', endpoint);
-  
   return apiRequest(endpoint, {
     ...options,
     headers: {
