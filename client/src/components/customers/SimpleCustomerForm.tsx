@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   User, 
@@ -58,7 +58,7 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
   useEffect(() => {
     if (customer) {
       // Parse existing address if it exists
-      const addressParts = customer.address ? customer.address.split(',').map(part => part.trim()) : [];
+      const addressParts = customer.address ? customer.address.split(',').map((part: string) => part.trim()) : [];
       
       setFormData({
         name: customer.name || '',
