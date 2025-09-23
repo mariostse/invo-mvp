@@ -31,6 +31,14 @@ const fetchWithTimeout = (url, options = {}, timeoutMs = 10000) => {
 // Generic API request function
 export const apiRequest = async (endpoint, options = {}) => {
   const url = joinUrl(API_BASE, endpoint);
+  
+  console.log('API Request:', {
+    endpoint,
+    url,
+    method: options.method || 'GET',
+    headers: options.headers,
+    body: options.body
+  });
 
   const defaultOptions = {
     headers: {
@@ -49,6 +57,14 @@ export const apiRequest = async (endpoint, options = {}) => {
 
   try {
     let response = await fetchWithTimeout(url, defaultOptions);
+    
+    console.log('API Response:', {
+      url,
+      status: response.status,
+      statusText: response.statusText,
+      headers: Object.fromEntries(response.headers.entries())
+    });
+    
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       
