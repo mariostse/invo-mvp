@@ -67,8 +67,23 @@ export const apiRequest = async (endpoint, options = {}) => {
       headers: Object.fromEntries(response.headers.entries())
     });
     
+    // Check if response is HTML instead of JSON
+    const contentType = response.headers.get('content-type');
+    console.log('Response content-type:', contentType);
+    
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      // Try to get response text first to see what we're actually getting
+      const responseText = await response.text();
+      console.log('Error response text:', responseText);
+      
+      // Try to parse as JSON, but don't fail if it's not JSON
+      let errorData = {};
+      try {
+        errorData = JSON.parse(responseText);
+      } catch (parseError) {
+        console.log('Response is not JSON, treating as text error');
+        throw new Error(`HTTP ${response.status}: ${response.statusText} - ${responseText.substring(0, 100)}...`);
+      }
       
       // Handle validation errors from express-validator
       let errorMessage = errorData.error || errorData.message || `HTTP ${response.status}: ${response.statusText}`;
@@ -82,6 +97,14 @@ export const apiRequest = async (endpoint, options = {}) => {
       
       throw new Error(errorMessage);
     }
+    
+    // Check if response is JSON before trying to parse
+    if (!contentType || !contentType.includes('application/json')) {
+      const responseText = await response.text();
+      console.log('Non-JSON response received:', responseText.substring(0, 200));
+      throw new Error(`Expected JSON response but got ${contentType || 'unknown content type'}`);
+    }
+    
     return await response.json();
   } catch (error) {
     console.error('API request failed:', error);
