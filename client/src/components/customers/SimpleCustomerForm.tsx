@@ -26,7 +26,10 @@ interface FormData {
   
   // Step 2: Contact Details
   phone: string;
-  address: string;
+  streetAddress: string;
+  city: string;
+  postcode: string;
+  country: string;
   
   // Step 3: Additional Info
   notes: string;
@@ -41,12 +44,45 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
 }) => {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState<FormData>({
-    name: customer?.name || '',
-    email: customer?.email || '',
-    phone: customer?.phone || '',
-    address: customer?.address || '',
-    notes: customer?.notes || ''
+    name: '',
+    email: '',
+    phone: '',
+    streetAddress: '',
+    city: '',
+    postcode: '',
+    country: 'United States',
+    notes: ''
   });
+  
+  // Initialize form data when customer prop changes
+  useEffect(() => {
+    if (customer) {
+      // Parse existing address if it exists
+      const addressParts = customer.address ? customer.address.split(',').map(part => part.trim()) : [];
+      
+      setFormData({
+        name: customer.name || '',
+        email: customer.email || '',
+        phone: customer.phone || '',
+        streetAddress: addressParts[0] || '',
+        city: addressParts[1] || '',
+        postcode: addressParts[2] || '',
+        country: addressParts[3] || 'United States',
+        notes: customer.notes || ''
+      });
+    } else {
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        streetAddress: '',
+        city: '',
+        postcode: '',
+        country: 'United States',
+        notes: ''
+      });
+    }
+  }, [customer]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const steps = [
@@ -107,19 +143,19 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
         className="bg-card rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden border border-border"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-primary to-accent px-6 py-4 text-primary-foreground">
+        <div className="bg-card border-b border-border px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-xl font-semibold">
+              <h2 className="text-xl font-semibold text-foreground">
                 {customer ? 'Edit Customer' : 'Create New Customer'}
               </h2>
-              <p className="text-primary-foreground/80 text-sm mt-1">
+              <p className="text-muted-foreground text-sm mt-1">
                 Step {currentStep} of 3: {steps[currentStep - 1].title}
               </p>
             </div>
             <button
               onClick={onCancel}
-              className="text-primary-foreground hover:text-primary-foreground/80 transition-colors"
+              className="text-muted-foreground hover:text-foreground transition-colors p-2 rounded-lg hover:bg-muted"
             >
               <X className="w-6 h-6" />
             </button>
@@ -246,15 +282,66 @@ const SimpleCustomerForm: React.FC<SimpleCustomerFormProps> = ({
                       
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
-                          Address
+                          Street Address
                         </label>
-                        <textarea
-                          value={formData.address}
-                          onChange={(e) => handleInputChange('address', e.target.value)}
-                          rows={3}
-                          className="form-field resize-none"
-                          placeholder="Enter customer address"
+                        <input
+                          type="text"
+                          value={formData.streetAddress}
+                          onChange={(e) => handleInputChange('streetAddress', e.target.value)}
+                          className="form-field"
+                          placeholder="123 Main Street"
                         />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-foreground mb-2">
+                            City
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.city}
+                            onChange={(e) => handleInputChange('city', e.target.value)}
+                            className="form-field"
+                            placeholder="New York"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="block text-sm font-medium text-foreground mb-2">
+                            Postcode
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.postcode}
+                            onChange={(e) => handleInputChange('postcode', e.target.value)}
+                            className="form-field"
+                            placeholder="10001"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-medium text-foreground mb-2">
+                          Country
+                        </label>
+                        <select
+                          value={formData.country}
+                          onChange={(e) => handleInputChange('country', e.target.value)}
+                          className="form-field"
+                        >
+                          <option value="United States">United States</option>
+                          <option value="Canada">Canada</option>
+                          <option value="United Kingdom">United Kingdom</option>
+                          <option value="Germany">Germany</option>
+                          <option value="France">France</option>
+                          <option value="Australia">Australia</option>
+                          <option value="Japan">Japan</option>
+                          <option value="China">China</option>
+                          <option value="India">India</option>
+                          <option value="Brazil">Brazil</option>
+                          <option value="Other">Other</option>
+                        </select>
                       </div>
                     </div>
                   </div>

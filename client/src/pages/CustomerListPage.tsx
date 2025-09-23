@@ -138,7 +138,7 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
         name: formData.name,
         email: formData.email,
         phone: formData.phone || '',
-        address: formData.address || '',
+        address: `${formData.streetAddress || ''}, ${formData.city || ''}, ${formData.postcode || ''}, ${formData.country || ''}`.replace(/^,\s*/, '').replace(/,\s*$/, ''),
         notes: formData.notes || ''
       };
 
@@ -164,7 +164,7 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
         name: formData.name,
         email: formData.email,
         phone: formData.phone || '',
-        address: formData.address || '',
+        address: `${formData.streetAddress || ''}, ${formData.city || ''}, ${formData.postcode || ''}, ${formData.country || ''}`.replace(/^,\s*/, '').replace(/,\s*$/, ''),
         notes: formData.notes || ''
       };
 
