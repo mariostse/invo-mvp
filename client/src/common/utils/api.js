@@ -14,7 +14,9 @@ const joinUrl = (base, endpoint) => {
     e = e.replace(/^\/api/, ''); // drop one /api to avoid duplication
   }
   
-  return `${b}${e}`;
+  const result = `${b}${e}`;
+  console.log('joinUrl result:', { base: b, endpoint: e, result });
+  return result;
 };
 
 // Small fetch with timeout helper
@@ -89,16 +91,22 @@ export const apiRequest = async (endpoint, options = {}) => {
 
 // API request with authentication
 export const authenticatedRequest = async (endpoint, options = {}) => {
+  console.log('authenticatedRequest called with:', { endpoint, options });
+  
   // Try both token keys for compatibility
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
 
   // For development, if no token is found, use a mock token
   const authToken = token || (process.env.NODE_ENV === 'development' ? 'mock-dev-token' : null);
 
+  console.log('Auth token:', authToken);
+
   if (!authToken) {
     throw new Error('No authentication token found');
   }
 
+  console.log('Making authenticated request to:', endpoint);
+  
   return apiRequest(endpoint, {
     ...options,
     headers: {

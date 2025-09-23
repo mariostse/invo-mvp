@@ -133,6 +133,8 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
   // Handle customer actions
   const handleCreateCustomer = async (formData: any) => {
     try {
+      console.log('handleCreateCustomer called with:', formData);
+      
       // Transform simplified form data to match API expectations
       const customerData = {
         name: formData.name,
@@ -142,11 +144,14 @@ const CustomerListPage: React.FC<CustomerListPageProps> = ({ onCreateInvoice }) 
         notes: formData.notes || ''
       };
 
+      console.log('Sending customer data:', customerData);
+
       const newCustomer = await authenticatedRequest('/customers', {
         method: 'POST',
         body: customerData
       });
 
+      console.log('Customer created successfully:', newCustomer);
       setShowCreateModal(false);
       fetchCustomers();
     } catch (err) {
