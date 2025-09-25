@@ -141,20 +141,20 @@ Route::delete('/company/logo', [CompanyController::class, 'deleteLogo']);
 // Customer routes
 Route::get('/customers', [CustomerController::class, 'index']);
 Route::post('/customers', [CustomerController::class, 'store']);
+Route::post('/customers/simple/', [CustomerController::class, 'storeSimple']);
+
+// Debug route to test if API is reachable
+Route::post('/test', function () {
+    return response()->json(['message' => 'API is working', 'timestamp' => now()]);
+});
+Route::options('/customers', function () {
+    return response()->json(['message' => 'OK'], 200);
+});
 Route::get('/customers/{customer}', [CustomerController::class, 'show']);
 Route::put('/customers/{customer}', [CustomerController::class, 'update']);
 Route::delete('/customers/{customer}', [CustomerController::class, 'destroy']);
 
-// Invoice routes
-Route::get('/invoices', [InvoiceController::class, 'index']);
-Route::post('/invoices', [InvoiceController::class, 'store']);
-Route::get('/invoices/{invoice}', [InvoiceController::class, 'show']);
-Route::put('/invoices/{invoice}', [InvoiceController::class, 'update']);
-Route::delete('/invoices/{invoice}', [InvoiceController::class, 'destroy']);
-Route::get('/invoices/{invoice}/items', [InvoiceController::class, 'items']);
-Route::post('/invoices/{invoice}/items', [InvoiceController::class, 'storeItem']);
-Route::put('/invoices/{invoice}/items/{itemId}', [InvoiceController::class, 'updateItem']);
-Route::delete('/invoices/{invoice}/items/{itemId}', [InvoiceController::class, 'destroyItem']);
+// PDF Generation only - no invoice storage
 Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'generatePDF']);
 
 // PDF Generation Routes

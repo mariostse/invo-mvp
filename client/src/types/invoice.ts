@@ -4,6 +4,7 @@ export interface InvoiceItem {
   quantity: number;
   rate: number;
   amount: number;
+  notes?: string;
 }
 
 export interface Client {

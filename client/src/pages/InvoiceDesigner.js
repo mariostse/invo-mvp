@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
 import { 
-  Save, 
   Eye, 
   EyeOff, 
   Plus, 
@@ -225,7 +224,7 @@ const InvoiceDesignerContent = () => {
     notes: '',
     currency: companySettings?.defaultCurrency || 'USD',
     lineItems: [
-      { id: 1, description: 'Design Services', quantity: 1, rate: 0, tax: false, amount: 0, notes: '' }
+      { id: 1, description: 'Design Services', quantity: 1, rate: 0, taxRate: 0, amount: 0, notes: '' }
     ]
   });
 
@@ -235,15 +234,16 @@ const InvoiceDesignerContent = () => {
   const [mobileTab, setMobileTab] = useState('edit'); // edit or preview for mobile
   const [nextItemMode, setNextItemMode] = useState('hourly'); // controls mode for the next item to be added
   const [activeItemId, setActiveItemId] = useState(null); // tracks which item is active
-  const [saving, setSaving] = useState(false);
-  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [generatingPDF, setGeneratingPDF] = useState(false);
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
+  const [showJobCategoryDropdown, setShowJobCategoryDropdown] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
   const [showCustomOptions, setShowCustomOptions] = useState(false);
   const [showClientInfo, setShowClientInfo] = useState(true);
   const [showInvoiceDetails, setShowInvoiceDetails] = useState(true);
   const [showLineItems, setShowLineItems] = useState(true);
+  const [selectedJobCategory, setSelectedJobCategory] = useState('Website Development');
   const [customStyles, setCustomStyles] = useState({
     primaryColor: '#3B82F6',
     fontFamily: 'Inter',
@@ -298,11 +298,27 @@ const InvoiceDesignerContent = () => {
         if (response.ok) {
           const data = await response.json();
           if (data.success) {
+            console.log('Templates loaded from API:', data.templates);
             setAvailableTemplates(data.templates);
           }
+        } else {
+          // Fallback templates if API fails
+          setAvailableTemplates({
+            modern: { name: 'Modern', description: 'Clean and contemporary design' },
+            clean: { name: 'Clean Professional', description: 'Spacious and elegant design' }
+          });
         }
       } catch (error) {
         console.error('Failed to fetch templates:', error);
+        console.log('Using fallback templates:', {
+          modern: { name: 'Modern', description: 'Clean and contemporary design' },
+          clean: { name: 'Clean Professional', description: 'Spacious and elegant design' }
+        });
+        // Fallback templates if fetch fails
+        setAvailableTemplates({
+          modern: { name: 'Modern', description: 'Clean and contemporary design' },
+          clean: { name: 'Clean Professional', description: 'Spacious and elegant design' }
+        });
       }
     };
 
@@ -330,9 +346,32 @@ const InvoiceDesignerContent = () => {
     }
   }, [selectedTemplate]);
 
+  // Click outside handler to minimize expanded line items
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Check if click is outside the line items section
+      const lineItemsSection = document.querySelector('[data-line-items-section]');
+      if (lineItemsSection && !lineItemsSection.contains(event.target)) {
+        setActiveItemId(null);
+      }
+    };
+
+    // Add event listener when there's an active item
+    if (activeItemId) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    // Cleanup
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [activeItemId]);
+
   // Template navigation functions
   const getTemplateNames = () => {
-    return Object.keys(availableTemplates);
+    const names = Object.keys(availableTemplates);
+    console.log('Available template names:', names);
+    return names;
   };
 
   const getCurrentTemplateIndex = () => {
@@ -343,6 +382,8 @@ const InvoiceDesignerContent = () => {
   const navigateTemplate = (direction) => {
     const templateNames = getTemplateNames();
     const currentIndex = getCurrentTemplateIndex();
+    
+    console.log('Template navigation:', { direction, templateNames, currentIndex, selectedTemplate });
     
     if (direction === 'prev') {
       const prevIndex = currentIndex > 0 ? currentIndex - 1 : templateNames.length - 1;
@@ -386,10 +427,7 @@ const InvoiceDesignerContent = () => {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey)) {
-        if (e.key === 's') {
-          e.preventDefault();
-          handleSaveDraft();
-        } else if (e.key === 'Enter') {
+        if (e.key === 'Enter') {
           e.preventDefault();
           handleDownloadPDF();
         } else if (e.key === 'p') {
@@ -409,6 +447,9 @@ const InvoiceDesignerContent = () => {
       if (!event.target.closest('[data-currency-dropdown]')) {
         setShowCurrencyDropdown(false);
       }
+      if (!event.target.closest('[data-job-category-dropdown]')) {
+        setShowJobCategoryDropdown(false);
+      }
       if (!event.target.closest('[data-date-picker]')) {
         setShowDatePicker(false);
       }
@@ -422,8 +463,10 @@ const InvoiceDesignerContent = () => {
   const calculateTotals = () => {
     const subtotal = formData.lineItems.reduce((sum, item) => sum + item.amount, 0);
     const taxAmount = formData.lineItems
-      .filter(item => item.tax)
-      .reduce((sum, item) => sum + (item.amount * 0.1), 0); // 10% tax
+      .reduce((sum, item) => {
+        const itemTaxRate = item.taxRate || 0;
+        return sum + (item.amount * (itemTaxRate / 100));
+      }, 0);
     const total = subtotal + taxAmount;
     
     return { subtotal, taxAmount, total };
@@ -439,14 +482,13 @@ const InvoiceDesignerContent = () => {
         description: 'New Service', 
         quantity: 1, 
         rate: 0, 
-        tax: false, 
+        taxRate: 0, 
         amount: 0,
         notes: ''
       }]
     }));
     // Make the new item active
     setActiveItemId(newId);
-    setHasUnsavedChanges(true);
   };
 
   const removeLineItem = (id) => {
@@ -459,7 +501,6 @@ const InvoiceDesignerContent = () => {
       if (activeItemId === id) {
         setActiveItemId(null);
       }
-      setHasUnsavedChanges(true);
     }
   };
 
@@ -478,12 +519,11 @@ const InvoiceDesignerContent = () => {
         return item;
       })
     }));
-    setHasUnsavedChanges(true);
     
     // Clear line items validation errors when user starts typing
     if (validationErrors.lineItems || validationErrors.subtotal || validationErrors.total) {
       setValidationErrors(prev => ({
-        ...prev,
+      ...prev,
         lineItems: '',
         subtotal: '',
         total: ''
@@ -494,7 +534,6 @@ const InvoiceDesignerContent = () => {
   // Customer handlers
   const updateCustomerField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    setHasUnsavedChanges(true);
     
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
@@ -506,74 +545,6 @@ const InvoiceDesignerContent = () => {
   };
 
 
-  // Save draft functionality
-  const handleSaveDraft = async () => {
-    if (!formData.customerName || !formData.customerEmail) {
-      alert('Please enter customer name and email');
-      return;
-    }
-
-    setSaving(true);
-    try {
-      const totals = calculateTotals();
-      
-      // Validate line items before saving
-      const validLineItems = formData.lineItems.filter(item => 
-        item.description && item.description.trim() !== ''
-      );
-      
-      if (validLineItems.length === 0) {
-        alert('Please add at least one line item with a description');
-        return;
-      }
-
-      // Prepare data in the format expected by the backend
-      const invoiceData = {
-        customerId: formData.customerId ? parseInt(formData.customerId) : null,
-        customerName: formData.customerName.trim(),
-        customerEmail: formData.customerEmail.trim(),
-        customerPhone: formData.customerPhone?.trim() || '',
-        customerAddress: formData.customerAddress?.trim() || '',
-        customerCity: formData.customerCity?.trim() || '',
-        customerState: formData.customerState?.trim() || '',
-        customerZipCode: formData.customerZipCode?.trim() || '',
-        customerCountry: formData.customerCountry?.trim() || '',
-        templateId: 'default', // Use default template
-        dueDate: formData.dueDate,
-        notes: formData.notes && formData.notes.trim() !== '' ? formData.notes.trim() : '',
-        lineItems: validLineItems.map(item => ({
-          description: item.description.trim(),
-          quantity: item.quantity || 1,
-          rate: item.rate || 0,
-          amount: item.amount || 0,
-          tax: item.tax || false,
-          notes: item.notes || ''
-        })),
-        subtotal: totals.subtotal,
-        tax: totals.taxAmount,
-        total: totals.total,
-        status: 'draft' // Mark as draft
-      };
-
-      // Use the centralized API utility for better error handling
-      const { api } = await import('../common/utils/api');
-      const data = await api.post('/invoices', invoiceData);
-      
-      // API utility returns JSON directly on success
-      if (data && data.success) {
-        setHasUnsavedChanges(false);
-        alert('Draft saved successfully!');
-        navigate(`/invoices/${data.data.invoice.id}`);
-      } else {
-        throw new Error(data?.message || 'Failed to save draft');
-      }
-    } catch (error) {
-      console.error('Error saving draft:', error);
-      alert('Failed to save draft: ' + error.message);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   // Helper function to load scripts from CDN
   const loadScript = (src) => {
@@ -581,9 +552,9 @@ const InvoiceDesignerContent = () => {
       // Check if script is already loaded
       if (document.querySelector(`script[src="${src}"]`)) {
         resolve();
-        return;
-      }
-      
+      return;
+    }
+
       const script = document.createElement('script');
       script.src = src;
       script.onload = resolve;
@@ -646,11 +617,11 @@ const InvoiceDesignerContent = () => {
     }
     
     // 4. Description of goods/services validation
-    const validLineItems = formData.lineItems.filter(item => 
-      item.description && item.description.trim() !== ''
-    );
-    
-    if (validLineItems.length === 0) {
+      const validLineItems = formData.lineItems.filter(item => 
+        item.description && item.description.trim() !== ''
+      );
+      
+      if (validLineItems.length === 0) {
       errors.lineItems = 'At least one line item with description is required';
     }
     
@@ -696,10 +667,10 @@ const InvoiceDesignerContent = () => {
     
     // If there are validation errors, don't proceed
     if (Object.keys(errors).length > 0) {
-      return;
-    }
+        return;
+      }
 
-    setSaving(true);
+    setGeneratingPDF(true);
     try {
       // Prepare invoice data for backend PDF generation
       const invoiceData = {
@@ -799,12 +770,11 @@ const InvoiceDesignerContent = () => {
       document.body.removeChild(a);
 
       console.log('PDF downloaded successfully');
-      setHasUnsavedChanges(false);
     } catch (error) {
       console.error('Error generating PDF:', error);
       alert('Failed to generate PDF: ' + error.message);
     } finally {
-      setSaving(false);
+      setGeneratingPDF(false);
     }
   };
 
@@ -814,7 +784,6 @@ const InvoiceDesignerContent = () => {
       ...prev,
       [key]: value
     }));
-    setHasUnsavedChanges(true);
   };
 
   const handleLogoUpload = (event) => {
@@ -835,7 +804,6 @@ const InvoiceDesignerContent = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         setUploadedLogo(e.target.result);
-        setHasUnsavedChanges(true);
       };
       reader.readAsDataURL(file);
     }
@@ -843,7 +811,6 @@ const InvoiceDesignerContent = () => {
 
   const removeUploadedLogo = () => {
     setUploadedLogo(null);
-    setHasUnsavedChanges(true);
   };
 
   // Helper function to convert hex to RGBA
@@ -857,13 +824,11 @@ const InvoiceDesignerContent = () => {
   // Update currency
   const updateCurrency = (newCurrency) => {
     setFormData(prev => ({ ...prev, currency: newCurrency }));
-    setHasUnsavedChanges(true);
   };
 
   const handleDateSelect = (date) => {
     setFormData(prev => ({ ...prev, dueDate: date }));
     setShowDatePicker(false);
-    setHasUnsavedChanges(true);
   };
 
 
@@ -872,8 +837,79 @@ const InvoiceDesignerContent = () => {
     return formatDate(dateString, 'display');
   };
 
-  // Common work item templates for quick addition
-  const workItemTemplates = [
+  // Job categories and their common work item templates
+  const jobTemplates = {
+    'Website Development': [
+      { description: 'Frontend Development', rate: 85, quantity: 1 },
+      { description: 'Backend Development', rate: 90, quantity: 1 },
+      { description: 'Database Setup', rate: 75, quantity: 1 },
+      { description: 'Responsive Design', rate: 80, quantity: 1 },
+      { description: 'API Integration', rate: 95, quantity: 1 },
+      { description: 'Testing & QA', rate: 70, quantity: 1 },
+      { description: 'Website Maintenance', rate: 60, quantity: 1 },
+      { description: 'Performance Optimization', rate: 100, quantity: 1 }
+    ],
+    'Digital Marketing & SEO': [
+      { description: 'SEO Audit', rate: 120, quantity: 1 },
+      { description: 'Keyword Research', rate: 80, quantity: 1 },
+      { description: 'Content Optimization', rate: 75, quantity: 1 },
+      { description: 'Link Building Campaign', rate: 100, quantity: 1 },
+      { description: 'Google Ads Management', rate: 150, quantity: 1 },
+      { description: 'Analytics Setup', rate: 90, quantity: 1 },
+      { description: 'Social Media Marketing', rate: 85, quantity: 1 },
+      { description: 'Marketing Strategy', rate: 200, quantity: 1 }
+    ],
+    'Graphic Design': [
+      { description: 'Logo Design', rate: 300, quantity: 1 },
+      { description: 'Brand Identity Package', rate: 800, quantity: 1 },
+      { description: 'Business Card Design', rate: 150, quantity: 1 },
+      { description: 'Brochure Design', rate: 250, quantity: 1 },
+      { description: 'Social Media Graphics', rate: 100, quantity: 1 },
+      { description: 'Web Graphics', rate: 120, quantity: 1 },
+      { description: 'Print Design', rate: 180, quantity: 1 },
+      { description: 'Illustration', rate: 200, quantity: 1 }
+    ],
+    'Content Writing & Copywriting': [
+      { description: 'Blog Article Writing', rate: 80, quantity: 1 },
+      { description: 'Website Copywriting', rate: 100, quantity: 1 },
+      { description: 'Product Descriptions', rate: 60, quantity: 1 },
+      { description: 'Email Marketing Copy', rate: 90, quantity: 1 },
+      { description: 'Social Media Content', rate: 70, quantity: 1 },
+      { description: 'Sales Page Copy', rate: 150, quantity: 1 },
+      { description: 'Content Strategy', rate: 120, quantity: 1 },
+      { description: 'Editing & Proofreading', rate: 50, quantity: 1 }
+    ],
+    'Virtual Assistant': [
+      { description: 'Administrative Tasks', rate: 25, quantity: 1 },
+      { description: 'Email Management', rate: 20, quantity: 1 },
+      { description: 'Calendar Management', rate: 22, quantity: 1 },
+      { description: 'Data Entry', rate: 18, quantity: 1 },
+      { description: 'Research Tasks', rate: 30, quantity: 1 },
+      { description: 'Customer Support', rate: 28, quantity: 1 },
+      { description: 'Project Management', rate: 35, quantity: 1 },
+      { description: 'Document Preparation', rate: 25, quantity: 1 }
+    ],
+    'Social Media Management': [
+      { description: 'Content Creation', rate: 80, quantity: 1 },
+      { description: 'Social Media Strategy', rate: 150, quantity: 1 },
+      { description: 'Community Management', rate: 60, quantity: 1 },
+      { description: 'Social Media Analytics', rate: 90, quantity: 1 },
+      { description: 'Paid Social Campaigns', rate: 120, quantity: 1 },
+      { description: 'Influencer Outreach', rate: 100, quantity: 1 },
+      { description: 'Content Calendar', rate: 70, quantity: 1 },
+      { description: 'Brand Monitoring', rate: 65, quantity: 1 }
+    ],
+    'Mobile App Development': [
+      { description: 'iOS App Development', rate: 120, quantity: 1 },
+      { description: 'Android App Development', rate: 115, quantity: 1 },
+      { description: 'Cross-Platform Development', rate: 110, quantity: 1 },
+      { description: 'App UI/UX Design', rate: 95, quantity: 1 },
+      { description: 'Backend API Development', rate: 100, quantity: 1 },
+      { description: 'App Testing', rate: 80, quantity: 1 },
+      { description: 'App Store Optimization', rate: 90, quantity: 1 },
+      { description: 'App Maintenance', rate: 75, quantity: 1 }
+    ],
+    'UI/UX Design': [
     { description: 'UX Research & Analysis', rate: 85, quantity: 1 },
     { description: 'Wireframing & Prototyping', rate: 75, quantity: 1 },
     { description: 'UI Design & Mockups', rate: 80, quantity: 1 },
@@ -882,7 +918,81 @@ const InvoiceDesignerContent = () => {
     { description: 'Responsive Design', rate: 85, quantity: 1 },
     { description: 'Design Review & Iteration', rate: 70, quantity: 1 },
     { description: 'Client Consultation', rate: 100, quantity: 1 }
-  ];
+    ],
+    'Data Entry & Analysis': [
+      { description: 'Data Entry', rate: 20, quantity: 1 },
+      { description: 'Data Cleaning', rate: 35, quantity: 1 },
+      { description: 'Data Analysis', rate: 60, quantity: 1 },
+      { description: 'Report Generation', rate: 50, quantity: 1 },
+      { description: 'Database Management', rate: 45, quantity: 1 },
+      { description: 'Excel/Spreadsheet Work', rate: 30, quantity: 1 },
+      { description: 'Data Visualization', rate: 70, quantity: 1 },
+      { description: 'Statistical Analysis', rate: 80, quantity: 1 }
+    ],
+    'Video Editing & Production': [
+      { description: 'Video Editing', rate: 75, quantity: 1 },
+      { description: 'Motion Graphics', rate: 90, quantity: 1 },
+      { description: 'Color Correction', rate: 60, quantity: 1 },
+      { description: 'Audio Editing', rate: 50, quantity: 1 },
+      { description: 'Video Production', rate: 150, quantity: 1 },
+      { description: 'Animation', rate: 120, quantity: 1 },
+      { description: 'Video Optimization', rate: 40, quantity: 1 },
+      { description: 'Thumbnail Design', rate: 35, quantity: 1 }
+    ],
+    'Bookkeeping & Accounting': [
+      { description: 'Bookkeeping Services', rate: 40, quantity: 1 },
+      { description: 'Financial Reporting', rate: 80, quantity: 1 },
+      { description: 'Tax Preparation', rate: 100, quantity: 1 },
+      { description: 'Payroll Processing', rate: 50, quantity: 1 },
+      { description: 'Accounts Payable/Receivable', rate: 45, quantity: 1 },
+      { description: 'Budget Planning', rate: 90, quantity: 1 },
+      { description: 'Financial Analysis', rate: 120, quantity: 1 },
+      { description: 'QuickBooks Setup', rate: 75, quantity: 1 }
+    ],
+    'Translation Services': [
+      { description: 'Document Translation', rate: 0.15, quantity: 1 },
+      { description: 'Website Translation', rate: 0.20, quantity: 1 },
+      { description: 'Technical Translation', rate: 0.25, quantity: 1 },
+      { description: 'Legal Translation', rate: 0.30, quantity: 1 },
+      { description: 'Medical Translation', rate: 0.35, quantity: 1 },
+      { description: 'Proofreading & Editing', rate: 0.10, quantity: 1 },
+      { description: 'Localization Services', rate: 0.22, quantity: 1 },
+      { description: 'Interpretation Services', rate: 80, quantity: 1 }
+    ],
+    'Customer Service Support': [
+      { description: 'Live Chat Support', rate: 18, quantity: 1 },
+      { description: 'Email Support', rate: 20, quantity: 1 },
+      { description: 'Phone Support', rate: 25, quantity: 1 },
+      { description: 'Ticket Management', rate: 22, quantity: 1 },
+      { description: 'Customer Onboarding', rate: 35, quantity: 1 },
+      { description: 'Technical Support', rate: 40, quantity: 1 },
+      { description: 'Order Processing', rate: 20, quantity: 1 },
+      { description: 'Returns & Refunds', rate: 25, quantity: 1 }
+    ],
+    'Email Marketing': [
+      { description: 'Email Campaign Setup', rate: 80, quantity: 1 },
+      { description: 'Email Template Design', rate: 100, quantity: 1 },
+      { description: 'List Management', rate: 50, quantity: 1 },
+      { description: 'A/B Testing', rate: 70, quantity: 1 },
+      { description: 'Email Automation', rate: 120, quantity: 1 },
+      { description: 'Newsletter Creation', rate: 60, quantity: 1 },
+      { description: 'Email Analytics', rate: 65, quantity: 1 },
+      { description: 'Deliverability Optimization', rate: 90, quantity: 1 }
+    ],
+    'Legal Consulting': [
+      { description: 'Legal Consultation', rate: 300, quantity: 1 },
+      { description: 'Contract Review', rate: 250, quantity: 1 },
+      { description: 'Document Drafting', rate: 200, quantity: 1 },
+      { description: 'Legal Research', rate: 150, quantity: 1 },
+      { description: 'Compliance Review', rate: 280, quantity: 1 },
+      { description: 'Intellectual Property', rate: 350, quantity: 1 },
+      { description: 'Business Formation', rate: 400, quantity: 1 },
+      { description: 'Legal Analysis', rate: 180, quantity: 1 }
+    ]
+  };
+
+  // Get current work item templates based on selected job category
+  const workItemTemplates = jobTemplates[selectedJobCategory] || jobTemplates['Website Development'];
 
   // Add template item
   const addTemplateItem = (template) => {
@@ -894,7 +1004,7 @@ const InvoiceDesignerContent = () => {
         description: template.description, 
         quantity: template.quantity, 
         rate: template.rate, 
-        tax: false, 
+        taxRate: 0, 
         amount: template.quantity * template.rate,
         notes: ''
       }]
@@ -916,10 +1026,10 @@ const InvoiceDesignerContent = () => {
         phone: formData.customerPhone || '',
         address: {
           street: formData.customerAddress || '',
-          city: formData.customerCity || '',
-          state: formData.customerState || '',
-          zipCode: formData.customerZipCode || '',
-          country: formData.customerCountry || ''
+        city: formData.customerCity || '',
+        state: formData.customerState || '',
+        zipCode: formData.customerZipCode || '',
+        country: formData.customerCountry || ''
         }
       },
       items: formData.lineItems.map(item => ({
@@ -950,10 +1060,182 @@ const InvoiceDesignerContent = () => {
   if (settingsLoading) {
     return (
       <Layout>
-        <div className="min-h-screen bg-[#0E141B] text-white flex items-center justify-center">
-          <div className="text-center">
-            <div className={`animate-spin rounded-full h-12 w-12 border-b-2 mx-auto mb-4 ${isDark ? 'border-[#96ff01]' : 'border-[#4c730f]'}`}></div>
-            <p className="text-neutral-300">Loading...</p>
+        <div className="min-h-screen flex flex-col">
+          {/* Header Skeleton */}
+          <div className="mb-3 mt-8">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-4 ml-8">
+                <div className="flex items-center">
+                  <div className="h-8 w-48 bg-muted rounded animate-pulse"></div>
+                  <div className="h-5 w-24 bg-muted rounded ml-4 animate-pulse"></div>
+                </div>
+              </div>
+              <div className="flex items-center space-x-4">
+                <div className="h-8 w-16 bg-muted rounded animate-pulse"></div>
+                <div className="h-8 w-20 bg-muted rounded animate-pulse"></div>
+                <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
+                <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
+                <div className="h-8 w-32 bg-muted rounded animate-pulse"></div>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Content Skeleton */}
+          <div className="flex-1 flex overflow-visible mt-2">
+            {/* Left Panel Skeleton */}
+            <div className="w-1/2 overflow-y-auto">
+              <div className="p-8">
+                <div className="space-y-6">
+                  {/* Custom Options Skeleton */}
+                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="w-5 h-5 bg-muted rounded"></div>
+                      <div className="h-6 w-48 bg-muted rounded"></div>
+                    </div>
+                  </div>
+
+                  {/* Client Information Skeleton */}
+                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="w-5 h-5 bg-muted rounded"></div>
+                      <div className="h-6 w-40 bg-muted rounded"></div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="h-4 w-20 bg-muted rounded mb-2"></div>
+                        <div className="h-10 bg-muted rounded"></div>
+                      </div>
+                      <div>
+                        <div className="h-4 w-16 bg-muted rounded mb-2"></div>
+                        <div className="h-10 bg-muted rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Invoice Details Skeleton */}
+                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="w-5 h-5 bg-muted rounded"></div>
+                      <div className="h-6 w-36 bg-muted rounded"></div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <div className="h-4 w-24 bg-muted rounded mb-2"></div>
+                        <div className="h-10 bg-muted rounded"></div>
+                      </div>
+                      <div>
+                        <div className="h-4 w-20 bg-muted rounded mb-2"></div>
+                        <div className="h-10 bg-muted rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Line Items Skeleton */}
+                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
+                    <div className="flex items-center space-x-3 mb-4">
+                      <div className="w-5 h-5 bg-muted rounded"></div>
+                      <div className="h-6 w-28 bg-muted rounded"></div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="h-4 w-40 bg-muted rounded"></div>
+                        <div className="h-8 w-32 bg-muted rounded"></div>
+                      </div>
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                          <div key={i} className="h-8 w-24 bg-muted rounded"></div>
+                        ))}
+                      </div>
+                      <div className="space-y-2">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                          <div key={i} className="grid grid-cols-12 gap-2">
+                            <div className="col-span-5 h-10 bg-muted rounded"></div>
+                            <div className="col-span-2 h-10 bg-muted rounded"></div>
+                            <div className="col-span-2 h-10 bg-muted rounded"></div>
+                            <div className="col-span-2 h-10 bg-muted rounded"></div>
+                            <div className="col-span-1 h-10 bg-muted rounded"></div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Panel Skeleton - Live Preview */}
+            <div className="w-1/2 overflow-y-auto pt-8">
+              <div className="p-4">
+                {/* Preview Header Skeleton */}
+                <div className="flex items-center justify-between mb-6 animate-pulse">
+                  <div className="h-6 w-32 bg-muted rounded"></div>
+                  <div className="flex items-center space-x-2">
+                    <div className="h-8 w-24 bg-muted rounded"></div>
+                    <div className="flex space-x-1">
+                      <div className="h-8 w-8 bg-muted rounded"></div>
+                      <div className="h-8 w-8 bg-muted rounded"></div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Invoice Preview Skeleton */}
+                <div className="bg-white border border-border rounded-lg shadow-lg p-8 animate-pulse">
+                  {/* Header */}
+                  <div className="flex justify-between items-start mb-8">
+                    <div className="space-y-2">
+                      <div className="h-6 w-32 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-24 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-28 bg-gray-300 rounded"></div>
+                    </div>
+                    <div className="text-right space-y-2">
+                      <div className="h-8 w-24 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-20 bg-gray-300 rounded"></div>
+                    </div>
+                  </div>
+
+                  {/* Client Details */}
+                  <div className="mb-8 space-y-2">
+                    <div className="h-5 w-16 bg-gray-300 rounded"></div>
+                    <div className="h-4 w-32 bg-gray-300 rounded"></div>
+                    <div className="h-4 w-28 bg-gray-300 rounded"></div>
+                  </div>
+
+                  {/* Line Items Table */}
+                  <div className="mb-8">
+                    <div className="grid grid-cols-4 gap-4 mb-4">
+                      <div className="h-4 w-20 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-12 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-16 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-16 bg-gray-300 rounded"></div>
+                    </div>
+                    {Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="grid grid-cols-4 gap-4 mb-2">
+                        <div className="h-4 w-full bg-gray-300 rounded"></div>
+                        <div className="h-4 w-8 bg-gray-300 rounded"></div>
+                        <div className="h-4 w-12 bg-gray-300 rounded"></div>
+                        <div className="h-4 w-16 bg-gray-300 rounded"></div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Totals */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <div className="h-4 w-16 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-20 bg-gray-300 rounded"></div>
+                    </div>
+                    <div className="flex justify-between">
+                      <div className="h-4 w-12 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-16 bg-gray-300 rounded"></div>
+                    </div>
+                    <div className="flex justify-between border-t pt-2">
+                      <div className="h-6 w-16 bg-gray-300 rounded"></div>
+                      <div className="h-6 w-24 bg-gray-300 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </Layout>
@@ -964,50 +1246,20 @@ const InvoiceDesignerContent = () => {
     <Layout>
       <div className="min-h-screen flex flex-col">
         {/* Page Header */}
-        <div className="mb-6">
+        <div className="mb-3 mt-8">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div>
+            <div className="flex items-center space-x-4 ml-8">
+              <div className="flex items-center">
                 <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
-                <p className="text-sm text-muted-foreground">{previewInvoiceTag}</p>
+                <p className="text-sm text-muted-foreground ml-4">{previewInvoiceTag}</p>
               </div>
             </div>
             
             {/* Right Side Controls */}
             <div className="flex items-center space-x-4">
-              {/* Business Information Warning */}
-              {!settingsLoading && !settingsComplete && (
-                <div className="flex items-center space-x-3 bg-warning/10 border border-warning/20 rounded-lg px-4 py-2">
-                  <AlertCircle className="w-5 h-5 text-warning flex-shrink-0" />
-                  <div className="flex flex-col">
-                    <span className="text-sm font-medium text-warning">Business Information Required</span>
-                    <span className="text-xs text-warning/80">Complete your company details in Account Settings</span>
-                  </div>
-                  <button
-                    onClick={() => navigate('/account?tab=company')}
-                    className="btn btn-outline btn-sm text-warning border-warning hover:bg-warning hover:text-black focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 flex-shrink-0"
-                    style={{ outline: 'none', boxShadow: 'none' }}
-                  >
-                    <Settings className="w-4 h-4 mr-1" />
-                    Complete Setup
-                  </button>
-                </div>
-              )}
+              {/* Business Information Warning removed for MVP */}
 
-              {/* Save Status */}
-              {hasUnsavedChanges && (
-                <div className="flex items-center space-x-2 text-warning">
-                  <div className="w-2 h-2 bg-warning rounded-full"></div>
-                    <span className="text-sm">Unsaved changes</span>
-                  </div>
-              )}
               
-              {!hasUnsavedChanges && !saving && (
-                  <div className="flex items-center space-x-2 text-primary">
-                    <CheckCircle className="w-4 h-4" />
-                    <span className="text-sm">Saved</span>
-                  </div>
-                )}
               
               {/* Currency Selector */}
               <div className="relative" data-currency-dropdown>
@@ -1061,31 +1313,22 @@ const InvoiceDesignerContent = () => {
 
               {/* Action Buttons */}
               <div className="flex items-center space-x-2">
-                <button
-                  onClick={handleSaveDraft}
-                  disabled={saving}
-                  className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
-                  style={{ outline: 'none', boxShadow: 'none' }}
-                  title="Save Draft"
-                >
-                  <Save className="w-4 h-4" />
-                </button>
                 
                 <button
                   onClick={handleDownloadPDF}
-                  disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                  disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
                   className={`btn btn-sm ${
                     !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
                       ? 'btn-outline opacity-50 cursor-not-allowed'
                       : 'btn-primary'
                   }`}
                 >
-                  {saving ? (
+                  {generatingPDF ? (
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   ) : (
                     <Download className="w-4 h-4 mr-2" />
                   )}
-                  {saving ? 'Generating PDF...' : 'Download PDF'}
+                  {generatingPDF ? 'Generating PDF...' : 'Download PDF'}
                 </button>
               </div>
             </div>
@@ -1118,14 +1361,13 @@ const InvoiceDesignerContent = () => {
           </div>
         )}
 
-
         {/* Main Content Area */}
-        <div className="flex-1 flex overflow-visible">
+        <div className="flex-1 flex overflow-visible mt-2">
           {viewMode === 'desktop' ? (
             /* Desktop Split Screen Layout */
             <>
               {/* Left Panel - Form Editor */}
-              <div className={`${showPreview ? 'w-1/2' : 'w-full'} border-r border-border overflow-y-auto transition-all duration-300`}>
+              <div className={`${showPreview ? 'w-1/2' : 'w-full'} overflow-y-auto transition-all duration-300`}>
                 <div className="p-8">
                   {/* Form Content */}
           <div className="space-y-6">
@@ -1334,23 +1576,23 @@ const InvoiceDesignerContent = () => {
                 )}
               </AnimatePresence>
             </motion.div>
-
+            
             {/* Customer Selection */}
 
           {/* Client Information */}
-          <motion.div 
-            className="bg-card border border-border rounded-xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-          >
+            <motion.div 
+              className="bg-card border border-border rounded-xl"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+            >
               <div 
                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
                 onClick={() => setShowClientInfo(!showClientInfo)}
               >
                 <div className="flex items-center space-x-3">
-                  <User className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
+                <User className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                 </div>
                 {showClientInfo ? (
                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
@@ -1368,7 +1610,7 @@ const InvoiceDesignerContent = () => {
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
                     className="overflow-hidden"
                   >
-                    <div className="p-6 pt-0">
+              <div className="p-6 pt-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
@@ -1491,7 +1733,7 @@ const InvoiceDesignerContent = () => {
                     />
                   </div>
                 </div>
-                    </div>
+              </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1511,8 +1753,8 @@ const InvoiceDesignerContent = () => {
                 onClick={() => setShowInvoiceDetails(!showInvoiceDetails)}
               >
                 <div className="flex items-center space-x-3">
-                  <FileText className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+                <FileText className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
                 </div>
                 {showInvoiceDetails ? (
                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
@@ -1530,7 +1772,7 @@ const InvoiceDesignerContent = () => {
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
                     className="overflow-visible"
                   >
-                    <div className="p-6 pt-0">
+              <div className="p-6 pt-0">
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -1587,7 +1829,7 @@ const InvoiceDesignerContent = () => {
                   />
                 </div>
               </div>
-                    </div>
+              </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1605,8 +1847,8 @@ const InvoiceDesignerContent = () => {
                  onClick={() => setShowLineItems(!showLineItems)}
                >
                  <div className="flex items-center space-x-3">
-                   <ShoppingCart className="w-5 h-5 text-primary" />
-                   <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+                 <ShoppingCart className="w-5 h-5 text-primary" />
+                 <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
                  </div>
                  {showLineItems ? (
                    <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
@@ -1624,11 +1866,51 @@ const InvoiceDesignerContent = () => {
                      transition={{ duration: 0.3, ease: 'easeInOut' }}
                      className="overflow-hidden"
                    >
-                     <div className="p-6 pt-0">
+               <div className="p-6 pt-0">
 
                {/* Quick Add Templates */}
                <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
-                 <div className="text-sm font-medium text-foreground mb-2">Quick Add Common Items:</div>
+                 <div className="flex items-center justify-between mb-3">
+                   <div className="text-sm font-medium text-foreground">Quick Add Common Items:</div>
+                   <div className="relative" data-job-category-dropdown>
+                     <button
+                       onClick={() => setShowJobCategoryDropdown(!showJobCategoryDropdown)}
+                       className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
+                       style={{ outline: 'none', boxShadow: 'none' }}
+                     >
+                       <span className="text-xs">{selectedJobCategory}</span>
+                       <ChevronDown className="w-3 h-3" />
+                     </button>
+                     
+                     <AnimatePresence>
+                       {showJobCategoryDropdown && (
+                         <motion.div
+                           initial={{ opacity: 0, y: -10 }}
+                           animate={{ opacity: 1, y: 0 }}
+                           exit={{ opacity: 0, y: -10 }}
+                           transition={{ duration: 0.2 }}
+                           className="absolute top-full right-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[200px] max-h-[300px] overflow-y-auto"
+                         >
+                           {Object.keys(jobTemplates).map((category) => (
+                             <button
+                               key={category}
+                               onClick={() => {
+                                 setSelectedJobCategory(category);
+                                 setShowJobCategoryDropdown(false);
+                               }}
+                               className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                                 selectedJobCategory === category ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                               }`}
+                               style={{ backgroundColor: selectedJobCategory === category ? undefined : 'var(--input)' }}
+                             >
+                               {category}
+                             </button>
+                           ))}
+                         </motion.div>
+                       )}
+                     </AnimatePresence>
+                   </div>
+                 </div>
                  <div className="flex flex-wrap gap-2" role="group" aria-label="Quick add common work items">
                    {workItemTemplates.map((template, index) => (
                      <button
@@ -1645,14 +1927,23 @@ const InvoiceDesignerContent = () => {
                </div>
                
                {/* Line Items Table */}
-               <div className="space-y-3">
+               <div 
+                 className="space-y-3"
+                 data-line-items-section
+                 onClick={(e) => {
+                   // If clicking on the container itself (not on child elements), minimize any expanded items
+                   if (e.target === e.currentTarget) {
+                     setActiveItemId(null);
+                   }
+                 }}
+               >
                  {/* Table Header */}
                  <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
                    <div className="col-span-5">Description</div>
-                   <div className="col-span-2">Hours</div>
+                   <div className="col-span-2">Quantity</div>
                    <div className="col-span-2">Rate/Price</div>
-                   <div className="col-span-2">Amount</div>
-                   <div className="col-span-1">Tax</div>
+                   <div className="col-span-2">Tax</div>
+                   <div className="col-span-1"></div>
                  </div>
 
                  {/* Line Items */}
@@ -1670,9 +1961,9 @@ const InvoiceDesignerContent = () => {
                          transition: { duration: 0.2 }
                        }}
                        transition={{ duration: 0.2 }}
-                       className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
-                         activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover pt-4 pb-1 px-4'
-                       }`}
+                        className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
+                          activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover border-2 border-transparent  pt-4 pb-1 px-4'
+                        }`}
                        onClick={() => setActiveItemId(item.id)}
                      >
                      {/* Description */}
@@ -1698,7 +1989,7 @@ const InvoiceDesignerContent = () => {
                          placeholder="Qty"
                          value={item.quantity}
                          onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                          style={{ backgroundColor: 'var(--input)' }}
                        />
                      </div>
@@ -1712,28 +2003,30 @@ const InvoiceDesignerContent = () => {
                          placeholder="Rate"
                          value={item.rate}
                          onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                          style={{ backgroundColor: 'var(--input)' }}
                        />
                      </div>
 
-                     {/* Amount */}
-                     <div className="col-span-2">
-                       <div className="px-3 py-2 text-sm text-primary font-medium bg-secondary rounded-lg">
-                         {getCurrencySymbol(formData.currency)}{item.amount.toFixed(2)}
-                       </div>
+                     {/* Tax */}
+                     <div className="relative col-span-2">
+                       <input
+                         type="number"
+                         min="0"
+                         max="100"
+                         step="0.1"
+                         placeholder="Tax"
+                         value={item.taxRate || ''}
+                         onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
+                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                         style={{ backgroundColor: 'var(--input)' }}
+                         title="Tax rate percentage"
+                       />
+                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-lime-500 font-medium pointer-events-none">%</span>
                      </div>
 
-                     {/* Tax & Actions */}
-                     <div className="col-span-1 flex flex-col items-center space-y-2">
-                       <input
-                         type="checkbox"
-                         checked={item.tax}
-                         onChange={(e) => updateLineItem(item.id, 'tax', e.target.checked)}
-                         className="rounded border-border bg-secondary text-primary focus:ring-primary focus:ring-offset-0"
-                         title="Apply tax to this item"
-                       />
-
+                     {/* Actions */}
+                     <div className="col-span-1 flex justify-center">
                        {formData.lineItems.length > 1 && (
                          <button
                            type="button"
@@ -1771,20 +2064,20 @@ const InvoiceDesignerContent = () => {
                            </div>
                            
                            <div className="flex items-center justify-between">
-                             <div className="text-xs text-muted-foreground">
+                             <div className="text-sm text-primary font-medium">
                                Amount: {getCurrencySymbol(formData.currency)}{(item.quantity * item.rate).toFixed(2)}
-                             </div>
-                             <button
-                               type="button"
-                               onClick={(e) => {
-                                 e.stopPropagation();
-                                 addLineItem();
-                               }}
-                               className="btn btn-primary btn-sm flex items-center space-x-2"
-                             >
-                               <Plus className="h-4 w-4" />
-                               <span>Add Item</span>
-                             </button>
+                           </div>
+                           <button
+                             type="button"
+                             onClick={(e) => {
+                               e.stopPropagation();
+                               addLineItem();
+                             }}
+                             className="btn btn-primary btn-sm flex items-center space-x-2"
+                           >
+                             <Plus className="h-4 w-4" />
+                             <span>Add Item</span>
+                           </button>
                            </div>
                          </div>
                        </motion.div>
@@ -1821,7 +2114,7 @@ const InvoiceDesignerContent = () => {
                    </div>
                  )}
                </div>
-                     </div>
+               </div>
                    </motion.div>
                  )}
                </AnimatePresence>
@@ -1839,7 +2132,7 @@ const InvoiceDesignerContent = () => {
                     animate={{ width: '50%', opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className="h-full overflow-y-auto rounded-xl"
+                    className="h-full overflow-y-auto rounded-xl pt-8"
                   >
                     
                     <InvoiceLivePreview
@@ -1876,15 +2169,15 @@ const InvoiceDesignerContent = () => {
                         onClick={() => setShowClientInfo(!showClientInfo)}
                       >
                         <div className="flex items-center space-x-3">
-                          <User className="w-5 h-5 text-primary" />
-                          <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
+                        <User className="w-5 h-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                         </div>
                         {showClientInfo ? (
                           <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
                         ) : (
                           <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
                         )}
-                      </div>
+                    </div>
                       
                       <AnimatePresence>
                         {showClientInfo && (
@@ -1895,7 +2188,7 @@ const InvoiceDesignerContent = () => {
                             transition={{ duration: 0.3, ease: 'easeInOut' }}
                             className="overflow-hidden"
                           >
-                            <div className="p-6 pt-0">
+                      <div className="p-6 pt-0">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                             <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
@@ -1993,7 +2286,7 @@ const InvoiceDesignerContent = () => {
                             />
                     </div>
                     </div>
-                            </div>
+                      </div>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -2011,8 +2304,8 @@ const InvoiceDesignerContent = () => {
                         onClick={() => setShowInvoiceDetails(!showInvoiceDetails)}
                       >
                         <div className="flex items-center space-x-3">
-                          <FileText className="w-5 h-5 text-primary" />
-                          <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
+                        <FileText className="w-5 h-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
                         </div>
                         {showInvoiceDetails ? (
                           <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
@@ -2030,7 +2323,7 @@ const InvoiceDesignerContent = () => {
                             transition={{ duration: 0.3, ease: 'easeInOut' }}
                             className="overflow-visible"
                           >
-                            <div className="p-6 pt-0">
+                      <div className="p-6 pt-0">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
                             <label className="text-sm font-medium text-foreground mb-2 block">Due Date</label>
@@ -2053,7 +2346,7 @@ const InvoiceDesignerContent = () => {
                                     exit={{ opacity: 0, y: -8 }}
                                     transition={{ duration: 0.2, ease: 'easeInOut' }}
                                     className="absolute z-[99999] mt-1 bg-card border border-border rounded-lg shadow-lg p-4 min-w-[280px]"
-                                    style={{
+                        style={{
                                       top: '100%',
                                       left: '0',
                                       right: 'auto'
@@ -2081,7 +2374,7 @@ const InvoiceDesignerContent = () => {
                             />
                 </div>
               </div>
-                            </div>
+                      </div>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -2099,8 +2392,8 @@ const InvoiceDesignerContent = () => {
                         onClick={() => setShowLineItems(!showLineItems)}
                       >
                         <div className="flex items-center space-x-3">
-                          <ShoppingCart className="w-5 h-5 text-primary" />
-                          <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
+                        <ShoppingCart className="w-5 h-5 text-primary" />
+                        <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
                         </div>
                         {showLineItems ? (
                           <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
@@ -2118,10 +2411,50 @@ const InvoiceDesignerContent = () => {
                             transition={{ duration: 0.3, ease: 'easeInOut' }}
                             className="overflow-hidden"
                           >
-                            <div className="p-6 pt-0">
+                      <div className="p-6 pt-0">
                         {/* Quick Add Templates */}
                         <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
-                          <div className="text-sm font-medium text-foreground mb-2">Quick Add Common Items:</div>
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="text-sm font-medium text-foreground">Quick Add Common Items:</div>
+                            <div className="relative" data-job-category-dropdown>
+                              <button
+                                onClick={() => setShowJobCategoryDropdown(!showJobCategoryDropdown)}
+                                className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
+                                style={{ outline: 'none', boxShadow: 'none' }}
+                              >
+                                <span className="text-xs">{selectedJobCategory}</span>
+                                <ChevronDown className="w-3 h-3" />
+                              </button>
+                              
+                              <AnimatePresence>
+                                {showJobCategoryDropdown && (
+                                  <motion.div
+                                    initial={{ opacity: 0, y: -10 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -10 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="absolute top-full right-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[200px] max-h-[300px] overflow-y-auto"
+                                  >
+                                    {Object.keys(jobTemplates).map((category) => (
+                                      <button
+                                        key={category}
+                                        onClick={() => {
+                                          setSelectedJobCategory(category);
+                                          setShowJobCategoryDropdown(false);
+                                        }}
+                                        className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                                          selectedJobCategory === category ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                                        }`}
+                                        style={{ backgroundColor: selectedJobCategory === category ? undefined : 'var(--input)' }}
+                                      >
+                                        {category}
+                                      </button>
+                                    ))}
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          </div>
                           <div className="flex flex-wrap gap-2" role="group" aria-label="Quick add common work items">
                             {workItemTemplates.map((template, index) => (
                               <button
@@ -2138,14 +2471,23 @@ const InvoiceDesignerContent = () => {
                         </div>
                         
                         {/* Line Items Table */}
-                        <div className="space-y-3">
+                        <div 
+                          className="space-y-3"
+                          data-line-items-section
+                          onClick={(e) => {
+                            // If clicking on the container itself (not on child elements), minimize any expanded items
+                            if (e.target === e.currentTarget) {
+                              setActiveItemId(null);
+                            }
+                          }}
+                        >
                           {/* Table Header */}
                           <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
                             <div className="col-span-5">Description</div>
-                            <div className="col-span-2">Hours</div>
+                            <div className="col-span-2">Quantity</div>
                             <div className="col-span-2">Rate/Price</div>
-                            <div className="col-span-2">Amount</div>
-                            <div className="col-span-1">Tax</div>
+                            <div className="col-span-2">Tax</div>
+                            <div className="col-span-1"></div>
                           </div>
 
                           {/* Line Items */}
@@ -2163,9 +2505,9 @@ const InvoiceDesignerContent = () => {
                                   transition: { duration: 0.2 }
                                 }}
                                 transition={{ duration: 0.2 }}
-                                className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
-                                  activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover pt-4 pb-1 px-4'
-                                }`}
+                        className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
+                          activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover border-2 border-transparent  pt-4 pb-1 px-4'
+                        }`}
                                 onClick={() => setActiveItemId(item.id)}
                               >
                                 {/* Description */}
@@ -2190,7 +2532,7 @@ const InvoiceDesignerContent = () => {
                                     value={item.quantity}
                                     onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
                                     disabled={item.mode !== 'hourly'}
-                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
                 </div>
@@ -2204,28 +2546,30 @@ const InvoiceDesignerContent = () => {
                                     placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
                                     value={item.rate}
                                     onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
                   </div>
 
-                                {/* Amount */}
-                                <div className="col-span-2">
-                                  <div className="px-3 py-2 text-sm text-primary font-medium bg-secondary rounded-lg">
-                                    {getCurrencySymbol(formData.currency)}{item.amount.toFixed(2)}
-                                  </div>
+                                {/* Tax */}
+                                <div className="relative col-span-2">
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    step="0.1"
+                                    placeholder="Tax"
+                                    value={item.taxRate || ''}
+                                    onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                    title="Tax rate percentage"
+                                  />
+                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-lime-500 font-medium pointer-events-none">%</span>
                                 </div>
 
-                                {/* Tax & Actions */}
-                                <div className="col-span-1 flex flex-col items-center space-y-2">
-                                  <input
-                                    type="checkbox"
-                                    checked={item.tax}
-                                    onChange={(e) => updateLineItem(item.id, 'tax', e.target.checked)}
-                                    className="rounded border-border bg-secondary text-primary focus:ring-primary focus:ring-offset-0"
-                                    title="Apply tax to this item"
-                                  />
-
+                                {/* Actions */}
+                                <div className="col-span-1 flex justify-center">
                                   {formData.lineItems.length > 1 && (
                                     <button
                                       type="button"
@@ -2263,22 +2607,22 @@ const InvoiceDesignerContent = () => {
                                         </div>
                                         
                                         <div className="flex items-center justify-between">
-                                          <div className="text-xs text-muted-foreground">
+                                          <div className="text-sm text-primary font-medium">
                                             Amount: {getCurrencySymbol(formData.currency)}{(item.quantity * item.rate).toFixed(2)}
-                                          </div>
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              addLineItem();
-                                            }}
-                                            className="btn btn-primary btn-sm flex items-center space-x-2"
-                                          >
-                                            <Plus className="h-4 w-4" />
-                                            <span>Add Item</span>
-                                          </button>
+                  </div>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            addLineItem();
+                                          }}
+                                          className="btn btn-primary btn-sm flex items-center space-x-2"
+                                        >
+                                          <Plus className="h-4 w-4" />
+                                          <span>Add Item</span>
+                                        </button>
                                         </div>
-                                      </div>
+                </div>
                                     </motion.div>
                                   )}
                                 </AnimatePresence>
@@ -2298,7 +2642,7 @@ const InvoiceDesignerContent = () => {
                             <span className="text-primary font-semibold">Total: {getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
                           </div>
                         </div>
-                            </div>
+                      </div>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -2306,37 +2650,23 @@ const InvoiceDesignerContent = () => {
 
                     {/* Action Buttons */}
                     <div className="flex space-x-4">
-                      <button
-                        type="button"
-                        onClick={handleSaveDraft}
-                        disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                        className="btn btn-outline btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0"
-                        style={{ outline: 'none', boxShadow: 'none' }}
-                      >
-                        {saving ? (
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                        ) : (
-                          <Save className="h-4 w-4" />
-                        )}
-                        <span>{saving ? 'Saving...' : 'Save Draft'}</span>
-                      </button>
                       
                       <button
                         type="button"
                         onClick={handleDownloadPDF}
-                        disabled={saving || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                        disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
                         className={`btn btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed ${
                           !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
                             ? 'btn-outline'
                             : 'btn-primary'
                         }`}
                       >
-                        {saving ? (
+                        {generatingPDF ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Download className="h-4 w-4" />
                         )}
-                        <span>{saving ? 'Generating PDF...' : 'Download PDF'}</span>
+                        <span>{generatingPDF ? 'Generating PDF...' : 'Download PDF'}</span>
                       </button>
                 </div>
                   </div>
@@ -2358,7 +2688,6 @@ const InvoiceDesignerContent = () => {
         <div className="fixed bottom-6 left-6 card-modern px-4 py-2 text-sm opacity-0 hover:opacity-100 transition-opacity duration-300">
           <div className="font-medium mb-1 text-foreground">Keyboard Shortcuts</div>
           <div className="space-y-1 text-xs text-muted-foreground">
-            <div>Ctrl+S: Save Draft</div>
             <div>Ctrl+Enter: Download PDF</div>
             <div>Ctrl+P: Toggle Preview</div>
           </div>

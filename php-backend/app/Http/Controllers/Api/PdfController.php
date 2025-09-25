@@ -27,7 +27,7 @@ class PdfController extends Controller
         $request->validate([
             'invoice_id' => 'required|integer|exists:invoices,id',
             'customization' => 'sometimes|array',
-            'template' => 'sometimes|string|in:modern,classic,minimal,professional'
+            'template' => 'sometimes|string|in:modern,clean'
         ]);
 
         $invoiceId = $request->input('invoice_id');
@@ -116,7 +116,7 @@ class PdfController extends Controller
                 'invoice_data' => 'required|array',
                 'company_data' => 'required|array',
                 'customization' => 'sometimes|array',
-                'template' => 'sometimes|string|in:modern,classic,minimal,professional'
+                'template' => 'sometimes|string|in:modern,clean'
             ]);
             
             $invoiceData = $request->input('invoice_data');
@@ -285,7 +285,7 @@ class PdfController extends Controller
         {
             try {
                 $request->validate([
-                    'template' => 'required|string|in:modern,classic,minimal,professional'
+                    'template' => 'required|string|in:modern,clean'
                 ]);
 
                 $templateName = $request->input('template');

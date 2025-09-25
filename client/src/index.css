@@ -10,7 +10,7 @@
   --font-size: 14px;
   
   /* New Branding Kit - Dark Theme */
-  --background: linear-gradient(180deg, #212B45 0%, #0E141B 100%); /* Gradient background */
+  --background: #212B45; /* Solid dark blue-grey background */
   --foreground: #F3F3F3; /* Text / Main */
   --card: rgba(8, 15, 23, 0.95); /* Dark gray instead of pure black for better readability */
   --card-foreground: #F3F3F3;
@@ -37,8 +37,8 @@
   /* Navigation bar specific - original dark theme styling */
   --nav-background: rgba(8, 15, 23, 0.6);
   --nav-foreground: #ffffff;
-  --nav-border: rgba(255, 255, 255, 0.1);
-  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --nav-border: transparent; /* Remove border to eliminate white line */
+  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   
   /* Percentage colors */
   --percentage-positive: #22c55e;
@@ -63,57 +63,57 @@
 [data-theme="light"] {
   --font-size: 14px;
 
-  /* Light theme - using complementary colors from branding kit */
-  --background: linear-gradient(180deg, #f8f9fa 0%, #F3F3F3 100%); /* Light gradient background */
-  --foreground: #0E141B; /* Bg / Main as text for light theme */
-  --card: rgba(250, 250, 250, 0.95); /* Very light grey for cards */
-  --card-foreground: #0E141B;
-  --popover: #ffffff;
-  --popover-foreground: #0E141B;
+  /* Work Louder inspired light theme - clean white base */
+  --background: #ffffff; /* Pure white background like Work Louder */
+  --foreground: #1a1a1a; /* Dark charcoal text */
+  --card: rgba(107, 114, 128, 0.4); /* Same darker translucent grey as nav bar */
+  --card-foreground: #1a1a1a;
+  --popover: rgba(107, 114, 128, 0.4); /* Same darker translucent grey for popovers */
+  --popover-foreground: #1a1a1a;
 
-  /* Navigation bar specific - maintains dark background with white text for contrast */
-  --nav-background: rgba(8, 15, 23, 0.6);
-  --nav-foreground: #ffffff;
-  --nav-border: rgba(255, 255, 255, 0.1);
-  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* Navigation bar specific - darker translucent grey glassmorphism effect */
+  --nav-background: rgba(107, 114, 128, 0.4);
+  --nav-foreground: #1a1a1a; /* Dark text on light background */
+  --nav-border: transparent; /* Remove border to eliminate white line */
+  --nav-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 
-  /* Brand remains consistent */
-  --primary: #4c730f;
-  --primary-foreground: #ffffff;
-  --secondary: rgba(245, 245, 245, 0.8); /* Very light grey secondary */
-  --secondary-foreground: #0E141B;
+  /* Work Louder lime yellow/chartreuse accent */
+  --primary: #edff00; /* Specific bright lime yellow */
+  --primary-foreground: #1a1a1a; /* Dark text on bright background */
+  --secondary: #f8f9fa; /* Very subtle gray secondary */
+  --secondary-foreground: #1a1a1a;
 
-  /* Muted */
-  --muted: rgba(240, 240, 240, 0.6); /* Very light grey muted */
-  --muted-foreground: #374151; /* Darker gray for better WCAG compliance (4.5:1 contrast) */
-  --accent: #5a8a1a; /* darker green for hover fx */
-  --accent-foreground: #0E141B;
+  /* Muted colors with Work Louder aesthetic */
+  --muted: #f1f3f4; /* Subtle light gray */
+  --muted-foreground: #6b7280; /* Medium gray for secondary text */
+  --accent: #edff00; /* Same as primary for consistency */
+  --accent-foreground: #1a1a1a;
 
-  /* Additional background variants for light theme */
-  --bg-secondary: #f5f5f5; /* Very light grey version of Bg / Secondary */
-  --bg-tertiary: #f8f8f8; /* Very light grey version of Bg / Tertiary */
-  --bg-hover: #f0f0f0; /* Very light grey version of Bg / Hover */
+  /* Additional background variants */
+  --bg-secondary: #f8f9fa; /* Subtle gray backgrounds */
+  --bg-tertiary: #ffffff; /* Keep white */
+  --bg-hover: #f1f3f4; /* Light hover state */
 
-  /* Hover effects with proper contrast */
-  --hover-bg: rgba(76, 115, 15, 0.12); /* dark green with 12% opacity for light theme */
-  --hover-border: rgba(76, 115, 15, 0.4); /* dark green with 40% opacity for borders */
-  --hover-text: #0E141B; /* dark text for contrast on hover backgrounds */
+  /* Hover effects with lime yellow accent */
+  --hover-bg: rgba(237, 255, 0, 0.08); /* Subtle lime yellow hover */
+  --hover-border: rgba(237, 255, 0, 0.3); /* Lime yellow border on hover */
+  --hover-text: #1a1a1a; /* Dark text for contrast */
 
   /* Percentage colors */
-  --percentage-positive: #16a34a;
+  --percentage-positive: #edff00; /* Changed from green to lime yellow */
   --percentage-negative: #dc2626;
 
-  /* Status */
-  --destructive: #e11d48;
+  /* Status colors */
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --success: #16a34a;
-  --warning: #d97706;
-  --info: #2563eb;
+  --success: #edff00; /* Changed from green to lime yellow */
+  --warning: #f59e0b;
+  --info: #3b82f6;
 
-  /* Borders and inputs */
-  --border: rgba(14, 20, 27, 0.3); /* Increased opacity for better visibility */
-  --input: rgba(248, 248, 248, 0.95); /* Slightly darker for better contrast */
-  --ring: rgba(76, 115, 15, 0.35);
+  /* Borders and inputs - clean and minimal */
+  --border: #e5e7eb; /* Light gray borders */
+  --input: #ffffff; /* White input backgrounds */
+  --ring: rgba(237, 255, 0, 0.3); /* Lime yellow focus ring */
 
   --radius: 20px;
 }
@@ -167,6 +167,341 @@
   
   .nav-text-muted {
     color: rgba(255, 255, 255, 0.7);
+  }
+
+  /* Light theme navigation text adjustments */
+  [data-theme="light"] .nav-text {
+    color: #edff00; /* Yellow color for nav items */
+  }
+  
+  [data-theme="light"] .nav-text-muted {
+    color: rgba(237, 255, 0, 0.7); /* Muted yellow */
+  }
+
+  /* Navigation backdrop filter for light theme */
+  [data-theme="light"] .backdrop-blur-xl {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* Light theme navigation overrides */
+  [data-theme="light"] .nav-text {
+    color: #1a1a1a !important; /* Black text for nav items */
+  }
+
+  /* Light theme logo color override */
+  [data-theme="light"] .font-medium.text-xs {
+    color: #1a1a1a !important; /* Black logo text */
+  }
+
+  /* Primary color opacity utilities for light theme */
+  [data-theme="light"] .text-primary {
+    color: #1a1a1a !important; /* Black text for active tabs */
+  }
+
+  [data-theme="light"] .border-primary\/50 {
+    border-color: #edff00 !important; /* Solid yellow border */
+  }
+
+  [data-theme="light"] .bg-primary\/40 {
+    background-color: #edff00 !important; /* Solid yellow background */
+  }
+
+  [data-theme="light"] .border-primary\/70 {
+    border-color: #edff00 !important; /* Solid yellow border */
+  }
+
+  /* Light theme logo and tab background overrides - using attribute selectors to override inline styles */
+  [data-theme="light"] [style*="rgba(167, 238, 67, 0.15)"] {
+    background: #edff00 !important; /* Solid yellow logo background */
+  }
+
+  [data-theme="light"] [style*="rgba(167, 238, 67, 0.3)"] {
+    border-color: #edff00 !important; /* Solid yellow logo border */
+  }
+
+  [data-theme="light"] [style*="rgba(167, 238, 67, 0.12)"] {
+    background: #edff00 !important; /* Solid yellow tab background when active */
+  }
+
+  /* Light theme button styling */
+  [data-theme="light"] button {
+    background-color: #e5e7eb !important; /* Grey fill for buttons */
+    color: #1a1a1a !important; /* Dark text */
+    transition: background-color 0.2s ease !important;
+  }
+
+  [data-theme="light"] button:hover {
+    background-color: #edff00 !important; /* Yellow fill on hover */
+    color: #1a1a1a !important; /* Keep dark text for contrast */
+  }
+
+  /* Preserve specific button types that shouldn't be affected */
+  [data-theme="light"] button.btn-primary {
+    background-color: var(--primary) !important;
+  }
+
+  [data-theme="light"] button.btn-primary:hover {
+    background-color: var(--primary) !important;
+    opacity: 0.9;
+  }
+
+  /* Preserve navigation elements - they have their own specific styling */
+  [data-theme="light"] .group.flex.items-center.space-x-2 button {
+    background: transparent !important;
+  }
+
+  /* Remove green hover borders on quick add items in light theme */
+  [data-theme="light"] .hover\:border-lime-400:hover {
+    border-color: transparent !important;
+  }
+
+  [data-theme="light"] .hover\:border-lime-500:hover {
+    border-color: transparent !important;
+  }
+
+  /* Remove green outline on quick add item buttons in light theme */
+  [data-theme="light"] button[class*="border-[#a7ee43]"] {
+    border-color: transparent !important;
+  }
+
+  [data-theme="light"] button[class*="hover:border-[#a7ee43]"]:hover {
+    border-color: transparent !important;
+  }
+
+  [data-theme="light"] button[class*="focus:border-[#a7ee43]"]:focus {
+    border-color: transparent !important;
+  }
+
+  [data-theme="light"] button[class*="bg-[rgba(167,238,67,0.12)]"] {
+    background-color: #e5e7eb !important; /* Grey fill like other buttons */
+  }
+
+  [data-theme="light"] button[class*="bg-[rgba(167,238,67,0.12)]"]:hover {
+    background-color: #edff00 !important; /* Yellow hover like other buttons */
+  }
+
+  [data-theme="light"] button[class*="focus:ring-[#a7ee43]"]:focus {
+    box-shadow: none !important;
+  }
+
+  /* Light theme input field focus and hover outlines */
+  [data-theme="light"] input:focus,
+  [data-theme="light"] textarea:focus,
+  [data-theme="light"] select:focus {
+    border-color: #edff00 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 2px #edff00 !important;
+  }
+
+  [data-theme="light"] input:hover,
+  [data-theme="light"] textarea:hover,
+  [data-theme="light"] select:hover {
+    border-color: #edff00 !important;
+  }
+
+  /* Light theme line item hover effects */
+  [data-theme="light"] .hover\\:border-primary:hover {
+    border-color: #edff00 !important;
+  }
+
+  [data-theme="light"] .focus\\:border-primary:focus {
+    border-color: #edff00 !important;
+  }
+
+  /* Calendar dropdown specific styling - solid background */
+  [data-theme="light"] .calendar-dropdown,
+  [data-theme="light"] .date-picker,
+  [data-theme="light"] .react-datepicker,
+  [data-theme="light"] .react-datepicker__month-container,
+  [data-theme="light"] .react-datepicker__day,
+  [data-theme="light"] .react-datepicker__header,
+  [data-theme="light"] .react-datepicker__month,
+  [data-theme="light"] .react-datepicker__week,
+  [data-theme="light"] .react-datepicker__day-names,
+  [data-theme="light"] .react-datepicker__triangle,
+  [data-theme="light"] .react-datepicker__portal {
+    background-color: #ffffff !important; /* Solid white background */
+    border: 1px solid #e5e7eb !important; /* Light border */
+    opacity: 1 !important; /* Ensure full opacity */
+  }
+
+  /* Override any backdrop-filter or transparency effects */
+  [data-theme="light"] .react-datepicker,
+  [data-theme="light"] .react-datepicker__month-container {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: #ffffff !important;
+  }
+
+  /* Force solid background on calendar popup - highest specificity */
+  [data-theme="light"] div[class*="react-datepicker"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Target calendar popup specifically */
+  [data-theme="light"] .react-datepicker-popper,
+  [data-theme="light"] .react-datepicker-popper[data-placement] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* Nuclear option - target any element with react-datepicker in class name */
+  [data-theme="light"] *[class*="react-datepicker"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Target the actual calendar month view specifically */
+  [data-theme="light"] .react-datepicker__month-container,
+  [data-theme="light"] .react-datepicker__month,
+  [data-theme="light"] .react-datepicker__month-wrapper,
+  [data-theme="light"] .react-datepicker__month-text {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+  }
+
+  /* Force solid background on calendar body */
+  [data-theme="light"] .react-datepicker__month-container > * {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+  }
+
+  /* Tax percentage symbol styling in light theme */
+  [data-theme="light"] .tax-percentage,
+  [data-theme="light"] .tax-symbol,
+  [data-theme="light"] [class*="tax"],
+  [data-theme="light"] [class*="percentage"],
+  [data-theme="light"] .line-item-tax,
+  [data-theme="light"] .tax-field,
+  [data-theme="light"] .tax-input,
+  [data-theme="light"] .tax-label,
+  [data-theme="light"] span[class*="tax"],
+  [data-theme="light"] div[class*="tax"],
+  [data-theme="light"] input[class*="tax"] {
+    color: #edff00 !important; /* Yellow color */
+    text-shadow: 
+      -1px -1px 0 #000000,
+       1px -1px 0 #000000,
+      -1px  1px 0 #000000,
+       1px  1px 0 #000000 !important; /* Thin black stroke */
+  }
+
+  /* Target tax field symbols more specifically */
+  [data-theme="light"] .tax-field-symbol,
+  [data-theme="light"] .tax-percent-symbol,
+  [data-theme="light"] .tax-rate-symbol,
+  [data-theme="light"] [data-field="taxRate"],
+  [data-theme="light"] [data-field="tax"],
+  [data-theme="light"] .field-symbol,
+  [data-theme="light"] .input-suffix {
+    color: #edff00 !important;
+    text-shadow: 
+      -1px -1px 0 #000000,
+       1px -1px 0 #000000,
+      -1px  1px 0 #000000,
+       1px  1px 0 #000000 !important;
+  }
+
+  /* Dark theme specific card shadow adjustments */
+  [data-theme="dark"] .bg-card,
+  [data-theme="dark"] .card-modern {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15) !important; /* More prominent shadows for dark theme */
+  }
+
+  /* Light theme custom invoice options - change green to yellow */
+  [data-theme="light"] .text-lime-500 {
+    color: #edff00 !important; /* Change lime green to yellow */
+  }
+
+  [data-theme="light"] .focus\\:ring-lime-500:focus {
+    box-shadow: 0 0 0 2px #edff00 !important; /* Yellow focus ring */
+  }
+
+  [data-theme="light"] input[style*="accentColor"] {
+    accent-color: #edff00 !important; /* Yellow accent for checkboxes */
+  }
+
+  /* Light theme checkbox styling - override green checkboxes */
+  [data-theme="light"] input[type="checkbox"] {
+    accent-color: #edff00 !important; /* Yellow checkbox color */
+  }
+
+  [data-theme="light"] input[type="checkbox"]:checked {
+    background-color: #edff00 !important; /* Yellow background when checked */
+    border-color: #edff00 !important; /* Yellow border when checked */
+  }
+
+  [data-theme="light"] input[type="checkbox"]:focus {
+    box-shadow: 0 0 0 2px #edff00 !important; /* Yellow focus ring */
+  }
+
+  /* Override any inline styles for checkboxes */
+  [data-theme="light"] input[style*="#4c730f"] {
+    accent-color: #edff00 !important;
+  }
+
+  [data-theme="light"] input[style*="#96ff01"] {
+    accent-color: #edff00 !important;
+  }
+
+  /* Light theme currency selector hover effect */
+  [data-theme="light"] button[data-currency-dropdown] {
+    background-color: #e5e7eb !important; /* Grey background */
+    color: #1a1a1a !important; /* Black text */
+  }
+
+  [data-theme="light"] button[data-currency-dropdown]:hover {
+    background-color: #edff00 !important; /* Yellow hover */
+    color: #1a1a1a !important; /* Black text on hover */
+  }
+
+  [data-theme="light"] button[data-currency-dropdown]:focus {
+    background-color: #edff00 !important; /* Yellow focus */
+    color: #1a1a1a !important; /* Black text on focus */
+  }
+
+  [data-theme="light"] button[data-currency-dropdown]:active {
+    background-color: #edff00 !important; /* Yellow active */
+    color: #1a1a1a !important; /* Black text on active */
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled),
+  .btn-outline:active:not(:disabled),
+  .btn-ghost:active:not(:disabled) {
+    box-shadow: none !important; /* Remove all green pulse effects */
+    background: var(--bg-hover) !important; /* Simple hover background */
+    transform: none !important; /* Remove scale/translate effects */
+  }
+
+  /* Light theme button overrides */
+  [data-theme="light"] .btn-primary {
+    animation: none !important; /* Remove continuous pulse */
+    box-shadow: none !important;
+  }
+
+  [data-theme="light"] .btn-primary:active,
+  [data-theme="light"] .btn-primary:focus,
+  [data-theme="light"] .btn-secondary:active,
+  [data-theme="light"] .btn-secondary:focus,
+  [data-theme="light"] .btn-outline:active,
+  [data-theme="light"] .btn-outline:focus,
+  [data-theme="light"] .btn-ghost:active,
+  [data-theme="light"] .btn-ghost:focus {
+    box-shadow: none !important;
+    transform: none !important;
   }
 
   h1 {
@@ -340,29 +675,25 @@
     padding: 0.75rem 1.5rem;
   }
 
-  /* Ripple effect for all buttons */
+  /* Ripple effect disabled */
   .btn::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    background: rgba(167, 238, 67, 0.3);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    transition: width 0.6s, height 0.6s;
+    display: none !important;
   }
 
   .btn:active::before {
-    width: 300px;
-    height: 300px;
+    display: none !important;
   }
 
   /* Subtle pulse animation keyframes */
   @keyframes subtle-pulse {
     0%, 100% { box-shadow: 0 0 0 0 rgba(167, 238, 67, 0); }
     50% { box-shadow: 0 0 0 4px rgba(167, 238, 67, 0.1); }
+  }
+
+  /* Light theme pulse animation - using yellow */
+  [data-theme="light"] @keyframes subtle-pulse-light {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(237, 255, 0, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(237, 255, 0, 0.1); }
   }
   
   /* Subtle logo glow animation */
@@ -701,7 +1032,8 @@
   .text-foreground { color: var(--foreground); }
   .bg-card { 
     background-color: var(--card) !important; 
-    border: 1px solid var(--border);
+    border: none !important; /* Remove outline */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.08) !important; /* More prominent floating effect */
   }
   .bg-secondary { background-color: var(--secondary) !important; }
   .bg-muted { background-color: var(--muted) !important; }
@@ -723,10 +1055,10 @@
   /* Card styles */
   .card-modern {
     background: var(--card);
-    border: 1.5px solid var(--border);
+    border: none !important; /* Remove outline */
     border-radius: var(--radius);
     color: var(--card-foreground);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15), 0 2px 4px rgba(0, 0, 0, 0.08) !important; /* More prominent floating effect */
   }
 
   /* Input styles */
@@ -851,8 +1183,8 @@
 
   /* Light theme specific status pills with better contrast */
   [data-theme="light"] .status-paid {
-    background: #16a34a;
-    color: white;
+    background: #edff00;
+    color: #1a1a1a; /* Dark text on bright yellow background */
   }
 
   [data-theme="light"] .status-pending {

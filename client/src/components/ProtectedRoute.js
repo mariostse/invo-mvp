@@ -11,11 +11,18 @@ const ProtectedRoute = ({ children }) => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-lime-400 to-lime-500 rounded-2xl mb-4 shadow-lg shadow-lime-500/25">
+          <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-lime-400 to-lime-500 rounded-2xl mb-8 shadow-lg shadow-lime-500/25">
             <span className="text-2xl font-bold text-gray-900">I</span>
           </div>
-          <div className="animate-spin rounded-full h-8 w-8 border-2 border-lime-400 border-t-transparent mx-auto mb-4"></div>
-          <p className="text-gray-400">Loading...</p>
+          
+          {/* Auth Loading Skeleton */}
+          <div className="space-y-4 animate-pulse">
+            <div className="h-4 w-32 bg-gray-600 rounded mx-auto"></div>
+            <div className="h-4 w-48 bg-gray-600 rounded mx-auto"></div>
+            <div className="h-4 w-24 bg-gray-600 rounded mx-auto"></div>
+          </div>
+          
+          <p className="text-gray-400 mt-6">Authenticating...</p>
         </div>
       </div>
     );

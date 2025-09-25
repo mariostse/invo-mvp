@@ -1,39 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '../contexts/AuthContext';
-import { useUserProfile } from '../contexts/UserProfileContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { api } from '../common/utils/api';
 import ThemeToggle from './ThemeToggle';
 import { 
   Plus,
-  ChevronDown,
-  LogOut,
-  User,
   Bell,
   Search,
   X,
-  Building2,
   Mail,
   Phone,
   MapPin,
-  Calendar,
   DollarSign,
-  Globe,
-  Users
+  Globe
 } from 'lucide-react';
-import { 
-  DashboardIcon, 
-  UsersIcon, 
-  InvoiceIcon, 
-  PaymentIcon, 
-  ReportsIcon 
-} from './icons/CustomIcons';
+import { InvoiceIcon } from './icons/CustomIcons';
 
 const FloatingTabBar = () => {
-  const { user, logout } = useAuth();
-  const { getDisplayName, getFirstName, getFirstNameWithInitial, getInitials, getProfilePhoto } = useUserProfile();
   const { isDark } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -59,16 +43,6 @@ const FloatingTabBar = () => {
       path: '/', 
       icon: Plus, 
       label: 'Create Invoice'
-    },
-    { 
-      path: '/customers', 
-      icon: Users, 
-      label: 'Customers'
-    },
-    { 
-      path: '/invoices', 
-      icon: InvoiceIcon, 
-      label: 'Invoices'
     }
   ];
 
@@ -166,7 +140,7 @@ const FloatingTabBar = () => {
 
   // Initialize notifications on component mount
   useEffect(() => {
-    fetchNotifications();
+    // Notifications disabled for MVP
   }, []);
 
   // Unread count
@@ -343,17 +317,9 @@ const FloatingTabBar = () => {
     }
   }, [location.pathname]);
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-  };
+  // Logout disabled for MVP
 
-  const displayName = getFirstNameWithInitial();
-  const profilePhoto = getProfilePhoto();
+  // User profile removed for MVP
 
   return (
     <>
@@ -385,7 +351,7 @@ const FloatingTabBar = () => {
               <span 
                 className="font-medium text-xs"
                 style={{ 
-                  color: '#96ff01'
+                  color: 'var(--primary)'
                 }}
               >
                 invo
@@ -404,7 +370,7 @@ const FloatingTabBar = () => {
                      onClick={() => navigate(tab.path)}
                      className={`group flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border ${
                        activeTab === tab.path
-                         ? 'border-[#a7ee43]/50 text-[#a7ee43]'
+                         ? 'border-primary/50 text-primary'
                          : 'border-transparent nav-text hover:border-white/30'
                      }`}
                      style={{
@@ -422,7 +388,7 @@ const FloatingTabBar = () => {
                    >
                   <tab.icon 
                     size={16} 
-                    className={activeTab === tab.path ? 'text-[#a7ee43]' : 'nav-text'} 
+                    className={activeTab === tab.path ? 'text-primary' : 'nav-text'} 
                   />
                   <span className="hidden lg:block" style={{ 
                     textShadow: 'none',
@@ -724,7 +690,7 @@ const FloatingTabBar = () => {
                   {/* Footer */}
                   <div className="px-4 py-2 border-t" style={{ borderTopColor: 'rgba(255, 255, 255, 0.1)' }}>
                     <button 
-                      className="w-full text-center text-sm text-[#a7ee43] hover:text-[#96ff01] transition-colors"
+                      className="w-full text-center text-sm text-primary hover:text-primary transition-colors"
                       onClick={() => {
                         setShowNotificationsModal(true);
                         setShowNotifications(false);
@@ -745,126 +711,7 @@ const FloatingTabBar = () => {
             <ThemeToggle />
           </div>
 
-          {/* Profile Dropdown - Outside Main Bar */}
-          <div className="relative mr-2" ref={profileDropdownRef}>
-            <button
-              onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-              className={`flex items-center space-x-3 px-4 py-2 rounded-full transition-all duration-300 relative group border border-transparent ${isDark ? 'hover:border-[#96ff01]/60' : 'hover:border-[#4c730f]/60'}`}
-              style={{
-                background: isDark ? 'rgba(150, 255, 1, 0.15)' : 'rgba(76, 115, 15, 0.3)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)',
-                height: '56px'
-              }}
-              onMouseEnter={(e) => {
-                const glowColor = isDark ? 'rgba(150, 255, 1, 0.4)' : 'rgba(76, 115, 15, 0.5)';
-                const shadowColor = isDark ? 'rgba(150, 255, 1, 0.2)' : 'rgba(76, 115, 15, 0.3)';
-                e.target.style.boxShadow = `inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 4px ${glowColor}, 0 0 8px ${shadowColor}`;
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
-              }}
-            >
-              <div 
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 relative overflow-hidden ${isDark ? 'group-hover:border-[#96ff01]/50' : 'group-hover:border-[#4c730f]/50'}`}
-                style={{
-                  background: isDark ? 'rgba(150, 255, 1, 0.2)' : 'rgba(76, 115, 15, 0.4)',
-                  border: isDark ? '1px solid rgba(150, 255, 1, 0.3)' : '1px solid rgba(76, 115, 15, 0.5)',
-                  backdropFilter: 'blur(10px)',
-                  WebkitBackdropFilter: 'blur(10px)',
-                  boxShadow: isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(150, 255, 1, 0.2)' : 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(76, 115, 15, 0.3)'
-                }}
-              >
-                {profilePhoto ? (
-                  <img 
-                    src={profilePhoto} 
-                    alt="Profile" 
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="text-white text-sm font-semibold">
-                    {getInitials()}
-                  </span>
-                )}
-              </div>
-              <span className="text-sm font-medium nav-text hidden xl:block max-w-20 truncate">
-                {displayName}
-              </span>
-              <ChevronDown className={`w-3 h-3 nav-text transition-transform ${showProfileDropdown ? 'rotate-180' : ''}`} />
-            </button>
-
-            {/* Profile Dropdown Menu */}
-            <AnimatePresence>
-              {showProfileDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute top-full mt-3 right-0 rounded-2xl shadow-2xl border py-3 min-w-[220px] z-50"
-                  style={{
-                    background: 'rgba(8, 15, 23, 0.85)',
-                    borderColor: 'rgba(150, 255, 1, 0.15)',
-                    backdropFilter: 'blur(30px)',
-                    WebkitBackdropFilter: 'blur(30px)',
-                    boxShadow: '0 20px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                  }}
-                >
-                  <div className="px-4 py-4 border-b" style={{ borderBottomColor: 'rgba(150, 255, 1, 0.1)' }}>
-                    <div className="flex items-center space-x-3">
-                      <div 
-                        className="w-14 h-14 rounded-full flex items-center justify-center overflow-hidden"
-                        style={{
-                          background: 'rgba(150, 255, 1, 0.15)',
-                          border: '1px solid rgba(150, 255, 1, 0.2)',
-                          backdropFilter: 'blur(10px)',
-                          WebkitBackdropFilter: 'blur(10px)',
-                          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
-                        }}
-                      >
-                        {profilePhoto ? (
-                          <img 
-                            src={profilePhoto} 
-                            alt="Profile" 
-                            className="w-full h-full rounded-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-white font-semibold text-xl">
-                            {getInitials()}
-                          </span>
-                        )}
-                      </div>
-                      <div>
-                        <div className="font-semibold text-white">{displayName}</div>
-                        <div className="text-sm text-gray-300">{user?.email}</div>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <Link
-                    to="/account"
-                    onClick={() => setShowProfileDropdown(false)}
-                    className="flex items-center space-x-3 px-4 py-3 text-sm text-white hover:bg-[#96ff01]/10 transition-all duration-200 rounded-lg mx-2"
-                  >
-                    <User className="w-4 h-4 text-[#96ff01]" />
-                    <span>Account Settings</span>
-                  </Link>
-                  
-                  <button
-                    onClick={() => {
-                      setShowProfileDropdown(false);
-                      handleLogout();
-                    }}
-                    className="w-full flex items-center space-x-3 px-4 py-3 text-sm text-white hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 rounded-lg mx-2"
-                  >
-                    <LogOut className="w-4 h-4 nav-text" />
-                    <span>Sign Out</span>
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+          {/* Profile dropdown removed for MVP */}
         </div>
       </div>
 
@@ -885,7 +732,7 @@ const FloatingTabBar = () => {
                 onClick={() => navigate(tab.path)}
                 className={`relative flex flex-col items-center space-y-1 px-3 py-2 rounded-[20px] text-xs font-medium transition-colors ${
                   activeTab === tab.path
-                    ? 'text-white bg-[rgba(150,255,1,0.4)] border-[rgba(150,255,1,0.7)] selected-lime'
+                    ? 'text-white bg-primary/40 border-primary/70 selected-lime'
                     : 'text-white'
                 }`}
                 layout
@@ -902,35 +749,7 @@ const FloatingTabBar = () => {
               </motion.button>
             ))}
             
-            {/* Mobile Profile Button */}
-            <motion.button
-              onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-              className="relative flex flex-col items-center space-y-1 px-3 py-2"
-            >
-              <div 
-                className="w-8 h-8 rounded-full flex items-center justify-center overflow-hidden"
-                style={{
-                  background: 'rgba(150, 255, 1, 0.15)',
-                  border: '1px solid rgba(150, 255, 1, 0.3)',
-                  backdropFilter: 'blur(8px)',
-                  WebkitBackdropFilter: 'blur(8px)',
-                  boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.2)'
-                }}
-              >
-                {profilePhoto ? (
-                  <img 
-                    src={profilePhoto} 
-                    alt="Profile" 
-                    className="w-full h-full rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="text-white text-xs font-semibold">
-                    {getInitials()}
-                  </span>
-                )}
-              </div>
-              <span className="text-xs font-medium text-white">Profile</span>
-            </motion.button>
+            {/* Mobile Profile Button removed for MVP */}
           </div>
         </div>
       </div>

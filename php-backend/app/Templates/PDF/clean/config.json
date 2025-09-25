@@ -1,0 +1,27 @@
+{
+  "name": "Clean Professional",
+  "description": "Spacious and elegant design with clean typography and blue accents",
+  "category": "business",
+  "features": ["customizable_colors", "logo_support", "clean_typography", "spacious_layout", "professional_design"],
+  "preview": "/images/templates/clean-preview.png",
+  "version": "1.0.0",
+  "author": "Invoice System",
+  "customizable": {
+    "colors": {
+      "primary": "#3B82F6",
+      "secondary": "#6B7280",
+      "accent": "#3B82F6",
+      "background": "#ffffff"
+    },
+    "typography": {
+      "font_family": "Arial, Helvetica, sans-serif",
+      "header_size": "48px",
+      "body_size": "16px"
+    },
+    "layout": {
+      "logo_position": "left",
+      "header_style": "clean",
+      "table_style": "spacious"
+    }
+  }
+}

@@ -9,15 +9,27 @@ class CorsMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
+        // Debug logging
+        error_log('[CORS] Request: ' . $request->getMethod() . ' ' . $request->getPathInfo());
+        error_log('[CORS] Origin: ' . $request->header('Origin', 'none'));
+        
+        // Handle preflight OPTIONS request
+        if ($request->getMethod() == "OPTIONS") {
+            error_log('[CORS] Handling OPTIONS preflight request');
+            return response('', 200)
+                ->header('Access-Control-Allow-Origin', '*')
+                ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+                ->header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+                ->header('Access-Control-Max-Age', '86400');
+        }
+
         $response = $next($request);
 
         $response->headers->set('Access-Control-Allow-Origin', '*');
         $response->headers->set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
         $response->headers->set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
 
-        if ($request->getMethod() == "OPTIONS") {
-            $response->setStatusCode(200);
-        }
+        error_log('[CORS] Response status: ' . $response->getStatusCode());
 
         return $response;
     }

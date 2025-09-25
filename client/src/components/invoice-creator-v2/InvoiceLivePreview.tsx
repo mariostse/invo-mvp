@@ -130,29 +130,13 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         shadow: 'shadow-2xl',
         layout: 'modern'
       },
-      classic: {
-        headerBg: 'bg-gray-800',
-        headerText: 'text-white',
-        accentColor: '#1F2937',
-        borderRadius: 'rounded-none',
-        shadow: 'shadow-sm',
-        layout: 'classic'
-      },
-      minimal: {
+      clean: {
         headerBg: 'bg-white',
         headerText: 'text-gray-900',
-        accentColor: '#96ff01',
+        accentColor: '#3B82F6',
         borderRadius: 'rounded-none',
-        shadow: 'shadow-none',
-        layout: 'minimal'
-      },
-      professional: {
-        headerBg: 'bg-gradient-to-r from-slate-800 to-slate-900',
-        headerText: 'text-white',
-        accentColor: '#96ff01',
-        borderRadius: 'rounded-lg',
-        shadow: 'shadow-xl',
-        layout: 'professional'
+        shadow: 'shadow-sm',
+        layout: 'clean'
       }
     };
 
@@ -199,13 +183,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     switch (templateStyles.layout) {
       case 'modern':
         return renderModernLayout();
-      case 'minimal':
-        return renderMinimalLayout();
-      case 'professional':
-        return renderProfessionalLayout();
-      case 'classic':
+      case 'clean':
+        return renderCleanProfessionalLayout();
       default:
-        return renderClassicLayout();
+        return renderModernLayout();
     }
   };
 
@@ -315,23 +296,28 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <table className="w-full">
             <thead>
               <tr className="border-b-2 border-gray-200">
-                <th className="text-left py-3 font-semibold text-gray-900">Description</th>
-                <th className="text-right py-3 font-semibold text-gray-900 w-20">Qty</th>
-                <th className="text-right py-3 font-semibold text-gray-900 w-24">Rate</th>
-                <th className="text-right py-3 font-semibold text-gray-900 w-24">Amount</th>
+                <th className="text-left py-3 font-semibold text-gray-900 text-base">Description</th>
+                <th className="text-right py-3 font-semibold text-gray-900 w-20 text-base">Qty</th>
+                <th className="text-right py-3 font-semibold text-gray-900 w-24 text-base">Rate</th>
+                <th className="text-right py-3 font-semibold text-gray-900 w-24 text-base">Amount</th>
               </tr>
             </thead>
             <tbody>
               {invoice.items.map((item, index) => (
                 <tr key={item.id} className="border-b border-gray-100">
                   <td className="py-3">
-                    <div className="font-medium text-gray-900">
+                    <div className="font-semibold text-gray-900 text-base">
                       {item.description || <span className="italic text-gray-400">No description</span>}
                     </div>
+                    {item.notes && (
+                      <div className="text-sm text-gray-500 mt-1 italic">
+                        {item.notes}
+                      </div>
+                    )}
                   </td>
-                  <td className="py-3 text-right text-gray-700">{item.quantity}</td>
-                  <td className="py-3 text-right text-gray-700">{formatCurrency(item.rate)}</td>
-                  <td className="py-3 text-right font-semibold text-gray-900">{formatCurrency(item.amount)}</td>
+                  <td className="py-3 text-right text-gray-700 text-base">{item.quantity}</td>
+                  <td className="py-3 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
+                  <td className="py-3 text-right font-semibold text-gray-900 text-base">{formatCurrency(item.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -365,7 +351,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     </div>
   );
 
-  const renderMinimalLayout = () => (
+  const renderMinimalLayout_UNUSED = () => (
     <div className="bg-white">
       {/* Minimal Header - Clean with subtle accent */}
       <div className="p-8 border-l-4" style={{ 
@@ -435,20 +421,25 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
         {/* Items - Clean list style */}
         <div className="mb-8">
-          <div className="text-xs text-gray-500 uppercase tracking-wide mb-4">Items</div>
+          <div className="text-sm text-gray-500 uppercase tracking-wide mb-4 font-semibold">Items</div>
           <div className="space-y-4">
             {invoice.items.map((item, index) => (
               <div key={item.id} className="flex justify-between items-start py-3 border-b border-gray-50">
                 <div className="flex-1">
-                  <div className="font-medium text-gray-900 text-sm">
+                  <div className="font-semibold text-gray-900 text-base">
                     {item.description || <span className="italic text-gray-400">No description</span>}
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
+                  {item.notes && (
+                    <div className="text-sm text-gray-500 mt-1 italic">
+                      {item.notes}
+                    </div>
+                  )}
+                  <div className="text-sm text-gray-500 mt-1">
                     {item.quantity} × {formatCurrency(item.rate)}
                   </div>
                 </div>
                 <div className="text-right ml-4">
-                  <div className="font-medium text-gray-900 text-sm">{formatCurrency(item.amount)}</div>
+                  <div className="font-semibold text-gray-900 text-base">{formatCurrency(item.amount)}</div>
                 </div>
               </div>
             ))}
@@ -487,7 +478,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     </div>
   );
 
-  const renderProfessionalLayout = () => (
+  const renderProfessionalLayout_UNUSED = () => (
     <div className="bg-white">
           {/* Professional Header */}
           <div className={`p-8 border-l-4`} style={{ 
@@ -584,23 +575,28 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <table className="w-full">
             <thead>
               <tr className="bg-gray-50">
-                <th className="text-left py-4 px-4 font-semibold text-gray-900 text-sm uppercase tracking-wide">Description</th>
-                <th className="text-center py-4 px-4 font-semibold text-gray-900 text-sm uppercase tracking-wide w-20">Qty</th>
-                <th className="text-right py-4 px-4 font-semibold text-gray-900 text-sm uppercase tracking-wide w-24">Rate</th>
-                <th className="text-right py-4 px-4 font-semibold text-gray-900 text-sm uppercase tracking-wide w-24">Amount</th>
+                <th className="text-left py-4 px-4 font-semibold text-gray-900 text-base uppercase tracking-wide">Description</th>
+                <th className="text-center py-4 px-4 font-semibold text-gray-900 text-base uppercase tracking-wide w-20">Qty</th>
+                <th className="text-right py-4 px-4 font-semibold text-gray-900 text-base uppercase tracking-wide w-24">Rate</th>
+                <th className="text-right py-4 px-4 font-semibold text-gray-900 text-base uppercase tracking-wide w-24">Amount</th>
               </tr>
             </thead>
             <tbody>
               {invoice.items.map((item, index) => (
                 <tr key={item.id} className="border-b border-gray-100">
                   <td className="py-4 px-4">
-                    <div className="font-medium text-gray-900">
+                    <div className="font-semibold text-gray-900 text-base">
                       {item.description || <span className="italic text-gray-400">No description</span>}
                     </div>
+                    {item.notes && (
+                      <div className="text-sm text-gray-600 mt-1 italic">
+                        {item.notes}
+                      </div>
+                    )}
                   </td>
-                  <td className="py-4 px-4 text-center text-gray-700">{item.quantity}</td>
-                  <td className="py-4 px-4 text-right text-gray-700">{formatCurrency(item.rate)}</td>
-                  <td className="py-4 px-4 text-right font-semibold text-gray-900">{formatCurrency(item.amount)}</td>
+                  <td className="py-4 px-4 text-center text-gray-700 text-base">{item.quantity}</td>
+                  <td className="py-4 px-4 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
+                  <td className="py-4 px-4 text-right font-semibold text-gray-900 text-base">{formatCurrency(item.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -632,7 +628,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     </div>
   );
 
-  const renderClassicLayout = () => (
+  const renderClassicLayout_UNUSED = () => (
     <div className="bg-white">
           {/* Classic Header - Original layout */}
           <div className={`p-6 border-b border-gray-200 border-l-4`} style={{ 
@@ -835,10 +831,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <table className="w-full">
                 <thead>
               <tr className="border-b border-gray-300">
-                <th className="text-left py-1 px-2 font-semibold text-gray-900 text-xs">Description</th>
-                <th className="text-right py-1 px-2 font-semibold text-gray-900 w-20 text-xs">Qty</th>
-                <th className="text-right py-1 px-2 font-semibold text-gray-900 w-24 text-xs">Rate</th>
-                <th className="text-right py-1 px-2 font-semibold text-gray-900 w-24 text-xs">Amount</th>
+                <th className="text-left py-2 px-2 font-semibold text-gray-900 text-sm">Description</th>
+                <th className="text-right py-2 px-2 font-semibold text-gray-900 w-20 text-sm">Qty</th>
+                <th className="text-right py-2 px-2 font-semibold text-gray-900 w-24 text-sm">Rate</th>
+                <th className="text-right py-2 px-2 font-semibold text-gray-900 w-24 text-sm">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -849,14 +845,19 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       animate={{ opacity: 1 }}
                   className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
                 >
-                  <td className="py-1 px-2">
-                    <div className="font-medium text-gray-900 text-xs">
+                  <td className="py-2 px-2">
+                    <div className="font-semibold text-gray-900 text-base">
                       {item.description || <span className="italic text-gray-400">No description</span>}
                         </div>
+                    {item.notes && (
+                      <div className="text-sm text-gray-500 mt-1 italic">
+                        {item.notes}
+                      </div>
+                    )}
                       </td>
-                  <td className="py-1 px-2 text-right text-gray-700 text-xs">{item.quantity}</td>
-                  <td className="py-1 px-2 text-right text-gray-700 text-xs">{formatCurrency(item.rate)}</td>
-                  <td className="py-1 px-2 text-right font-semibold text-gray-900 text-xs">{formatCurrency(item.amount)}</td>
+                  <td className="py-2 px-2 text-right text-gray-700 text-base">{item.quantity}</td>
+                  <td className="py-2 px-2 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-900 text-base">{formatCurrency(item.amount)}</td>
                     </motion.tr>
                   ))}
                 </tbody>
@@ -895,6 +896,211 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         </div>
                   </div>
                 </div>
+  );
+
+  const renderCleanProfessionalLayout = () => (
+    <div className="bg-white">
+      {/* Narrow Company Header */}
+      <div className="border-b border-gray-200 py-3 px-8 bg-gray-50">
+                  <div className="flex justify-between items-center">
+          {/* Left: Company Name and Address */}
+          <div className="text-sm" style={{ fontFamily: customStyles.fontFamily }}>
+            <div className="font-semibold text-gray-900">
+              {companySettings.companyName || 'Your Company'}
+                  </div>
+            {customization?.showCompanyAddress !== false && formattedAddress && (
+              <div className="text-gray-600 mt-1">
+                {formattedAddress}
+                </div>
+            )}
+              </div>
+
+          {/* Right: Contact Info */}
+          <div className="text-right text-sm text-gray-600 space-y-1" style={{ fontFamily: customStyles.fontFamily }}>
+            {companySettings.email && (
+              <div className="flex items-center justify-end space-x-2">
+                <Mail className="w-4 h-4" />
+                <span>{companySettings.email}</span>
+              </div>
+            )}
+            {companySettings.phone && (
+              <div className="flex items-center justify-end space-x-2">
+                <Phone className="w-4 h-4" />
+                <span>{companySettings.phone}</span>
+              </div>
+            )}
+            {companySettings.website && customization?.showWebsite !== false && (
+              <div className="flex items-center justify-end space-x-2">
+                <div className="w-4 h-4" style={{ color: customStyles.primaryColor || '#3B82F6' }}>🌐</div>
+                <span style={{ color: customStyles.primaryColor || '#3B82F6' }}>{companySettings.website}</span>
+              </div>
+            )}
+          </div>
+            </div>
+          </div>
+
+      {/* Main Content */}
+      <div className="p-8">
+        <div className="flex justify-between items-start mb-8">
+          {/* Left: Company Logo */}
+          <div className="flex items-center">
+            {customization?.showLogo !== false && uploadedLogo && (
+              <img 
+                src={uploadedLogo} 
+                alt="Company Logo" 
+                className="h-16 w-auto"
+                style={{ maxHeight: '64px' }}
+              />
+            )}
+          </div>
+
+          {/* Right: Empty space for balance */}
+          <div></div>
+        </div>
+
+        {/* Invoice Title and Details Section */}
+        <div className="flex justify-between items-start mb-12">
+          {/* Left: Recipient */}
+                <div>
+            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4" style={{ fontFamily: customStyles.fontFamily }}>
+              Recipient
+            </h3>
+            <div className="text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>
+              <div className="font-semibold text-lg mb-2">{invoice.client?.name || 'No client name'}</div>
+              {invoice.client?.address && (
+                <div className="text-sm text-gray-600 space-y-1">
+                  {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
+                  {invoice.client.address.city && (
+                    <div>
+                      {invoice.client.address.city}
+                      {invoice.client.address.state && `, ${invoice.client.address.state}`}
+                      {invoice.client.address.zipCode && ` ${invoice.client.address.zipCode}`}
+                  </div>
+                  )}
+                  {invoice.client.address.country && <div>{invoice.client.address.country}</div>}
+                </div>
+              )}
+              {invoice.client?.email && (
+                <div className="flex items-center space-x-2 mt-3 text-sm">
+                  <Mail className="w-4 h-4" style={{ color: customStyles.primaryColor || '#3B82F6' }} />
+                  <span style={{ color: customStyles.primaryColor || '#3B82F6' }}>{invoice.client.email}</span>
+                </div>
+              )}
+              {invoice.client?.phone && (
+                <div className="flex items-center space-x-2 mt-1 text-sm">
+                  <Phone className="w-4 h-4" style={{ color: customStyles.primaryColor || '#3B82F6' }} />
+                  <span style={{ color: customStyles.primaryColor || '#3B82F6' }}>{invoice.client.phone}</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Right: Invoice Details */}
+          <div className="text-right">
+            <h1 className="text-5xl font-light mb-6" style={{ fontFamily: customStyles.fontFamily, color: customStyles.primaryColor || '#3B82F6' }}>
+              Invoice
+            </h1>
+            <div className="space-y-3" style={{ fontFamily: customStyles.fontFamily }}>
+                <div>
+                <div className="text-sm text-gray-500 uppercase tracking-wide">Invoice No.</div>
+                <div className="font-semibold text-lg">{invoice.invoiceNumber}</div>
+                  </div>
+              <div>
+                <div className="text-sm text-gray-500 uppercase tracking-wide">Invoice Date</div>
+                <div className="text-gray-900">{formatDate(invoice.issueDate)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Items Table */}
+        <div className="mb-12">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray-200">
+                <th className="text-left py-4 font-medium text-gray-500 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                  Task description
+                </th>
+                <th className="text-center py-4 font-medium text-gray-500 text-base w-24" style={{ fontFamily: customStyles.fontFamily }}>
+                  Hours
+                </th>
+                <th className="text-center py-4 font-medium text-gray-500 text-base w-32" style={{ fontFamily: customStyles.fontFamily }}>
+                  Rate
+                </th>
+                <th className="text-right py-4 font-medium text-gray-500 text-base w-32" style={{ fontFamily: customStyles.fontFamily }}>
+                  Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoice.items.map((item, index) => (
+                <tr key={item.id} className="border-b border-gray-100">
+                  <td className="py-4">
+                    <div className="font-medium text-base" style={{ fontFamily: customStyles.fontFamily, color: customStyles.primaryColor || '#3B82F6' }}>
+                      {item.description || 'No description'}
+                    </div>
+                    {item.notes && (
+                      <div className="text-sm text-gray-500 mt-1 italic" style={{ fontFamily: customStyles.fontFamily }}>
+                        {item.notes}
+                </div>
+              )}
+                  </td>
+                  <td className="py-4 text-center text-gray-900 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                    {item.quantity}
+                  </td>
+                  <td className="py-4 text-center text-gray-900 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                    {formatCurrency(item.rate)}
+                  </td>
+                  <td className="py-4 text-right font-semibold text-gray-900 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                    {formatCurrency(item.amount)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Totals Section */}
+        <div className="flex justify-end mb-12">
+          <div className="w-80 space-y-3" style={{ fontFamily: customStyles.fontFamily }}>
+            <div className="flex justify-between py-2 text-base">
+              <span className="text-gray-500">Subtotal</span>
+              <span className="text-gray-900">{formatCurrency(invoice.totals.subtotal)}</span>
+            </div>
+            
+            {invoice.totals.taxAmount > 0 && (
+              <div className="flex justify-between py-2 text-base">
+                <span className="text-gray-500">Discount 5%</span>
+                <span className="text-gray-900">{formatCurrency(invoice.totals.taxAmount)}</span>
+            </div>
+          )}
+
+            <div className="flex justify-between py-3 border-t border-gray-200">
+              <span className="text-xl font-medium text-gray-900">Total</span>
+              <span className="text-xl font-semibold" style={{ color: customStyles.primaryColor || '#3B82F6' }}>{formatCurrency(invoice.totals.total)}</span>
+            </div>
+              </div>
+        </div>
+
+        {/* Payment Instructions */}
+        <div className="border-t border-gray-200 pt-8 mb-8">
+          <p className="text-sm text-gray-600 text-center mb-6" style={{ fontFamily: customStyles.fontFamily }}>
+            Transfer the amount to the business account below. Please include invoice number on your check.
+          </p>
+          
+          <div className="flex justify-center space-x-8 text-sm">
+            <div className="text-center">
+              <span className="font-semibold text-gray-700">BANK:</span>
+              <div className="text-gray-900">FTSBUS21</div>
+            </div>
+            <div className="text-center">
+              <span className="font-semibold text-gray-700">IBAN:</span>
+              <div className="text-gray-900">GB85-1232-4321-5645</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 
   const previewScale = previewMode === 'mobile' ? 'scale-75 origin-top' : 'scale-100';
@@ -1002,7 +1208,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       >
         <div 
           id="invoice-preview"
-          className={`bg-white text-black overflow-hidden ${templateStyles.borderRadius} ${templateStyles.shadow}`}
+          className={`bg-white text-black overflow-hidden ${templateStyles.shadow}`}
             style={{ 
             fontFamily: customStyles.fontFamily || '"Inter", sans-serif',
             width: `${A4_WIDTH}px`,

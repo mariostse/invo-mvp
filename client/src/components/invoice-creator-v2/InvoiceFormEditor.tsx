@@ -160,26 +160,7 @@ export const InvoiceFormEditor: React.FC<InvoiceFormEditorProps> = ({
                   </div>
                 </div>
                 
-                {!isComplete && (
-                  <div className="bg-warning/10 border border-warning rounded-lg p-3">
-                    <div className="flex items-start space-x-2">
-                      <AlertCircle className="w-4 h-4 text-warning mt-0.5 flex-shrink-0" />
-                      <div className="text-sm">
-                        <p className="text-warning font-medium">Incomplete Company Setup</p>
-                        <p className="text-muted-foreground">
-                          Complete your company profile in Settings for professional invoices with your logo and branding.
-                        </p>
-                        <button
-                          onClick={() => window.open('/account?tab=company', '_blank')}
-                          className="btn btn-outline btn-sm mt-2 text-warning border-warning hover:bg-warning hover:text-black"
-                        >
-                          <Settings className="w-4 h-4 mr-1" />
-                          Go to Settings
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {/* Incomplete Company Setup notice removed for MVP */}
               </div>
             </motion.div>
           )}

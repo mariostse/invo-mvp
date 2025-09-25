@@ -1,4 +1,7 @@
 // Centralized API utility functions
+const isBrowser = typeof window !== 'undefined' && typeof window.location !== 'undefined';
+const isDevClient = isBrowser && window.location.port === '3000';
+// Use direct backend URL instead of proxy for now to bypass Docker networking issues
 const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
 // Join base and endpoint safely (avoid double /api and double slashes)
@@ -7,7 +10,7 @@ const joinUrl = (base, endpoint) => {
   let e = String(endpoint || '');
   e = e.startsWith('/') ? e : `/${e}`;
   
-  // Ensure /api is in the path
+  // Always ensure /api is in the path for direct backend calls
   if (!b.endsWith('/api') && !e.startsWith('/api/')) {
     e = `/api${e}`;
   } else if (b.endsWith('/api') && e.startsWith('/api/')) {
@@ -30,13 +33,14 @@ const fetchWithTimeout = (url, options = {}, timeoutMs = 10000) => {
 
 // Generic API request function
 export const apiRequest = async (endpoint, options = {}) => {
+  console.log('🔥 API REQUEST STARTING:', endpoint);
   const url = joinUrl(API_BASE, endpoint);
   
-  console.log('Making API request to:', url, 'Method:', options.method || 'GET');
-
   const defaultOptions = {
     headers: {
       'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
       ...options.headers,
     },
     ...options,
@@ -49,10 +53,29 @@ export const apiRequest = async (endpoint, options = {}) => {
     } catch (_) {}
   }
 
+  console.log('[DEBUG] API Request:', {
+    endpoint,
+    url,
+    method: options.method || 'GET',
+    API_BASE,
+    isDevClient,
+    port: isBrowser ? window.location.port : 'N/A',
+    headers: defaultOptions.headers,
+    bodyType: typeof defaultOptions.body,
+    bodyLength: defaultOptions.body ? defaultOptions.body.length : 0
+  });
+
   try {
     let response = await fetchWithTimeout(url, defaultOptions);
     
-    console.log('Response status:', response.status, 'Content-Type:', response.headers.get('content-type'));
+    console.log('[DEBUG] API Response:', {
+      status: response.status,
+      statusText: response.statusText,
+      url: response.url,
+      contentType: response.headers.get('content-type'),
+      headers: Object.fromEntries(response.headers.entries()),
+      redirected: response.redirected
+    });
     
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -71,13 +94,19 @@ export const apiRequest = async (endpoint, options = {}) => {
     }
     return await response.json();
   } catch (error) {
-    console.error('API request failed:', error);
+    console.error('[DEBUG] API request failed:', error);
+    console.error('[DEBUG] Error details:', {
+      name: error.name,
+      message: error.message,
+      stack: error.stack
+    });
     throw error;
   }
 };
 
 // API request with authentication
 export const authenticatedRequest = async (endpoint, options = {}) => {
+  console.log('🔐 AUTHENTICATED REQUEST:', endpoint, options);
   // Try both token keys for compatibility
   const token = localStorage.getItem('authToken') || localStorage.getItem('token');
 

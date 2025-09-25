@@ -1,25 +1,14 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Account from './pages/Account';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
 import InvoiceDesigner from './pages/InvoiceDesigner';
-import Invoices from './pages/Invoices';
-import InvoiceDetail from './pages/InvoiceDetail';
-import InvoiceEdit from './pages/InvoiceEdit';
-import CustomerListPage from './pages/CustomerListPage';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import { AuthProvider } from './contexts/AuthContext';
+// Auth removed for MVP
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import { CompanyProvider } from './contexts/CompanyContext';
-import { UserProfileProvider } from './contexts/UserProfileContext';
+// User profile removed for MVP
 import { InvoiceProvider } from './contexts/InvoiceContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { CurrencySyncProvider } from './components/CurrencySyncProvider';
-import ProtectedRoute from './components/ProtectedRoute';
-import NewLayout from './components/NewLayout';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -39,68 +28,22 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <AuthProvider>
           <CompanyProvider>
             <CurrencyProvider>
               <CurrencySyncProvider>
-                <UserProfileProvider>
                   <InvoiceProvider>
                     <Router>
                   <div className="min-h-screen bg-background text-foreground">
                     <Routes>
-                      {/* Public Routes */}
-                      <Route path="/login" element={<Login />} />
-                      <Route path="/register" element={<Register />} />
-                      <Route path="/forgot-password" element={<ForgotPassword />} />
-                      <Route path="/reset-password" element={<ResetPassword />} />
-
-                      {/* Protected Routes */}
-                      <Route path="/" element={
-                        <ProtectedRoute>
-                          <InvoiceDesigner />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/new-invoice" element={
-                        <ProtectedRoute>
-                          <InvoiceDesigner />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/customers" element={
-                        <ProtectedRoute>
-                          <NewLayout>
-                            <CustomerListPage />
-                          </NewLayout>
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/invoices" element={
-                        <ProtectedRoute>
-                          <Invoices />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/invoices/:id" element={
-                        <ProtectedRoute>
-                          <InvoiceDetail />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/invoices/:id/edit" element={
-                        <ProtectedRoute>
-                          <InvoiceEdit />
-                        </ProtectedRoute>
-                      } />
-                      <Route path="/account" element={
-                        <ProtectedRoute>
-                          <Account />
-                        </ProtectedRoute>
-                      } />
+                      <Route path="/" element={<InvoiceDesigner />} />
+                      <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </div>
                   </Router>
                 </InvoiceProvider>
-              </UserProfileProvider>
             </CurrencySyncProvider>
           </CurrencyProvider>
         </CompanyProvider>
-      </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );
