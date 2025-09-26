@@ -1,4 +1,4 @@
-  import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -1390,21 +1390,22 @@ const InvoiceDesignerContent = () => {
                 {/* Mobile: Circular button with dollar icon */}
                 <button
                   onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-                  className="md:hidden w-10 h-10 rounded-full border border-border hover:bg-secondary focus:outline-none focus:ring-0 flex items-center justify-center"
+                  className={`md:hidden w-10 h-10 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 flex items-center justify-center ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                   style={{ outline: 'none', boxShadow: 'none' }}
-                  title={`Currency: ${formData.currency}`}
+                  title={`Currency: ${formData.currency} (${getCurrencySymbol(formData.currency)})`}
                 >
-                  <DollarSign className="w-4 h-4" />
+                  <DollarSign className={`w-5 h-5 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                 </button>
                 
                 {/* Desktop: Original button */}
                 <button
                   onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-                  className="hidden md:flex btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary items-center space-x-1"
+                  className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                   style={{ outline: 'none', boxShadow: 'none' }}
+                  title={`Currency: ${formData.currency} (${getCurrencySymbol(formData.currency)})`}
                 >
                   <span className="text-sm">{formData.currency} ({getCurrencySymbol(formData.currency)})</span>
-                  <ChevronDown className="w-3 h-3" />
+                  <ChevronDown className={`w-3 h-3 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                 </button>
                 
                 <AnimatePresence>
@@ -1439,12 +1440,19 @@ const InvoiceDesignerContent = () => {
               {/* View Mode Toggle - Desktop only */}
               <button
                 onClick={() => setShowPreview(!showPreview)}
-                className="hidden md:flex btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
+                className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'} w-20 justify-center`}
                 style={{ outline: 'none', boxShadow: 'none' }}
                 title={showPreview ? "Hide Preview" : "Show Preview"}
                 data-preview-toggle
               >
-                {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <div className="w-4 h-4 flex items-center justify-center">
+                  {showPreview ? (
+                    <EyeOff className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                  ) : (
+                    <Eye className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                  )}
+                </div>
+                <span className="text-sm flex-1 text-center">{showPreview ? "Hide" : "Show"}</span>
               </button>
 
               {/* Action Buttons */}
@@ -1453,18 +1461,18 @@ const InvoiceDesignerContent = () => {
                 <button
                   onClick={handleDownloadPDF}
                   disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                  className={`md:hidden w-10 h-10 rounded-full border focus:outline-none focus:ring-0 flex items-center justify-center ${
+                  className={`md:hidden w-10 h-10 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 flex items-center justify-center ${
                     !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                      ? 'border-border opacity-50 cursor-not-allowed'
-                      : 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+                      ? 'opacity-50 cursor-not-allowed'
+                      : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
                   }`}
                   style={{ outline: 'none', boxShadow: 'none' }}
                   title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
                 >
                   {generatingPDF ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className={`w-5 h-5 animate-spin transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   ) : (
-                    <Download className="w-4 h-4" />
+                    <Download className={`w-5 h-5 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   )}
                 </button>
                 
@@ -1472,18 +1480,20 @@ const InvoiceDesignerContent = () => {
                 <button
                   onClick={handleDownloadPDF}
                   disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                  className={`hidden md:flex btn btn-sm ${
+                  className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${
                     !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                      ? 'btn-outline opacity-50 cursor-not-allowed'
-                      : 'btn-primary'
+                      ? 'opacity-50 cursor-not-allowed'
+                      : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
                   }`}
+                  style={{ outline: 'none', boxShadow: 'none' }}
+                  title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
                 >
                   {generatingPDF ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className={`w-4 h-4 animate-spin transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   ) : (
-                    <Download className="w-4 h-4 mr-2" />
+                    <Download className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   )}
-                  {generatingPDF ? 'Generating PDF...' : 'Download PDF'}
+                  <span className="text-sm">{generatingPDF ? 'Generating...' : 'Download PDF'}</span>
                 </button>
               </div>
             </div>

@@ -1294,12 +1294,12 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="relative font-dropdown">
               <button
                 onClick={() => setShowFontDropdown(!showFontDropdown)}
-                className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-2"
+                className={`flex items-center space-x-2 px-3 py-2 rounded-full border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                 style={{ outline: 'none', boxShadow: 'none' }}
                 title="Font Family"
               >
                 <span className="text-sm">{customizationStyles.fontFamily || 'Inter'}</span>
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className={`w-3 h-3 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
               </button>
               
               <AnimatePresence>
@@ -1339,13 +1339,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <div className="relative display-options-dropdown">
             <button
               onClick={() => setShowDisplayOptionsDropdown?.(!showDisplayOptionsDropdown)}
-              className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-2"
+              className={`flex items-center space-x-2 px-3 py-2 rounded-full border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'} w-24 justify-center`}
               style={{ outline: 'none', boxShadow: 'none' }}
               title="Display Options"
             >
-              <MoreHorizontal className="w-3 h-3" />
-              <span className="text-sm">Options</span>
-              <ChevronDown className={`w-3 h-3 transition-transform ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
+              <div className="w-4 h-4 flex items-center justify-center">
+                <MoreHorizontal className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+              </div>
+              <span className="text-sm flex-1 text-center">Options</span>
+              <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'} ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Display Options Dropdown */}
