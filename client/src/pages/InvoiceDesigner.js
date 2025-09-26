@@ -21,7 +21,11 @@ import {
   Download,
   ChevronLeft,
   ChevronRight,
-  Loader2
+  Loader2,
+  Building2,
+  Palette,
+  Type,
+  MoreHorizontal
 } from 'lucide-react';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
@@ -212,6 +216,18 @@ const InvoiceDesignerContent = () => {
   // Form state
   const [formData, setFormData] = useState({
     customerId: null, // Add customerId field
+    // Business Information
+    businessName: '',
+    businessEmail: '',
+    businessPhone: '',
+    businessAddress: '',
+    businessCity: '',
+    businessState: '',
+    businessZipCode: '',
+    businessCountry: '',
+    businessTaxId: '',
+    businessWebsite: '',
+    // Customer Information
     customerName: '',
     customerEmail: '',
     customerPhone: '',
@@ -238,8 +254,10 @@ const InvoiceDesignerContent = () => {
   const [showCurrencyDropdown, setShowCurrencyDropdown] = useState(false);
   const [showJobCategoryDropdown, setShowJobCategoryDropdown] = useState(false);
   const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDisplayOptionsDropdown, setShowDisplayOptionsDropdown] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
   const [showCustomOptions, setShowCustomOptions] = useState(false);
+  const [showBusinessInfo, setShowBusinessInfo] = useState(true);
   const [showClientInfo, setShowClientInfo] = useState(true);
   const [showInvoiceDetails, setShowInvoiceDetails] = useState(true);
   const [showLineItems, setShowLineItems] = useState(true);
@@ -527,6 +545,19 @@ const InvoiceDesignerContent = () => {
         lineItems: '',
         subtotal: '',
         total: ''
+      }));
+    }
+  };
+
+  // Business handlers
+  const updateBusinessField = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // Clear validation error when user starts typing
+    if (validationErrors[field]) {
+      setValidationErrors(prev => ({
+        ...prev,
+        [field]: ''
       }));
     }
   };
@@ -1372,23 +1403,22 @@ const InvoiceDesignerContent = () => {
                   {/* Form Content */}
           <div className="space-y-6">
             
-            {/* Custom Invoice Options */}
+            {/* Business Information */}
             <motion.div 
-              className="bg-card border border-border rounded-xl mb-6"
-                         style={{ backgroundColor: 'var(--input)' }}
+              className="bg-card border border-border rounded-xl"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.05 }}
             >
               <div 
                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                onClick={() => setShowCustomOptions(!showCustomOptions)}
+                onClick={() => setShowBusinessInfo(!showBusinessInfo)}
               >
                 <div className="flex items-center space-x-3">
-                  <Settings className="w-5 h-5 text-primary" />
-                  <h3 className="text-lg font-semibold text-foreground">Custom Invoice Options</h3>
+                  <Building2 className="w-5 h-5 text-primary" />
+                  <h3 className="text-lg font-semibold text-foreground">Business Information</h3>
                 </div>
-                {showCustomOptions ? (
+                {showBusinessInfo ? (
                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
                 ) : (
                   <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
@@ -1396,7 +1426,7 @@ const InvoiceDesignerContent = () => {
               </div>
               
               <AnimatePresence>
-                {showCustomOptions && (
+                {showBusinessInfo && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
@@ -1405,170 +1435,182 @@ const InvoiceDesignerContent = () => {
                     className="overflow-hidden"
                   >
                     <div className="p-6 pt-0">
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Design Options */}
-                        <div className="space-y-4">
-                          <h4 className="text-sm font-semibold text-foreground">Design</h4>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Primary Color</label>
-                            <div className="flex items-center space-x-2">
-                              <input
-                                type="color"
-                                value={customStyles.primaryColor || '#3B82F6'}
-                                onChange={(e) => updateCustomStyle('primaryColor', e.target.value)}
-                                className="w-8 h-8 rounded border border-border cursor-pointer"
-                              />
-                              <input
-                                type="text"
-                                value={customStyles.primaryColor || '#3B82F6'}
-                                onChange={(e) => updateCustomStyle('primaryColor', e.target.value)}
-                                className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                                style={{ backgroundColor: 'var(--input)' }}
-                              />
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Header Background Color</label>
-                            <div className="flex items-center space-x-2">
-                              <input
-                                type="color"
-                                value={customStyles.headerBackgroundColor || '#FFFFFF'}
-                                onChange={(e) => updateCustomStyle('headerBackgroundColor', e.target.value)}
-                                className="w-8 h-8 rounded border border-border cursor-pointer"
-                              />
-                              <input
-                                type="text"
-                                value={customStyles.headerBackgroundColor || '#FFFFFF'}
-                                onChange={(e) => updateCustomStyle('headerBackgroundColor', e.target.value)}
-                                className="flex-1 border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary"
-                                style={{ backgroundColor: 'var(--input)' }}
-                              />
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Custom Logo Upload</label>
-                            <div className="space-y-3">
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleLogoUpload}
-                                className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-lime-500 hover:shadow-lg hover:shadow-lime-500/20 transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-lime-500 file:text-black hover:file:bg-lime-400 file:cursor-pointer cursor-pointer"
-                                style={{ backgroundColor: 'var(--input)' }}
-                              />
-                              {uploadedLogo && (
-                                <div className="flex items-center space-x-3">
-                                  <img 
-                                    src={uploadedLogo} 
-                                    alt="Uploaded logo preview" 
-                                    className="w-12 h-12 object-contain border border-border rounded"
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={removeUploadedLogo}
-                                    className="text-red-500 hover:text-red-700 text-sm font-medium"
-                                  >
-                                    Remove Logo
-                                  </button>
-                                </div>
-                              )}
-                              <p className="text-xs text-muted-foreground">
-                                Upload a custom logo for this invoice (max 5MB, JPG/PNG/GIF)
-                              </p>
-                            </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="md:col-span-2">
+                          <label className="text-sm font-medium text-foreground mb-2 block">Business Logo</label>
+                          <div className="space-y-3">
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleLogoUpload}
+                              className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-lime-500 transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-lime-500 file:text-black hover:file:bg-lime-400 file:cursor-pointer cursor-pointer"
+                              style={{ backgroundColor: 'var(--input)' }}
+                            />
+                            {uploadedLogo && (
+                              <div className="flex items-center space-x-3">
+                                <img 
+                                  src={uploadedLogo} 
+                                  alt="Business logo preview" 
+                                  className="w-12 h-12 object-contain border border-border rounded"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={removeUploadedLogo}
+                                  className="text-red-500 hover:text-red-700 text-sm font-medium"
+                                >
+                                  Remove Logo
+                                </button>
+                              </div>
+                            )}
+                            <p className="text-xs text-muted-foreground">
+                              Upload your business logo (max 5MB, JPG/PNG/GIF)
+                            </p>
                           </div>
                         </div>
                         
-                        {/* Display Options */}
-                        <div className="space-y-4">
-                          <h4 className="text-sm font-semibold text-foreground">Display Options</h4>
-                          
-                          <div className="space-y-3">
-                            <label className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={customStyles.showLogo !== false}
-                                onChange={(e) => updateCustomStyle('showLogo', e.target.checked)}
-                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
-                              />
-                              <span className="text-sm text-foreground">Show Company Logo</span>
-                            </label>
-                            
-                            <label className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={customStyles.showCompanyAddress !== false}
-                                onChange={(e) => updateCustomStyle('showCompanyAddress', e.target.checked)}
-                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
-                              />
-                              <span className="text-sm text-foreground">Show Company Address</span>
-                            </label>
-                            
-                            <label className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={customStyles.showWebsite !== false}
-                                onChange={(e) => updateCustomStyle('showWebsite', e.target.checked)}
-                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
-                              />
-                              <span className="text-sm text-foreground">Show Website</span>
-                            </label>
-                            
-                            <label className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={customStyles.showTaxNumber !== false}
-                                onChange={(e) => updateCustomStyle('showTaxNumber', e.target.checked)}
-                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
-                              />
-                              <span className="text-sm text-foreground">Show Tax Number</span>
-                            </label>
-                            
-                            <label className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={customStyles.showPaymentTerms !== false}
-                                onChange={(e) => updateCustomStyle('showPaymentTerms', e.target.checked)}
-                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
-                              />
-                              <span className="text-sm text-foreground">Show Payment Terms</span>
-                            </label>
-                            
-                            <label className="flex items-center space-x-3">
-                              <input
-                                type="checkbox"
-                                checked={customStyles.showNotes !== false}
-                                onChange={(e) => updateCustomStyle('showNotes', e.target.checked)}
-                                className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                                style={{ accentColor: isDark ? '#96ff01' : '#4c730f' }}
-                              />
-                              <span className="text-sm text-foreground">Show Notes Section</span>
-                            </label>
-                          </div>
-                          
-                          <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Font Family</label>
-                            <select
-                              value={customStyles.fontFamily || 'Inter'}
-                              onChange={(e) => updateCustomStyle('fontFamily', e.target.value)}
-                              className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer"
-                              style={{ backgroundColor: 'var(--input)' }}
-                            >
-                              <option value="Inter">Inter</option>
-                              <option value="Roboto">Roboto</option>
-                              <option value="Open Sans">Open Sans</option>
-                              <option value="Lato">Lato</option>
-                              <option value="Montserrat">Montserrat</option>
-                              <option value="Playfair Display">Playfair Display</option>
-                            </select>
-                          </div>
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Business Name *</label>
+                          <input
+                            type="text"
+                            placeholder="Enter business name"
+                            value={formData.businessName}
+                            onChange={(e) => updateBusinessField('businessName', e.target.value)}
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessName ? 'border-red-500' : 'border-border'
+                            }`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {validationErrors.businessName && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessName}</p>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Business Email *</label>
+                          <input
+                            type="email"
+                            placeholder="business@example.com"
+                            value={formData.businessEmail}
+                            onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
+                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Business Phone</label>
+                          <input
+                            type="tel"
+                            placeholder="+1 (555) 123-4567"
+                            value={formData.businessPhone}
+                            onChange={(e) => updateBusinessField('businessPhone', e.target.value)}
+                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Website</label>
+                          <input
+                            type="url"
+                            placeholder="https://www.example.com"
+                            value={formData.businessWebsite}
+                            onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
+                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Business Address *</label>
+                          <input
+                            type="text"
+                            placeholder="123 Business Street"
+                            value={formData.businessAddress}
+                            onChange={(e) => updateBusinessField('businessAddress', e.target.value)}
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessAddress ? 'border-red-500' : 'border-border'
+                            }`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {validationErrors.businessAddress && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessAddress}</p>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Tax ID / EIN</label>
+                          <input
+                            type="text"
+                            placeholder="12-3456789"
+                            value={formData.businessTaxId}
+                            onChange={(e) => updateBusinessField('businessTaxId', e.target.value)}
+                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">City *</label>
+                          <input
+                            type="text"
+                            placeholder="City"
+                            value={formData.businessCity}
+                            onChange={(e) => updateBusinessField('businessCity', e.target.value)}
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessCity ? 'border-red-500' : 'border-border'
+                            }`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {validationErrors.businessCity && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessCity}</p>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">State *</label>
+                          <input
+                            type="text"
+                            placeholder="State"
+                            value={formData.businessState}
+                            onChange={(e) => updateBusinessField('businessState', e.target.value)}
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessState ? 'border-red-500' : 'border-border'
+                            }`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {validationErrors.businessState && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessState}</p>
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code *</label>
+                          <input
+                            type="text"
+                            placeholder="12345"
+                            value={formData.businessZipCode}
+                            onChange={(e) => updateBusinessField('businessZipCode', e.target.value)}
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessZipCode ? 'border-red-500' : 'border-border'
+                            }`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {validationErrors.businessZipCode && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessZipCode}</p>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Country</label>
+                          <input
+                            type="text"
+                            placeholder="Country"
+                            value={formData.businessCountry}
+                            onChange={(e) => updateBusinessField('businessCountry', e.target.value)}
+                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1576,7 +1618,7 @@ const InvoiceDesignerContent = () => {
                 )}
               </AnimatePresence>
             </motion.div>
-            
+
             {/* Customer Selection */}
 
           {/* Client Information */}
@@ -2145,6 +2187,11 @@ const InvoiceDesignerContent = () => {
                       availableTemplates={availableTemplates}
                       templateConfig={templateConfig}
                       onTemplateChange={navigateTemplate}
+                      customizationStyles={customStyles}
+                      updateCustomStyle={updateCustomStyle}
+                      showDisplayOptionsDropdown={showDisplayOptionsDropdown}
+                      setShowDisplayOptionsDropdown={setShowDisplayOptionsDropdown}
+                      isDark={isDark}
                     />
                   </motion.div>
                 )}
@@ -2157,6 +2204,197 @@ const InvoiceDesignerContent = () => {
                 <div className="p-8">
                   {/* Form Content */}
                   <div className="space-y-6">
+                    {/* Business Information */}
+                    <motion.div 
+                      className="bg-card border border-border rounded-xl"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.05 }}
+                    >
+                      <div 
+                        className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                        onClick={() => setShowBusinessInfo(!showBusinessInfo)}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Building2 className="w-5 h-5 text-primary" />
+                          <h3 className="text-lg font-semibold text-foreground">Business Information</h3>
+                        </div>
+                        {showBusinessInfo ? (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                        ) : (
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                        )}
+                      </div>
+                      
+                      <AnimatePresence>
+                        {showBusinessInfo && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            className="overflow-hidden"
+                          >
+                            <div className="p-6 pt-0">
+                              <div className="grid grid-cols-1 gap-4">
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Business Logo</label>
+                                  <div className="space-y-3">
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      onChange={handleLogoUpload}
+                                      className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-lime-500 transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-lime-500 file:text-black hover:file:bg-lime-400 file:cursor-pointer cursor-pointer"
+                                      style={{ backgroundColor: 'var(--input)' }}
+                                    />
+                                    {uploadedLogo && (
+                                      <div className="flex items-center space-x-3">
+                                        <img 
+                                          src={uploadedLogo} 
+                                          alt="Business logo preview" 
+                                          className="w-12 h-12 object-contain border border-border rounded"
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={removeUploadedLogo}
+                                          className="text-red-500 hover:text-red-700 text-sm font-medium"
+                                        >
+                                          Remove Logo
+                                        </button>
+                                      </div>
+                                    )}
+                                    <p className="text-xs text-muted-foreground">
+                                      Upload your business logo (max 5MB, JPG/PNG/GIF)
+                                    </p>
+                                  </div>
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Business Name *</label>
+                                  <input
+                                    type="text"
+                                    placeholder="Enter business name"
+                                    value={formData.businessName}
+                                    onChange={(e) => updateBusinessField('businessName', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Business Email *</label>
+                                  <input
+                                    type="email"
+                                    placeholder="business@example.com"
+                                    value={formData.businessEmail}
+                                    onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Business Phone</label>
+                                  <input
+                                    type="tel"
+                                    placeholder="+1 (555) 123-4567"
+                                    value={formData.businessPhone}
+                                    onChange={(e) => updateBusinessField('businessPhone', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Website</label>
+                                  <input
+                                    type="url"
+                                    placeholder="https://www.example.com"
+                                    value={formData.businessWebsite}
+                                    onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Business Address *</label>
+                                  <input
+                                    type="text"
+                                    placeholder="123 Business Street"
+                                    value={formData.businessAddress}
+                                    onChange={(e) => updateBusinessField('businessAddress', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Tax ID / EIN</label>
+                                  <input
+                                    type="text"
+                                    placeholder="12-3456789"
+                                    value={formData.businessTaxId}
+                                    onChange={(e) => updateBusinessField('businessTaxId', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">City *</label>
+                                  <input
+                                    type="text"
+                                    placeholder="City"
+                                    value={formData.businessCity}
+                                    onChange={(e) => updateBusinessField('businessCity', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">State *</label>
+                                  <input
+                                    type="text"
+                                    placeholder="State"
+                                    value={formData.businessState}
+                                    onChange={(e) => updateBusinessField('businessState', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code *</label>
+                                  <input
+                                    type="text"
+                                    placeholder="12345"
+                                    value={formData.businessZipCode}
+                                    onChange={(e) => updateBusinessField('businessZipCode', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Country</label>
+                                  <input
+                                    type="text"
+                                    placeholder="Country"
+                                    value={formData.businessCountry}
+                                    onChange={(e) => updateBusinessField('businessCountry', e.target.value)}
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+
                     {/* Customer Selection */}
                     <motion.div 
                       className="bg-card border border-border rounded-xl"

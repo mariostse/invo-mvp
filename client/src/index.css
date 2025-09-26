@@ -66,9 +66,9 @@
   /* Work Louder inspired light theme - clean white base */
   --background: #ffffff; /* Pure white background like Work Louder */
   --foreground: #1a1a1a; /* Dark charcoal text */
-  --card: rgba(107, 114, 128, 0.4); /* Same darker translucent grey as nav bar */
+  --card: rgba(107, 114, 128, 0.22); /* Lighter translucent grey for outer boxes */
   --card-foreground: #1a1a1a;
-  --popover: rgba(107, 114, 128, 0.4); /* Same darker translucent grey for popovers */
+  --popover: rgba(107, 114, 128, 0.22); /* Match lighter translucent grey for popovers */
   --popover-foreground: #1a1a1a;
 
   /* Navigation bar specific - darker translucent grey glassmorphism effect */
@@ -226,8 +226,9 @@
 
   /* Light theme button styling */
   [data-theme="light"] button {
-    background-color: #e5e7eb !important; /* Grey fill for buttons */
+    background-color: #f3f4f6 !important; /* Lighter grey fill for buttons */
     color: #1a1a1a !important; /* Dark text */
+    border-color: #e5e7eb !important; /* Lighter grey border */
     transition: background-color 0.2s ease !important;
   }
 
@@ -274,7 +275,8 @@
   }
 
   [data-theme="light"] button[class*="bg-[rgba(167,238,67,0.12)]"] {
-    background-color: #e5e7eb !important; /* Grey fill like other buttons */
+    background-color: #f3f4f6 !important; /* Lighter grey fill like other buttons */
+    border-color: #e5e7eb !important; /* Lighter border */
   }
 
   [data-theme="light"] button[class*="bg-[rgba(167,238,67,0.12)]"]:hover {
@@ -459,13 +461,181 @@
 
   /* Light theme currency selector hover effect */
   [data-theme="light"] button[data-currency-dropdown] {
-    background-color: #e5e7eb !important; /* Grey background */
+    background-color: #f3f4f6 !important; /* Lighter grey background */
     color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Lighter border */
   }
 
   [data-theme="light"] button[data-currency-dropdown]:hover {
     background-color: #edff00 !important; /* Yellow hover */
     color: #1a1a1a !important; /* Black text on hover */
+  }
+
+
+  /* Light theme file input - ensure yellow color scheme */
+  [data-theme="light"] input[type="file"]:hover {
+    border-color: #edff00 !important; /* Yellow border on hover */
+  }
+
+  [data-theme="light"] input[type="file"]::file-selector-button {
+    background-color: #edff00 !important; /* Yellow file button background */
+    color: #000000 !important; /* Black text on yellow */
+  }
+
+  [data-theme="light"] input[type="file"]::file-selector-button:hover {
+    background-color: #d4e600 !important; /* Darker yellow on hover */
+  }
+
+  /* Light theme font family dropdown - smooth color transition only */
+  [data-theme="light"] .font-dropdown button {
+    background-color: #f3f4f6 !important; /* Lighter grey background */
+    color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Lighter border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] .font-dropdown button:hover {
+    background-color: #edff00 !important; /* Yellow hover */
+    color: #1a1a1a !important; /* Black text on hover */
+    border-color: #edff00 !important; /* Yellow border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] .font-dropdown button:focus {
+    background-color: #edff00 !important; /* Yellow focus */
+    color: #1a1a1a !important; /* Black text on focus */
+    border-color: #edff00 !important; /* Yellow border on focus */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Dark theme font family dropdown - smooth color transition only */
+  [data-theme="dark"] .font-dropdown button {
+    background-color: #374151 !important; /* Dark grey background */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="dark"] .font-dropdown button:hover {
+    background-color: #4b5563 !important; /* Lighter dark hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #6b7280 !important; /* Lighter border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="dark"] .font-dropdown button:focus {
+    background-color: #4b5563 !important; /* Lighter dark focus */
+    color: #f9fafb !important; /* Light text on focus */
+    border-color: #6b7280 !important; /* Lighter border on focus */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Light theme options dropdown button - match font family button styling */
+  [data-theme="light"] .display-options-dropdown button {
+    background-color: #f3f4f6 !important; /* Lighter grey background */
+    color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Lighter border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] .display-options-dropdown button:hover {
+    background-color: #edff00 !important; /* Yellow hover */
+    color: #1a1a1a !important; /* Black text on hover */
+    border-color: #edff00 !important; /* Yellow border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] .display-options-dropdown button:focus {
+    background-color: #edff00 !important; /* Yellow focus */
+    color: #1a1a1a !important; /* Black text on focus */
+    border-color: #edff00 !important; /* Yellow border on focus */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Dark theme options dropdown button - match font family button styling */
+  [data-theme="dark"] .display-options-dropdown button {
+    background-color: #374151 !important; /* Dark grey background */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="dark"] .display-options-dropdown button:hover {
+    background-color: #4b5563 !important; /* Lighter dark hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #6b7280 !important; /* Lighter border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="dark"] .display-options-dropdown button:focus {
+    background-color: #4b5563 !important; /* Lighter dark focus */
+    color: #f9fafb !important; /* Light text on focus */
+    border-color: #6b7280 !important; /* Lighter border on focus */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Light theme template switcher buttons - match other buttons styling */
+  [data-theme="light"] .template-selector button {
+    background-color: #f3f4f6 !important; /* Lighter grey background */
+    color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Lighter border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] .template-selector button:hover {
+    background-color: #edff00 !important; /* Yellow hover */
+    color: #1a1a1a !important; /* Black text on hover */
+    border-color: #edff00 !important; /* Yellow border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] .template-selector button:focus {
+    background-color: #edff00 !important; /* Yellow focus */
+    color: #1a1a1a !important; /* Black text on focus */
+    border-color: #edff00 !important; /* Yellow border on focus */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Dark theme template switcher buttons - match other buttons styling */
+  [data-theme="dark"] .template-selector button {
+    background-color: #374151 !important; /* Dark grey background */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="dark"] .template-selector button:hover {
+    background-color: #4b5563 !important; /* Lighter dark hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #6b7280 !important; /* Lighter border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="dark"] .template-selector button:focus {
+    background-color: #4b5563 !important; /* Lighter dark focus */
+    color: #f9fafb !important; /* Light text on focus */
+    border-color: #6b7280 !important; /* Lighter border on focus */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Light theme template name display - match theme styling */
+  [data-theme="light"] .template-selector .template-name {
+    background-color: #f9fafb !important; /* Very light grey background */
+    color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Lighter border */
+  }
+
+  /* Dark theme template name display - match theme styling */
+  [data-theme="dark"] .template-selector .template-name {
+    background-color: #374151 !important; /* Dark grey background */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
   }
 
   [data-theme="light"] button[data-currency-dropdown]:focus {
@@ -476,6 +646,146 @@
   [data-theme="light"] button[data-currency-dropdown]:active {
     background-color: #edff00 !important; /* Yellow active */
     color: #1a1a1a !important; /* Black text on active */
+  }
+
+  /* Light theme color picker styling */
+  [data-theme="light"] .color-picker-dropdown {
+    background-color: #e5e7eb !important; /* deeper light grey fill */
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+    width: max-content !important;
+    min-width: 340px !important;
+  }
+
+  /* Force options menu to solid background on light theme */
+  [data-theme="light"] .display-options-dropdown .bg-card {
+    background-color: #ffffff !important; /* solid white */
+  }
+
+  [data-theme="light"] .color-picker-dropdown .color-swatch {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
+    background-color: var(--swatch-color) !important;
+  }
+
+  /* Force preview button to show selected color on light theme */
+  [data-theme="light"] .color-picker .color-preview {
+    background-color: var(--preview-color) !important;
+  }
+
+  [data-theme="light"] .color-picker-dropdown .color-swatch:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+  }
+
+  [data-theme="light"] .color-picker-dropdown input[type="color"] {
+    border: 2px solid #e5e7eb !important;
+  }
+
+  [data-theme="light"] .color-picker-dropdown input[type="text"] {
+    background-color: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #111827 !important;
+  }
+
+  [data-theme="light"] .color-picker-dropdown input[type="text"]:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+  }
+
+  [data-theme="light"] .color-picker-dropdown .text-gray-500 {
+    color: #6b7280 !important;
+  }
+
+  [data-theme="light"] .color-picker-dropdown .border-gray-200 {
+    border-color: #e5e7eb !important;
+  }
+
+  /* Dark theme color picker styling */
+  [data-theme="dark"] .color-picker-dropdown {
+    background-color: #1f2937 !important;
+    border: 1px solid #374151 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2) !important;
+    width: max-content !important;
+    min-width: 340px !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown .color-swatch {
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.2), 0 1px 2px 0 rgba(0, 0, 0, 0.12) !important;
+    background-color: var(--swatch-color) !important;
+  }
+  /* Force preview button to show selected color on dark theme as well */
+  [data-theme="dark"] .color-picker .color-preview {
+    background-color: var(--preview-color) !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown .color-swatch:hover {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown input[type="color"] {
+    border: 2px solid #4b5563 !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown input[type="text"] {
+    background-color: #374151 !important;
+    border: 1px solid #4b5563 !important;
+    color: #f9fafb !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown input[type="text"]:focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown .text-gray-500 {
+    color: #9ca3af !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown .border-gray-200 {
+    border-color: #4b5563 !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown .bg-white {
+    background-color: #374151 !important;
+  }
+
+  [data-theme="dark"] .color-picker-dropdown .text-gray-900 {
+    color: #f9fafb !important;
+  }
+  /* Subtle dropdown animations */
+  .color-picker-dropdown-enter {
+    animation: colorDropdownIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: top left;
+  }
+  .color-picker-dropdown-exit {
+    animation: colorDropdownOut 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: top left;
+    pointer-events: none;
+  }
+  @keyframes colorDropdownIn {
+    0% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes colorDropdownOut {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .color-picker-dropdown-enter,
+    .color-picker-dropdown-exit { animation: none !important; }
+  }
+  /* Ensure swatches are perfect circles everywhere */
+  .color-picker-dropdown .color-swatch,
+  .color-picker .color-swatch,
+  .color-picker-dropdown .color-swatch::before,
+  .color-picker-dropdown .color-swatch::after,
+  [data-theme="light"] .color-picker-dropdown .color-swatch,
+  [data-theme="dark"] .color-picker-dropdown .color-swatch {
+    border-radius: 9999px !important;
+    width: 24px !important;
+    height: 24px !important;
+    aspect-ratio: 1 / 1 !important;
+    padding: 0 !important;
+    display: inline-block !important;
   }
   .btn-primary:active:not(:disabled),
   .btn-secondary:active:not(:disabled),

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { 
+import { motion, AnimatePresence } from 'motion/react';
+import {
   Building2, 
   Calendar, 
   DollarSign, 
@@ -12,10 +12,15 @@ import {
   Smartphone,
   Monitor,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Palette,
+  Type,
+  MoreHorizontal,
+  ChevronDown
 } from 'lucide-react';
 import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
+import ColorPicker from '../ColorPicker';
 
 interface InvoiceLivePreviewProps {
   invoice: Invoice;
@@ -40,6 +45,11 @@ interface InvoiceLivePreviewProps {
   availableTemplates?: any;
   templateConfig?: any;
   onTemplateChange?: (direction: 'prev' | 'next') => void;
+  customizationStyles?: any;
+  updateCustomStyle?: (key: string, value: any) => void;
+  showDisplayOptionsDropdown?: boolean;
+  setShowDisplayOptionsDropdown?: (show: boolean) => void;
+  isDark?: boolean;
 }
 
 export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
@@ -51,10 +61,36 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   template = 'modern',
   availableTemplates = {},
   templateConfig,
-  onTemplateChange
+  onTemplateChange,
+  customizationStyles,
+  updateCustomStyle,
+  showDisplayOptionsDropdown,
+  setShowDisplayOptionsDropdown,
+  isDark
 }) => {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [logoError, setLogoError] = useState(false);
+  const [showFontDropdown, setShowFontDropdown] = useState(false);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Element;
+      
+      if (showDisplayOptionsDropdown && !target.closest('.display-options-dropdown')) {
+        setShowDisplayOptionsDropdown?.(false);
+      }
+      
+      if (showFontDropdown && !target.closest('.font-dropdown')) {
+        setShowFontDropdown(false);
+      }
+    };
+
+    if (showDisplayOptionsDropdown || showFontDropdown) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [showDisplayOptionsDropdown, setShowDisplayOptionsDropdown, showFontDropdown]);
 
   // Reset logo error when logo URL changes
   useEffect(() => {
@@ -1134,21 +1170,22 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         <div className="flex items-center space-x-4">
           <h3 className="text-lg font-semibold text-foreground">Live Preview</h3>
 
-          <div className="flex items-center space-x-1 bg-secondary/50 rounded-lg p-1">
+          <div className="template-selector flex items-center space-x-2">
             <button
               onClick={() => {
                 onTemplateChange?.('prev');
                 // Remove focus after click to prevent outline from staying
                 (document.activeElement as HTMLElement)?.blur();
               }}
-              className="p-2 rounded-md hover:bg-[#96ff01]/20 hover:text-[#96ff01] transition-all duration-200 focus:outline-none group"
+              className="flex items-center justify-center w-8 h-8 border border-border rounded-full focus:outline-none transition-colors duration-200"
+              style={{ outline: 'none', boxShadow: 'none' }}
               title="Previous Template"
             >
-              <ChevronLeft className="w-4 h-4 text-muted-foreground group-hover:text-[#96ff01] transition-colors duration-200" />
+              <ChevronLeft className="w-3 h-3" />
             </button>
 
-            <div className="flex items-center justify-center min-w-[120px] px-4 py-2 bg-card border border-[#96ff01]/30 rounded-md">
-              <span className="text-sm font-semibold text-[#96ff01] capitalize">
+            <div className="template-name flex items-center justify-center px-4 py-2 border border-border rounded-full">
+              <span className="text-sm font-semibold text-foreground capitalize">
                 {availableTemplates[template]?.name || template}
               </span>
             </div>
@@ -1159,12 +1196,13 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 // Remove focus after click to prevent outline from staying
                 (document.activeElement as HTMLElement)?.blur();
               }}
-              className="p-2 rounded-md hover:bg-[#96ff01]/20 hover:text-[#96ff01] transition-all duration-200 focus:outline-none group"
+              className="flex items-center justify-center w-8 h-8 border border-border rounded-full focus:outline-none transition-colors duration-200"
+              style={{ outline: 'none', boxShadow: 'none' }}
               title="Next Template"
             >
-              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-[#96ff01] transition-colors duration-200" />
+              <ChevronRight className="w-3 h-3" />
             </button>
-                  </div>
+          </div>
                 </div>
 
         {/* Template Description */}
@@ -1198,8 +1236,173 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           >
             <Smartphone className="w-4 h-4" />
           </button>
-          </div>
+        </div>
       </div>
+
+      {/* Editor Toolbar */}
+      {customizationStyles && updateCustomStyle && (
+        <div className="editor-toolbar flex items-center justify-between bg-secondary/30 border border-border rounded-full px-4 py-2 mb-4">
+          {/* Left side - Design tools */}
+          <div className="flex items-center space-x-2">
+            {/* Primary Color */}
+            <ColorPicker
+              value={customizationStyles.primaryColor || '#3B82F6'}
+              onChange={(color) => updateCustomStyle('primaryColor', color)}
+              title="Primary Color"
+            />
+
+            {/* Header Background Color */}
+            <ColorPicker
+              value={customizationStyles.headerBackgroundColor || '#FFFFFF'}
+              onChange={(color) => updateCustomStyle('headerBackgroundColor', color)}
+              title="Header Background Color"
+            />
+
+            <div className="w-px h-6 bg-border mx-2"></div>
+
+            {/* Font Family */}
+            <div className="relative font-dropdown">
+              <button
+                onClick={() => setShowFontDropdown(!showFontDropdown)}
+                className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-1"
+                style={{ outline: 'none', boxShadow: 'none' }}
+                title="Font Family"
+              >
+                <span className="text-sm">{customizationStyles.fontFamily || 'Inter'}</span>
+                <ChevronDown className="w-3 h-3" />
+              </button>
+              
+              <AnimatePresence>
+                {showFontDropdown && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[140px]"
+                  >
+                    {['Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Playfair Display'].map((font) => (
+                      <button
+                        key={font}
+                        onClick={() => {
+                          updateCustomStyle('fontFamily', font);
+                          setShowFontDropdown(false);
+                        }}
+                        className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
+                          (customizationStyles.fontFamily || 'Inter') === font ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
+                        }`}
+                        style={{ 
+                          backgroundColor: (customizationStyles.fontFamily || 'Inter') === font ? undefined : 'var(--input)',
+                          fontFamily: font
+                        }}
+                      >
+                        {font}
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Right side - Display options dropdown */}
+          <div className="relative display-options-dropdown">
+            <button
+              onClick={() => setShowDisplayOptionsDropdown?.(!showDisplayOptionsDropdown)}
+              className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-1"
+              style={{ outline: 'none', boxShadow: 'none' }}
+              title="Display Options"
+            >
+              <MoreHorizontal className="w-3 h-3" />
+              <span className="text-sm">Options</span>
+              <ChevronDown className={`w-3 h-3 transition-transform ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
+            </button>
+
+            {/* Display Options Dropdown */}
+            <AnimatePresence>
+            {showDisplayOptionsDropdown && (
+              <motion.div
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
+                className="absolute right-0 top-full mt-1 w-56 bg-card border border-border rounded-lg shadow-lg z-50"
+              >
+                <div className="p-3 space-y-2">
+                  <div className="text-xs font-semibold text-muted-foreground mb-2">Display Options</div>
+                  
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customizationStyles.showLogo !== false}
+                      onChange={(e) => updateCustomStyle('showLogo', e.target.checked)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                    />
+                    <span className="text-sm text-foreground">Show Company Logo</span>
+                  </label>
+                  
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customizationStyles.showCompanyAddress !== false}
+                      onChange={(e) => updateCustomStyle('showCompanyAddress', e.target.checked)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                    />
+                    <span className="text-sm text-foreground">Show Company Address</span>
+                  </label>
+                  
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customizationStyles.showWebsite !== false}
+                      onChange={(e) => updateCustomStyle('showWebsite', e.target.checked)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                    />
+                    <span className="text-sm text-foreground">Show Website</span>
+                  </label>
+                  
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customizationStyles.showTaxNumber !== false}
+                      onChange={(e) => updateCustomStyle('showTaxNumber', e.target.checked)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                    />
+                    <span className="text-sm text-foreground">Show Tax Number</span>
+                  </label>
+                  
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customizationStyles.showPaymentTerms !== false}
+                      onChange={(e) => updateCustomStyle('showPaymentTerms', e.target.checked)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                    />
+                    <span className="text-sm text-foreground">Show Payment Terms</span>
+                  </label>
+                  
+                  <label className="flex items-center space-x-3 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={customizationStyles.showNotes !== false}
+                      onChange={(e) => updateCustomStyle('showNotes', e.target.checked)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
+                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                    />
+                    <span className="text-sm text-foreground">Show Notes Section</span>
+                  </label>
+                </div>
+              </motion.div>
+            )}
+            </AnimatePresence>
+          </div>
+        </div>
+      )}
 
       {/* Invoice Preview */}
       <motion.div
