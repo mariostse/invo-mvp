@@ -177,7 +177,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center space-x-2 mb-2">
-              <User className="w-5 h-5 text-[#96ff01]" />
+              <User className="w-5 h-5 text-[#edff00]" />
               <h4 className="text-lg font-medium text-white">
                 {selectedClient.name}
               </h4>
@@ -219,7 +219,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
           variant="outline"
           size="sm"
           onClick={() => setShowDropdown(true)}
-          className="mt-3 text-white border-neutral-600 hover:border-[#96ff01]"
+          className="mt-3 text-white border-neutral-600 hover:border-[#edff00]"
         >
           Change Client
         </Button>
@@ -242,7 +242,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
             }}
             onFocus={() => setShowDropdown(true)}
             placeholder="Search for a client or add new..."
-            className="pl-10 border-neutral-700 text-white focus:border-[#96ff01] focus:ring-[#96ff01]"
+            className="pl-10 border-neutral-700 text-white focus:border-[#edff00] focus:ring-[#edff00]"
           />
         </div>
         
@@ -286,7 +286,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                             <p className="text-xs text-neutral-500">{client.phone}</p>
                           )}
                         </div>
-                        <Check className="w-4 h-4 text-[#96ff01] opacity-0 group-hover:opacity-100" />
+                        <Check className="w-4 h-4 text-[#edff00] opacity-0 group-hover:opacity-100" />
                       </div>
                     </motion.div>
                   ))}
@@ -310,7 +310,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                     variant="outline"
                     size="sm"
                     onClick={() => setShowAddForm(true)}
-                    className="w-full text-[#96ff01] border-[#96ff01] hover:bg-[#96ff01] hover:text-black"
+                    className="w-full text-[#edff00] border-[#edff00] hover:bg-[#edff00] hover:text-black"
                   >
                     <Plus className="w-4 h-4 mr-2" />
                     Add New Client
@@ -426,7 +426,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                       variant="primary"
                       onClick={handleAddNewClient}
                       disabled={!newClient.name || !newClient.email}
-                      className="bg-[#96ff01] text-black hover:bg-[#96ff01]/90"
+                      className="bg-[#edff00] text-black hover:bg-[#edff00]/90"
                     >
                       Add Client
                     </Button>

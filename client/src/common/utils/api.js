@@ -104,26 +104,11 @@ export const apiRequest = async (endpoint, options = {}) => {
   }
 };
 
-// API request with authentication
+// API request with authentication (simplified for MVP)
 export const authenticatedRequest = async (endpoint, options = {}) => {
   console.log('🔐 AUTHENTICATED REQUEST:', endpoint, options);
-  // Try both token keys for compatibility
-  const token = localStorage.getItem('authToken') || localStorage.getItem('token');
-
-  // For development, if no token is found, use a mock token
-  const authToken = token || (process.env.NODE_ENV === 'development' ? 'mock-dev-token' : null);
-
-  if (!authToken) {
-    throw new Error('No authentication token found');
-  }
-
-  return apiRequest(endpoint, {
-    ...options,
-    headers: {
-      ...options.headers,
-      'Authorization': `Bearer ${authToken}`,
-    },
-  });
+  // For MVP, all requests are treated as authenticated
+  return apiRequest(endpoint, options);
 };
 
 // Common HTTP methods

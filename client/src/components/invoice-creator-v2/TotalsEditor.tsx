@@ -124,7 +124,7 @@ export const TotalsEditor: React.FC<TotalsEditorProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={addDiscount}
-                    className="text-neutral-500 hover:text-[#96ff01] p-1"
+                    className="text-neutral-500 hover:text-[#edff00] p-1"
                     title="Add discount"
                   >
                     <Minus className="w-4 h-4" />
@@ -185,7 +185,7 @@ export const TotalsEditor: React.FC<TotalsEditorProps> = ({
                     variant="ghost"
                     size="sm"
                     onClick={addTax}
-                    className="text-neutral-500 hover:text-[#96ff01] p-1"
+                    className="text-neutral-500 hover:text-[#edff00] p-1"
                     title="Add tax"
                   >
                     <Percent className="w-4 h-4" />
@@ -240,9 +240,9 @@ export const TotalsEditor: React.FC<TotalsEditorProps> = ({
           <div className="border-t border-neutral-700 my-4"></div>
 
           {/* Total */}
-          <div className="flex items-center justify-between py-3 bg-gradient-to-r from-[#96ff01]/10 to-transparent rounded-lg px-4">
+          <div className="flex items-center justify-between py-3 bg-gradient-to-r from-[#edff00]/10 to-transparent rounded-lg px-4">
             <span className="text-xl font-semibold text-white">Total</span>
-            <span className="text-2xl font-bold text-[#96ff01] font-mono">
+            <span className="text-2xl font-bold text-[#edff00] font-mono">
               {formatCurrency(totals.total)}
             </span>
           </div>
@@ -252,13 +252,13 @@ export const TotalsEditor: React.FC<TotalsEditorProps> = ({
         <div className="flex items-center justify-center">
           <motion.div
             whileHover={{ scale: 1.05 }}
-            className="bg-gradient-to-br from-[#96ff01]/20 to-[#96ff01]/5 border border-[#96ff01]/30 rounded-2xl p-8 text-center max-w-sm w-full"
+            className="bg-gradient-to-br from-[#edff00]/20 to-[#edff00]/5 border border-[#edff00]/30 rounded-2xl p-8 text-center max-w-sm w-full"
           >
             <div className="flex items-center justify-center mb-4">
-              <Calculator className="w-8 h-8 text-[#96ff01]" />
+              <Calculator className="w-8 h-8 text-[#edff00]" />
             </div>
             <div className="text-sm text-neutral-400 mb-2">Invoice Total</div>
-            <div className="text-4xl font-bold text-[#96ff01] mb-2 font-mono">
+            <div className="text-4xl font-bold text-[#edff00] mb-2 font-mono">
               {formatCurrency(totals.total).replace(/[^\d.,]/g, '')}
             </div>
             <div className="text-sm text-neutral-500 uppercase tracking-wider">
@@ -288,7 +288,7 @@ export const TotalsEditor: React.FC<TotalsEditorProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={addTax}
-                className="text-neutral-400 border-neutral-700 hover:text-[#96ff01] hover:border-[#96ff01]"
+                className="text-neutral-400 border-neutral-700 hover:text-[#edff00] hover:border-[#edff00]"
               >
                 <Percent className="w-4 h-4 mr-2" />
                 Add Tax
@@ -300,7 +300,7 @@ export const TotalsEditor: React.FC<TotalsEditorProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={addDiscount}
-                className="text-neutral-400 border-neutral-700 hover:text-[#96ff01] hover:border-[#96ff01]"
+                className="text-neutral-400 border-neutral-700 hover:text-[#edff00] hover:border-[#edff00]"
               >
                 <Minus className="w-4 h-4 mr-2" />
                 Add Discount

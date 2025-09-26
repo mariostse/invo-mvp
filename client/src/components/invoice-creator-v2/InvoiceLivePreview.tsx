@@ -16,7 +16,8 @@ import {
   Palette,
   Type,
   MoreHorizontal,
-  ChevronDown
+  ChevronDown,
+  Globe
 } from 'lucide-react';
 import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
@@ -159,9 +160,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       layout: string;
     }> = {
       modern: {
-        headerBg: 'bg-gradient-to-br from-[#96ff01] to-[#7acc00]',
+        headerBg: 'bg-gradient-to-br from-[#edff00] to-[#d4e600]',
         headerText: 'text-black',
-        accentColor: '#96ff01',
+        accentColor: '#edff00',
         borderRadius: 'rounded-xl',
         shadow: 'shadow-2xl',
         layout: 'modern'
@@ -240,7 +241,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const renderModernLayout = () => (
     <div className="bg-white">
           {/* Modern Header - Side by side layout */}
-          <div className={`p-8 border-l-4`} style={{ 
+          <div className={`p-6 border-l-4`} style={{ 
             backgroundColor: customization?.headerBackgroundColor || '#f3f4f6',
             borderLeftColor: templateStyles.accentColor 
           }}>
@@ -251,12 +252,12 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <img
                 src={uploadedLogo || companySettings.logo}
                 alt={companySettings.companyName}
-                className="h-16 w-auto mb-4"
+                className="h-12 w-auto mb-3"
                 onError={() => setLogoError(true)}
               />
             ) : customization?.showLogo !== false ? (
-              <div className="h-16 w-16 bg-white/20 rounded-lg flex items-center justify-center mb-4">
-                <Building2 className="w-8 h-8 text-white" />
+              <div className="h-12 w-12 bg-white/20 rounded-lg flex items-center justify-center mb-3">
+                <Building2 className="w-6 h-6 text-white" />
               </div>
             ) : null}
             <h1 className={`text-xl font-bold mb-2`} style={{ 
@@ -266,11 +267,38 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               {companySettings.companyName}
             </h1>
             {customization?.showCompanyAddress !== false && formattedAddress && (
-              <div className={`text-sm`} style={{ 
+              <div className={`text-sm whitespace-pre-line mb-2`} style={{ 
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                 fontFamily: customStyles.fontFamily
               }}>
                 {formattedAddress}
+              </div>
+            )}
+            {companySettings.phone && (
+              <div className={`text-sm mt-1`} style={{ 
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                fontFamily: customStyles.fontFamily
+              }}>
+                <Phone className="w-3 h-3 inline mr-1" />
+                {companySettings.phone}
+              </div>
+            )}
+            {companySettings.email && (
+              <div className={`text-sm mt-1`} style={{ 
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                fontFamily: customStyles.fontFamily
+              }}>
+                <Mail className="w-3 h-3 inline mr-1" />
+                {companySettings.email}
+              </div>
+            )}
+            {companySettings.website && customization?.showWebsite !== false && (
+              <div className={`text-sm mt-1`} style={{ 
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                fontFamily: customStyles.fontFamily
+              }}>
+                <Globe className="w-3 h-3 inline mr-1" />
+                {companySettings.website}
               </div>
             )}
           </div>
@@ -295,15 +323,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
       {/* Modern Content */}
       <div className="p-8">
-        {/* Bill To & Invoice Details - Side by side */}
+        {/* Bill To & Invoice Details */}
         <div className="grid grid-cols-2 gap-8 mb-8">
           <div>
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Bill To</h3>
-            <div className="text-gray-700">
-              <div className="font-semibold">{invoice.client?.name || 'No client name'}</div>
-              {invoice.client?.email && <div>{invoice.client.email}</div>}
+            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Bill To</h3>
+            <div className="text-gray-900">
+              <div className="font-semibold text-xl mb-2">{invoice.client?.name || 'No client name'}</div>
+              {invoice.client?.email && <div className="text-sm text-gray-600 mb-2">{invoice.client.email}</div>}
               {invoice.client?.address && (
-                <div className="mt-2">
+                <div className="text-sm text-gray-600">
                   {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
                   {invoice.client.address.city && (
                     <div>{invoice.client.address.city}, {invoice.client.address.state} {invoice.client.address.zipCode}</div>
@@ -314,14 +342,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           </div>
           
           <div className="text-right">
+            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Invoice Details</h3>
             <div className="space-y-2">
               <div>
-                <span className="text-gray-600">Issue Date:</span>
-                <div className="font-semibold">{formatDate(invoice.issueDate)}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Issue Date</div>
+                <div className="text-lg font-semibold text-gray-900">{formatDate(invoice.issueDate)}</div>
               </div>
               <div>
-                <span className="text-gray-600">Due Date:</span>
-                <div className="font-semibold">{formatDate(invoice.dueDate)}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Due Date</div>
+                <div className="text-lg font-semibold text-gray-900">{formatDate(invoice.dueDate)}</div>
               </div>
             </div>
           </div>
@@ -332,17 +361,17 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <table className="w-full">
             <thead>
               <tr className="border-b-2 border-gray-200">
-                <th className="text-left py-3 font-semibold text-gray-900 text-base">Description</th>
-                <th className="text-right py-3 font-semibold text-gray-900 w-20 text-base">Qty</th>
-                <th className="text-right py-3 font-semibold text-gray-900 w-24 text-base">Rate</th>
-                <th className="text-right py-3 font-semibold text-gray-900 w-24 text-base">Amount</th>
+                <th className="text-left py-3 font-semibold text-gray-900 text-sm">Description</th>
+                <th className="text-right py-3 font-semibold text-gray-900 w-20 text-sm">Qty</th>
+                <th className="text-right py-3 font-semibold text-gray-900 w-24 text-sm">Rate</th>
+                <th className="text-right py-3 font-semibold text-gray-900 w-24 text-sm">Amount</th>
               </tr>
             </thead>
             <tbody>
               {invoice.items.map((item, index) => (
                 <tr key={item.id} className="border-b border-gray-100">
                   <td className="py-3">
-                    <div className="font-semibold text-gray-900 text-base">
+                    <div className="font-semibold text-gray-900 text-lg">
                       {item.description || <span className="italic text-gray-400">No description</span>}
                     </div>
                     {item.notes && (
@@ -351,9 +380,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       </div>
                     )}
                   </td>
-                  <td className="py-3 text-right text-gray-700 text-base">{item.quantity}</td>
-                  <td className="py-3 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
-                  <td className="py-3 text-right font-semibold text-gray-900 text-base">{formatCurrency(item.amount)}</td>
+                  <td className="py-3 text-right text-gray-700 text-lg">{item.quantity}</td>
+                  <td className="py-3 text-right text-gray-700 text-lg">{formatCurrency(item.rate)}</td>
+                  <td className="py-3 text-right font-semibold text-gray-900 text-lg">{formatCurrency(item.amount)}</td>
                 </tr>
               ))}
             </tbody>
@@ -401,7 +430,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               fontFamily: customStyles.fontFamily
             }}>{companySettings.companyName}</h1>
             {customization?.showCompanyAddress !== false && formattedAddress && (
-              <div className="text-sm" style={{ 
+              <div className="text-sm whitespace-pre-line" style={{ 
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                 fontFamily: customStyles.fontFamily
               }}>{formattedAddress}</div>
@@ -543,7 +572,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 {companySettings.companyName}
               </h1>
               {customization?.showCompanyAddress !== false && formattedAddress && (
-                <div className={`text-sm ${customization?.showLogo === false ? 'mb-4' : ''}`} style={{ 
+                <div className={`text-sm whitespace-pre-line ${customization?.showLogo === false ? 'mb-4' : ''}`} style={{ 
                   color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                   fontFamily: customStyles.fontFamily
                 }}>
@@ -937,22 +966,45 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const renderCleanProfessionalLayout = () => (
     <div className="bg-white">
       {/* Narrow Company Header */}
-      <div className="border-b border-gray-200 py-3 px-8 bg-gray-50">
+      <div className="border-b border-gray-200 py-3 px-8" style={{ 
+        backgroundColor: customization?.headerBackgroundColor || '#f9fafb'
+      }}>
                   <div className="flex justify-between items-center">
-          {/* Left: Company Name and Address */}
-          <div className="text-sm" style={{ fontFamily: customStyles.fontFamily }}>
-            <div className="font-semibold text-gray-900">
-              {companySettings.companyName || 'Your Company'}
-                  </div>
-            {customization?.showCompanyAddress !== false && formattedAddress && (
-              <div className="text-gray-600 mt-1">
-                {formattedAddress}
-                </div>
-            )}
+          {/* Left: Logo and Company Info */}
+          <div className="flex items-center space-x-4">
+            {customization?.showLogo !== false && (uploadedLogo || companySettings.logo) && !logoError ? (
+              <img
+                src={uploadedLogo || companySettings.logo}
+                alt={companySettings.companyName}
+                className="h-12 w-auto"
+                onError={() => setLogoError(true)}
+              />
+            ) : customization?.showLogo !== false ? (
+              <div className="h-12 w-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                <Building2 className="w-6 h-6 text-gray-500" />
               </div>
+            ) : null}
+            <div className="text-sm" style={{ fontFamily: customStyles.fontFamily }}>
+              <div className="font-semibold" style={{ 
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f9fafb')
+              }}>
+                {companySettings.companyName || 'Your Company'}
+                    </div>
+              {customization?.showCompanyAddress !== false && formattedAddress && (
+                <div className="mt-1 whitespace-pre-line" style={{ 
+                  color: getTextColorForBackground(customization?.headerBackgroundColor || '#f9fafb', true)
+                }}>
+                  {formattedAddress}
+                  </div>
+              )}
+                </div>
+          </div>
 
           {/* Right: Contact Info */}
-          <div className="text-right text-sm text-gray-600 space-y-1" style={{ fontFamily: customStyles.fontFamily }}>
+          <div className="text-right text-sm space-y-1" style={{ 
+            fontFamily: customStyles.fontFamily,
+            color: getTextColorForBackground(customization?.headerBackgroundColor || '#f9fafb', true)
+          }}>
             {companySettings.email && (
               <div className="flex items-center justify-end space-x-2">
                 <Mail className="w-4 h-4" />
@@ -967,8 +1019,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             )}
             {companySettings.website && customization?.showWebsite !== false && (
               <div className="flex items-center justify-end space-x-2">
-                <div className="w-4 h-4" style={{ color: customStyles.primaryColor || '#3B82F6' }}>🌐</div>
-                <span style={{ color: customStyles.primaryColor || '#3B82F6' }}>{companySettings.website}</span>
+                <Globe className="w-4 h-4" />
+                <span>{companySettings.website}</span>
               </div>
             )}
           </div>
@@ -977,34 +1029,18 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
       {/* Main Content */}
       <div className="p-8">
-        <div className="flex justify-between items-start mb-8">
-          {/* Left: Company Logo */}
-          <div className="flex items-center">
-            {customization?.showLogo !== false && uploadedLogo && (
-              <img 
-                src={uploadedLogo} 
-                alt="Company Logo" 
-                className="h-16 w-auto"
-                style={{ maxHeight: '64px' }}
-              />
-            )}
-          </div>
-
-          {/* Right: Empty space for balance */}
-          <div></div>
-        </div>
 
         {/* Invoice Title and Details Section */}
         <div className="flex justify-between items-start mb-12">
           {/* Left: Recipient */}
                 <div>
-            <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-4" style={{ fontFamily: customStyles.fontFamily }}>
+            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3" style={{ fontFamily: customStyles.fontFamily }}>
               Recipient
             </h3>
             <div className="text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>
-              <div className="font-semibold text-lg mb-2">{invoice.client?.name || 'No client name'}</div>
+              <div className="font-semibold text-xl mb-3">{invoice.client?.name || 'No client name'}</div>
               {invoice.client?.address && (
-                <div className="text-sm text-gray-600 space-y-1">
+                <div className="text-sm text-gray-600 space-y-1 mb-3">
                   {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
                   {invoice.client.address.city && (
                     <div>
@@ -1017,15 +1053,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 </div>
               )}
               {invoice.client?.email && (
-                <div className="flex items-center space-x-2 mt-3 text-sm">
-                  <Mail className="w-4 h-4" style={{ color: customStyles.primaryColor || '#3B82F6' }} />
-                  <span style={{ color: customStyles.primaryColor || '#3B82F6' }}>{invoice.client.email}</span>
+                <div className="flex items-center space-x-2 mt-2 text-sm text-gray-600">
+                  <Mail className="w-4 h-4" />
+                  <span>{invoice.client.email}</span>
                 </div>
               )}
               {invoice.client?.phone && (
-                <div className="flex items-center space-x-2 mt-1 text-sm">
-                  <Phone className="w-4 h-4" style={{ color: customStyles.primaryColor || '#3B82F6' }} />
-                  <span style={{ color: customStyles.primaryColor || '#3B82F6' }}>{invoice.client.phone}</span>
+                <div className="flex items-center space-x-2 mt-1 text-sm text-gray-600">
+                  <Phone className="w-4 h-4" />
+                  <span>{invoice.client.phone}</span>
                 </div>
               )}
             </div>
@@ -1033,17 +1069,17 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
           {/* Right: Invoice Details */}
           <div className="text-right">
-            <h1 className="text-5xl font-light mb-6" style={{ fontFamily: customStyles.fontFamily, color: customStyles.primaryColor || '#3B82F6' }}>
+            <h1 className="text-4xl font-light mb-8 text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>
               Invoice
             </h1>
-            <div className="space-y-3" style={{ fontFamily: customStyles.fontFamily }}>
+            <div className="space-y-4" style={{ fontFamily: customStyles.fontFamily }}>
                 <div>
-                <div className="text-sm text-gray-500 uppercase tracking-wide">Invoice No.</div>
-                <div className="font-semibold text-lg">{invoice.invoiceNumber}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice No.</div>
+                <div className="font-semibold text-xl">{invoice.invoiceNumber}</div>
                   </div>
               <div>
-                <div className="text-sm text-gray-500 uppercase tracking-wide">Invoice Date</div>
-                <div className="text-gray-900">{formatDate(invoice.issueDate)}</div>
+                <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice Date</div>
+                <div className="text-lg text-gray-900">{formatDate(invoice.issueDate)}</div>
               </div>
             </div>
           </div>
@@ -1054,16 +1090,16 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <table className="w-full">
             <thead>
               <tr className="border-b border-gray-200">
-                <th className="text-left py-4 font-medium text-gray-500 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                <th className="text-left py-4 font-medium text-gray-500 text-sm" style={{ fontFamily: customStyles.fontFamily }}>
                   Task description
                 </th>
-                <th className="text-center py-4 font-medium text-gray-500 text-base w-24" style={{ fontFamily: customStyles.fontFamily }}>
+                <th className="text-center py-4 font-medium text-gray-500 text-sm w-24" style={{ fontFamily: customStyles.fontFamily }}>
                   Hours
                 </th>
-                <th className="text-center py-4 font-medium text-gray-500 text-base w-32" style={{ fontFamily: customStyles.fontFamily }}>
+                <th className="text-center py-4 font-medium text-gray-500 text-sm w-32" style={{ fontFamily: customStyles.fontFamily }}>
                   Rate
                 </th>
-                <th className="text-right py-4 font-medium text-gray-500 text-base w-32" style={{ fontFamily: customStyles.fontFamily }}>
+                <th className="text-right py-4 font-medium text-gray-500 text-sm w-32" style={{ fontFamily: customStyles.fontFamily }}>
                   Amount
                 </th>
               </tr>
@@ -1072,22 +1108,22 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               {invoice.items.map((item, index) => (
                 <tr key={item.id} className="border-b border-gray-100">
                   <td className="py-4">
-                    <div className="font-medium text-base" style={{ fontFamily: customStyles.fontFamily, color: customStyles.primaryColor || '#3B82F6' }}>
+                    <div className="font-medium text-lg text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>
                       {item.description || 'No description'}
                     </div>
                     {item.notes && (
                       <div className="text-sm text-gray-500 mt-1 italic" style={{ fontFamily: customStyles.fontFamily }}>
                         {item.notes}
-                </div>
-              )}
+                      </div>
+                    )}
                   </td>
-                  <td className="py-4 text-center text-gray-900 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                  <td className="py-4 text-center text-gray-900 text-lg" style={{ fontFamily: customStyles.fontFamily }}>
                     {item.quantity}
                   </td>
-                  <td className="py-4 text-center text-gray-900 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                  <td className="py-4 text-center text-gray-900 text-lg" style={{ fontFamily: customStyles.fontFamily }}>
                     {formatCurrency(item.rate)}
                   </td>
-                  <td className="py-4 text-right font-semibold text-gray-900 text-base" style={{ fontFamily: customStyles.fontFamily }}>
+                  <td className="py-4 text-right font-semibold text-gray-900 text-lg" style={{ fontFamily: customStyles.fontFamily }}>
                     {formatCurrency(item.amount)}
                   </td>
                 </tr>
@@ -1113,7 +1149,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
             <div className="flex justify-between py-3 border-t border-gray-200">
               <span className="text-xl font-medium text-gray-900">Total</span>
-              <span className="text-xl font-semibold" style={{ color: customStyles.primaryColor || '#3B82F6' }}>{formatCurrency(invoice.totals.total)}</span>
+              <span className="text-xl font-semibold text-gray-900">{formatCurrency(invoice.totals.total)}</span>
             </div>
               </div>
         </div>
@@ -1147,7 +1183,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const A4_HEIGHT = 1123; // 297mm at 96 DPI
 
   return (
-    <div className="h-full bg-card p-6 overflow-y-auto">
+    <div className="h-full bg-card p-6 overflow-y-auto rounded-t-lg">
       {/* Load Google Fonts */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -1205,12 +1241,6 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           </div>
                 </div>
 
-        {/* Template Description */}
-        {templateConfig && (
-          <div className="text-xs text-muted-foreground">
-            {templateConfig.description}
-            </div>
-          )}
 
         {/* Device Preview Controls */}
         <div className="flex items-center space-x-2 bg-secondary rounded-lg p-1">
@@ -1264,7 +1294,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="relative font-dropdown">
               <button
                 onClick={() => setShowFontDropdown(!showFontDropdown)}
-                className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-1"
+                className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-2"
                 style={{ outline: 'none', boxShadow: 'none' }}
                 title="Font Family"
               >
@@ -1309,7 +1339,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <div className="relative display-options-dropdown">
             <button
               onClick={() => setShowDisplayOptionsDropdown?.(!showDisplayOptionsDropdown)}
-              className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-1"
+              className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1 rounded-full px-3 py-2"
               style={{ outline: 'none', boxShadow: 'none' }}
               title="Display Options"
             >
@@ -1331,15 +1361,21 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 <div className="p-3 space-y-2">
                   <div className="text-xs font-semibold text-muted-foreground mb-2">Display Options</div>
                   
-                  <label className="flex items-center space-x-3 cursor-pointer">
+                  <label className={`flex items-center space-x-3 ${!(uploadedLogo || companySettings.logo) ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
                     <input
                       type="checkbox"
                       checked={customizationStyles.showLogo !== false}
                       onChange={(e) => updateCustomStyle('showLogo', e.target.checked)}
-                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                      disabled={!(uploadedLogo || companySettings.logo)}
+                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      style={{ accentColor: '#edff00' }}
                     />
-                    <span className="text-sm text-foreground">Show Company Logo</span>
+                    <span className={`text-sm ${!(uploadedLogo || companySettings.logo) ? 'text-muted-foreground' : 'text-foreground'}`}>
+                      Show Company Logo
+                      {!(uploadedLogo || companySettings.logo) && (
+                        <span className="text-xs text-muted-foreground ml-1">(No logo uploaded)</span>
+                      )}
+                    </span>
                   </label>
                   
                   <label className="flex items-center space-x-3 cursor-pointer">
@@ -1348,7 +1384,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       checked={customizationStyles.showCompanyAddress !== false}
                       onChange={(e) => updateCustomStyle('showCompanyAddress', e.target.checked)}
                       className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                      style={{ accentColor: '#edff00' }}
                     />
                     <span className="text-sm text-foreground">Show Company Address</span>
                   </label>
@@ -1359,7 +1395,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       checked={customizationStyles.showWebsite !== false}
                       onChange={(e) => updateCustomStyle('showWebsite', e.target.checked)}
                       className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                      style={{ accentColor: '#edff00' }}
                     />
                     <span className="text-sm text-foreground">Show Website</span>
                   </label>
@@ -1370,7 +1406,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       checked={customizationStyles.showTaxNumber !== false}
                       onChange={(e) => updateCustomStyle('showTaxNumber', e.target.checked)}
                       className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                      style={{ accentColor: '#edff00' }}
                     />
                     <span className="text-sm text-foreground">Show Tax Number</span>
                   </label>
@@ -1381,7 +1417,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       checked={customizationStyles.showPaymentTerms !== false}
                       onChange={(e) => updateCustomStyle('showPaymentTerms', e.target.checked)}
                       className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                      style={{ accentColor: '#edff00' }}
                     />
                     <span className="text-sm text-foreground">Show Payment Terms</span>
                   </label>
@@ -1392,7 +1428,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       checked={customizationStyles.showNotes !== false}
                       onChange={(e) => updateCustomStyle('showNotes', e.target.checked)}
                       className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: isDark ? '#96ff01' : '#edff00' }}
+                      style={{ accentColor: '#edff00' }}
                     />
                     <span className="text-sm text-foreground">Show Notes Section</span>
                   </label>
@@ -1411,7 +1447,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       >
         <div 
           id="invoice-preview"
-          className={`bg-white text-black overflow-hidden ${templateStyles.shadow}`}
+          className={`bg-white text-black overflow-y-auto max-h-[calc(100vh-200px)] ${templateStyles.shadow}`}
             style={{ 
             fontFamily: customStyles.fontFamily || '"Inter", sans-serif',
             width: `${A4_WIDTH}px`,

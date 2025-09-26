@@ -37,7 +37,7 @@ const FloatingTabBar = () => {
   const searchRef = useRef(null);
   const notificationsRef = useRef(null);
 
-  // Navigation items - streamlined to 3 tabs
+  // Navigation items - streamlined to invoice creation only
   const navigationTabs = [
     { 
       path: '/', 
@@ -308,12 +308,6 @@ const FloatingTabBar = () => {
     const currentPath = location.pathname;
     if (currentPath === '/') {
       setActiveTab('/');
-    } else if (currentPath.startsWith('/customers')) {
-      setActiveTab('/customers');
-    } else if (currentPath.startsWith('/invoices')) {
-      setActiveTab('/invoices');
-    } else if (currentPath.startsWith('/templates')) {
-      setActiveTab('/templates');
     }
   }, [location.pathname]);
 
@@ -715,44 +709,50 @@ const FloatingTabBar = () => {
         </div>
       </div>
 
-      {/* Mobile Bottom Tab Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
-        <div 
-          className="backdrop-blur-xl border-t px-3 py-2"
+      {/* Mobile Bottom Navigation Bar - Hidden per user request */}
+      {/* <div className="md:hidden fixed bottom-4 left-4 right-4 z-50">
+        <motion.div 
+          className="backdrop-blur-xl border border-white/10 rounded-full px-2 py-2"
           style={{
-            background: 'rgba(14, 20, 27, 0.85)',
-            borderTopColor: 'rgba(255, 255, 255, 0.1)',
-            borderRadius: '9999px 9999px 0 0'
+            background: 'var(--nav-background)',
+            boxShadow: 'var(--nav-shadow)',
+            height: '60px',
+            minHeight: '60px'
           }}
         >
-          <div className="flex items-center justify-around">
+          <div className="flex items-center justify-center h-full">
             {navigationTabs.map((tab) => (
               <motion.button
                 key={tab.path}
                 onClick={() => navigate(tab.path)}
-                className={`relative flex flex-col items-center space-y-1 px-3 py-2 rounded-[20px] text-xs font-medium transition-colors ${
+                className={`flex items-center justify-center rounded-full text-xs font-medium transition-all duration-200 border ${
                   activeTab === tab.path
-                    ? 'text-white bg-primary/40 border-primary/70 selected-lime'
-                    : 'text-white'
+                    ? 'border-primary/50 text-primary'
+                    : 'border-transparent nav-text hover:border-white/30'
                 }`}
+                style={{
+                  background: activeTab === tab.path ? 'rgba(167, 238, 67, 0.12)' : 'transparent',
+                  backdropFilter: activeTab === tab.path ? 'blur(20px)' : 'none',
+                  WebkitBackdropFilter: activeTab === tab.path ? 'blur(20px)' : 'none',
+                  boxShadow: activeTab === tab.path 
+                    ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' 
+                    : 'none',
+                  width: '44px',
+                  height: '44px',
+                  flexShrink: 0
+                }}
                 layout
+                title={tab.label}
               >
                 <tab.icon 
-                  size={16} 
-                  className={activeTab === tab.path ? 'text-white' : 'nav-text'} 
+                  size={20} 
+                  className={activeTab === tab.path ? 'text-primary' : 'nav-text'}
                 />
-                <span style={{ 
-                  textShadow: 'none',
-                  WebkitTextStroke: 'none',
-                  textStroke: 'none'
-                }}>{tab.label}</span>
               </motion.button>
             ))}
-            
-            {/* Mobile Profile Button removed for MVP */}
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </div> */}
 
       {/* Notifications Modal */}
       <AnimatePresence>

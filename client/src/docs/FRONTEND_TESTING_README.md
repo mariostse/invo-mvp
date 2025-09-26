@@ -48,7 +48,7 @@ This document provides comprehensive information about the frontend testing suit
 
 ### Invoice Creation Components
 
-#### InvoiceEditor Component (`tests/InvoiceEditor.test.tsx`)
+#### InvoiceDesigner Component (`tests/InvoiceDesigner.test.tsx`)
 - ✅ **Invoice creation flow**: Multi-step form, progress indicators, step navigation
 - ✅ **Line item management**: Add, update, remove, reorder line items
 - ✅ **Real-time calculations**: Totals, discounts, taxes, line item calculations

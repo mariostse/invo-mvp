@@ -2,18 +2,6 @@
 
 // API Endpoints
 export const API_ENDPOINTS = {
-  AUTH: {
-    LOGIN: '/api/auth/login',
-    REGISTER: '/api/auth/register',
-    LOGOUT: '/api/auth/logout',
-    VALIDATE: '/api/auth/validate',
-    FORGOT_PASSWORD: '/api/auth/forgot-password',
-    RESET_PASSWORD: '/api/auth/reset-password',
-  },
-  USERS: {
-    PROFILE: '/api/users/profile',
-    CHANGE_PASSWORD: '/api/users/change-password',
-  },
   INVOICES: {
     LIST: '/api/invoices',
     CREATE: '/api/invoices',
@@ -80,7 +68,6 @@ export const PAGINATION = {
 
 // Local Storage Keys
 export const STORAGE_KEYS = {
-  AUTH_TOKEN: 'authToken',
   SIDEBAR_COLLAPSED: 'sidebarCollapsed',
   SELECTED_CURRENCY: 'selectedCurrency',
   USER_PREFERENCES: 'userPreferences',

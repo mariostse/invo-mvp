@@ -58,7 +58,7 @@ export const PaymentTermsEditor: React.FC<PaymentTermsEditorProps> = ({
         <Select
           value={invoice.paymentTerms.toString()}
           onChange={handlePaymentTermsChange}
-          className="bg-neutral-900 border-neutral-700 text-white focus:border-[#96ff01] focus:ring-[#96ff01]"
+          className="bg-neutral-900 border-neutral-700 text-white focus:border-[#edff00] focus:ring-[#edff00]"
           options={PAYMENT_TERMS.map(term => ({
             value: term.value.toString(),
             label: term.label
@@ -80,10 +80,10 @@ export const PaymentTermsEditor: React.FC<PaymentTermsEditorProps> = ({
           onClick={() => setShowNotes(!showNotes)}
         >
           <div className="flex items-center space-x-3">
-            <FileText className="w-4 h-4 text-[#96ff01]" />
+            <FileText className="w-4 h-4 text-[#edff00]" />
             <span className="text-sm font-medium text-neutral-300">Notes</span>
             {invoice.notes && (
-              <span className="text-xs bg-[#96ff01] text-black px-2 py-1 rounded-full">
+              <span className="text-xs bg-[#edff00] text-black px-2 py-1 rounded-full">
                 Added
               </span>
             )}
@@ -127,10 +127,10 @@ export const PaymentTermsEditor: React.FC<PaymentTermsEditorProps> = ({
           onClick={() => setShowPaymentInstructions(!showPaymentInstructions)}
         >
           <div className="flex items-center space-x-3">
-            <CreditCard className="w-4 h-4 text-[#96ff01]" />
+            <CreditCard className="w-4 h-4 text-[#edff00]" />
             <span className="text-sm font-medium text-neutral-300">Payment Instructions</span>
             {invoice.paymentInstructions && (
-              <span className="text-xs bg-[#96ff01] text-black px-2 py-1 rounded-full">
+              <span className="text-xs bg-[#edff00] text-black px-2 py-1 rounded-full">
                 Added
               </span>
             )}
@@ -174,7 +174,7 @@ export const PaymentTermsEditor: React.FC<PaymentTermsEditorProps> = ({
             variant="outline"
             size="sm"
             onClick={() => setShowNotes(true)}
-            className="text-neutral-400 border-neutral-700 hover:text-[#96ff01] hover:border-[#96ff01]"
+            className="text-neutral-400 border-neutral-700 hover:text-[#edff00] hover:border-[#edff00]"
           >
             <FileText className="w-4 h-4 mr-2" />
             Add Notes
@@ -186,7 +186,7 @@ export const PaymentTermsEditor: React.FC<PaymentTermsEditorProps> = ({
             variant="outline"
             size="sm"
             onClick={() => setShowPaymentInstructions(true)}
-            className="text-neutral-400 border-neutral-700 hover:text-[#96ff01] hover:border-[#96ff01]"
+            className="text-neutral-400 border-neutral-700 hover:text-[#edff00] hover:border-[#edff00]"
           >
             <CreditCard className="w-4 h-4 mr-2" />
             Add Payment Info

@@ -2,8 +2,6 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\UserController;
-use App\Http\Controllers\Api\CompanyController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\PdfController;
@@ -31,112 +29,28 @@ Route::get('/pdf-preview/{template}', function ($template) {
 </html>';
 });
 
-Route::get('/auth/validate', function (Request $request) {
-    // For now, return a simple validation response
-    // In a real app, you'd validate the JWT token here
-    return response()->json([
-        'user' => [
-            'id' => 1,
-            'firstName' => 'John',
-            'lastName' => 'Doe',
-            'email' => 'john@example.com'
-        ],
-        'valid' => true
-    ]);
-});
-
-// Public routes
-Route::post('/auth/login', function (Request $request) {
-    $credentials = $request->only('email', 'password');
-    
-    // For now, return a simple mock login response
-    // In a real app, you'd validate credentials and return a JWT token
-    return response()->json([
-        'user' => [
-            'id' => 1,
-            'firstName' => 'John',
-            'lastName' => 'Doe',
-            'email' => $credentials['email'] ?? 'john@example.com'
-        ],
-        'token' => 'mock-jwt-token-' . time(),
-        'token_type' => 'bearer',
-        'expires_in' => 3600
-    ]);
-});
-
-Route::post('/auth/register', function (Request $request) {
-    $validated = $request->validate([
-        'firstName' => 'required|string|max:255',
-        'lastName' => 'required|string|max:255',
-        'email' => 'required|email|unique:users',
-        'password' => 'required|string|min:8|confirmed',
-    ]);
-    
-    $user = \App\Models\User::create([
-        'first_name' => $validated['firstName'],
-        'last_name' => $validated['lastName'],
-        'email' => $validated['email'],
-        'password' => bcrypt($validated['password']),
-    ]);
-    
-    $token = auth()->login($user);
-    
-    return response()->json([
-        'access_token' => $token,
-        'token_type' => 'bearer',
-        'expires_in' => auth()->factory()->getTTL() * 60
-    ]);
-});
-
-// Protected routes (temporarily without auth for testing)
-Route::get('/users/profile', function () {
+// Company profile mock route (no database dependency)
+Route::get('/company/profile', function () {
     return response()->json([
         'data' => [
             'id' => 1,
-            'firstName' => 'John',
-            'lastName' => 'Doe',
-            'email' => 'john@example.com',
+            'name' => 'Your Company',
+            'email' => 'contact@yourcompany.com',
             'phone' => '+1-555-0123',
-            'company' => 'Acme Corp',
-            'position' => 'Developer',
+            'website' => 'https://yourcompany.com',
+            'addressLine1' => '123 Business St',
+            'addressLine2' => 'Suite 100',
+            'city' => 'New York',
+            'state' => 'NY',
+            'postalCode' => '10001',
+            'country' => 'United States',
+            'currency' => 'USD',
+            'paymentTerms' => 30,
             'timezone' => 'America/New_York',
             'language' => 'en',
-            'created_at' => now()->toISOString(),
-            'updated_at' => now()->toISOString(),
         ]
     ]);
 });
-
-Route::put('/users/profile', function (Request $request) {
-    return response()->json([
-        'data' => [
-            'id' => 1,
-            'firstName' => $request->input('firstName', 'John'),
-            'lastName' => $request->input('lastName', 'Doe'),
-            'email' => $request->input('email', 'john@example.com'),
-            'phone' => $request->input('phone', '+1-555-0123'),
-            'company' => $request->input('company', 'Acme Corp'),
-            'position' => $request->input('position', 'Developer'),
-            'timezone' => $request->input('timezone', 'America/New_York'),
-            'language' => $request->input('language', 'en'),
-            'created_at' => now()->toISOString(),
-            'updated_at' => now()->toISOString(),
-        ],
-        'message' => 'Profile updated successfully'
-    ]);
-});
-
-Route::put('/users/change-password', function (Request $request) {
-    return response()->json([
-        'message' => 'Password changed successfully'
-    ]);
-});
-
-// Company routes
-Route::get('/company/profile', [CompanyController::class, 'profile']);
-Route::put('/company/profile', [CompanyController::class, 'updateProfile']);
-Route::post('/company/logo', [CompanyController::class, 'uploadLogo']);
-Route::delete('/company/logo', [CompanyController::class, 'deleteLogo']);
 
 // Customer routes
 Route::get('/customers', [CustomerController::class, 'index']);

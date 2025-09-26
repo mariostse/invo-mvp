@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+  import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -25,12 +25,14 @@ import {
   Building2,
   Palette,
   Type,
-  MoreHorizontal
+  MoreHorizontal,
+  DollarSign
 } from 'lucide-react';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
 import { useCurrency } from '../contexts/CurrencyContext';
 import Layout from '../components/NewLayout';
+import ThemeToggle from '../components/ThemeToggle';
 import { formatDate } from '../common/utils/dateUtils';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
 
@@ -307,6 +309,17 @@ const InvoiceDesignerContent = () => {
     // Set the first item as active by default
     setActiveItemId(1);
   }, [companySettings, changeCurrency, selectedCurrency]);
+
+  // Auto-disable showLogo when no logo is available
+  useEffect(() => {
+    const hasLogo = uploadedLogo || companySettings?.logo;
+    if (!hasLogo && customStyles.showLogo) {
+      setCustomStyles(prev => ({
+        ...prev,
+        showLogo: false
+      }));
+    }
+  }, [uploadedLogo, companySettings?.logo, customStyles.showLogo]);
 
   // Fetch available templates on component mount
   useEffect(() => {
@@ -600,25 +613,25 @@ const InvoiceDesignerContent = () => {
     // Comprehensive validation for all required fields
     const errors = {};
     
-    // 1. Business name and address validation (Company Settings)
-    if (!companySettings?.companyName || !companySettings.companyName.trim()) {
-      errors.companyName = 'Business name is required';
+    // 1. Business name and address validation (Form Data)
+    if (!formData.businessName || !formData.businessName.trim()) {
+      errors.businessName = 'Business name is required';
     }
     
-    if (!companySettings?.address?.street || !companySettings.address.street.trim()) {
-      errors.companyAddress = 'Business address is required';
+    if (!formData.businessAddress || !formData.businessAddress.trim()) {
+      errors.businessAddress = 'Business address is required';
     }
     
-    if (!companySettings?.address?.city || !companySettings.address.city.trim()) {
-      errors.companyCity = 'Business city is required';
+    if (!formData.businessCity || !formData.businessCity.trim()) {
+      errors.businessCity = 'Business city is required';
     }
     
-    if (!companySettings?.address?.state || !companySettings.address.state.trim()) {
-      errors.companyState = 'Business state is required';
+    if (!formData.businessState || !formData.businessState.trim()) {
+      errors.businessState = 'Business state is required';
     }
     
-    if (!companySettings?.address?.zipCode || !companySettings.address.zipCode.trim()) {
-      errors.companyZipCode = 'Business postal code is required';
+    if (!formData.businessZipCode || !formData.businessZipCode.trim()) {
+      errors.businessZipCode = 'Business postal code is required';
     }
     
     // 2. Customer name and address validation
@@ -730,27 +743,27 @@ const InvoiceDesignerContent = () => {
         }))
       };
 
-      // Prepare company data
+      // Prepare company data from form
       const companyData = {
-        name: companySettings.companyName || 'Your Company',
-        email: companySettings.email || '',
-        phone: companySettings.phone || '',
-        website: companySettings.website || '',
-        address_line1: companySettings.address?.street || '',
-        address_line2: companySettings.address?.street2 || '',
-        city: companySettings.address?.city || '',
-        state: companySettings.address?.state || '',
-        postal_code: companySettings.address?.zipCode || '',
-        country: companySettings.address?.country || '',
-        currency: companySettings.defaultCurrency || 'USD',
-        logo_url: uploadedLogo || companySettings.logo || null
+        name: formData.businessName || 'Your Company',
+        email: formData.businessEmail || '',
+        phone: formData.businessPhone || '',
+        website: formData.businessWebsite || '',
+        address_line1: formData.businessAddress || '',
+        address_line2: '', // Not in form yet
+        city: formData.businessCity || '',
+        state: formData.businessState || '',
+        postal_code: formData.businessZipCode || '',
+        country: formData.businessCountry || '',
+        currency: formData.currency || 'USD',
+        logo_url: uploadedLogo || companySettings?.logo || null
       };
 
       // Prepare customization data
       const customizationData = {
-        primary_color: customStyles.primaryColor || '#96ff01',
+        primary_color: customStyles.primaryColor || '#edff00',
         font_family: customStyles.fontFamily || 'Arial, sans-serif',
-        header_background_color: customStyles.headerBackgroundColor || '#96ff01',
+        header_background_color: customStyles.headerBackgroundColor || '#edff00',
         show_logo: customStyles.showLogo !== false,
         show_tax_number: customStyles.showTaxNumber || false,
         show_payment_terms: customStyles.showPaymentTerms || false,
@@ -835,6 +848,11 @@ const InvoiceDesignerContent = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         setUploadedLogo(e.target.result);
+        // Auto-enable showLogo when logo is uploaded
+        setCustomStyles(prev => ({
+          ...prev,
+          showLogo: true
+        }));
       };
       reader.readAsDataURL(file);
     }
@@ -842,6 +860,11 @@ const InvoiceDesignerContent = () => {
 
   const removeUploadedLogo = () => {
     setUploadedLogo(null);
+    // Auto-disable showLogo when logo is removed
+    setCustomStyles(prev => ({
+      ...prev,
+      showLogo: false
+    }));
   };
 
   // Helper function to convert hex to RGBA
@@ -1042,6 +1065,33 @@ const InvoiceDesignerContent = () => {
     }));
   };
 
+  // Helper function to format business address from form data
+  const getFormattedBusinessAddress = () => {
+    const firstLineParts = [
+      formData.businessAddress,
+      formData.businessCity
+    ].filter(Boolean);
+    
+    const secondLineParts = [
+      formData.businessState,
+      formData.businessZipCode,
+      formData.businessCountry
+    ].filter(Boolean);
+    
+    const firstLine = firstLineParts.join(', ');
+    const secondLine = secondLineParts.join(', ');
+    
+    if (firstLine && secondLine) {
+      return `${firstLine}\n${secondLine}`;
+    } else if (firstLine) {
+      return firstLine;
+    } else if (secondLine) {
+      return secondLine;
+    }
+    
+    return '';
+  };
+
   // Convert form data to Invoice format for live preview
   const convertToInvoiceFormat = () => {
     const totals = calculateTotals();
@@ -1051,6 +1101,21 @@ const InvoiceDesignerContent = () => {
       issueDate: new Date(),
       dueDate: new Date(formData.dueDate),
       status: 'draft',
+      company: {
+        name: formData.businessName || 'Your Company',
+        email: formData.businessEmail || '',
+        phone: formData.businessPhone || '',
+        website: formData.businessWebsite || '',
+        taxId: formData.businessTaxId || '',
+        address: {
+          street: formData.businessAddress || '',
+          city: formData.businessCity || '',
+          state: formData.businessState || '',
+          zipCode: formData.businessZipCode || '',
+          country: formData.businessCountry || ''
+        },
+        formattedAddress: getFormattedBusinessAddress()
+      },
       client: {
         name: formData.customerName || '',
         email: formData.customerEmail || '',
@@ -1281,22 +1346,61 @@ const InvoiceDesignerContent = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4 ml-8">
               <div className="flex items-center">
+                {/* Mobile: Logo + Header with invoice number below */}
+                <div className="md:hidden flex items-start space-x-3">
+                  <div 
+                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1"
+                    style={{
+                      background: 'rgba(167, 238, 67, 0.15)',
+                      border: '1px solid rgba(167, 238, 67, 0.3)'
+                    }}
+                  >
+                    <span 
+                      className="font-medium text-xs"
+                      style={{ 
+                        color: 'var(--primary)'
+                      }}
+                    >
+                      invo
+                    </span>
+                  </div>
+                  <div>
+                    <h1 className="text-lg font-bold text-foreground">Create Invoice</h1>
+                    <p className="text-xs text-muted-foreground">{previewInvoiceTag}</p>
+                  </div>
+                </div>
+                
+                {/* Desktop: Original layout */}
+                <div className="hidden md:flex items-center">
                 <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
                 <p className="text-sm text-muted-foreground ml-4">{previewInvoiceTag}</p>
+                </div>
               </div>
             </div>
             
             {/* Right Side Controls */}
-            <div className="flex items-center space-x-4">
-              {/* Business Information Warning removed for MVP */}
-
-              
+            <div className="flex items-center space-x-2 md:space-x-4 mr-4 md:mr-0">
+              {/* Mobile Theme Toggle */}
+              <div className="md:hidden">
+                <ThemeToggle />
+              </div>
               
               {/* Currency Selector */}
               <div className="relative" data-currency-dropdown>
+                {/* Mobile: Circular button with dollar icon */}
                 <button
                   onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-                  className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
+                  className="md:hidden w-10 h-10 rounded-full border border-border hover:bg-secondary focus:outline-none focus:ring-0 flex items-center justify-center"
+                  style={{ outline: 'none', boxShadow: 'none' }}
+                  title={`Currency: ${formData.currency}`}
+                >
+                  <DollarSign className="w-4 h-4" />
+                </button>
+                
+                {/* Desktop: Original button */}
+                <button
+                  onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
+                  className="hidden md:flex btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary items-center space-x-1"
                   style={{ outline: 'none', boxShadow: 'none' }}
                 >
                   <span className="text-sm">{formData.currency} ({getCurrencySymbol(formData.currency)})</span>
@@ -1332,23 +1436,43 @@ const InvoiceDesignerContent = () => {
                 </AnimatePresence>
               </div>
 
-              {/* View Mode Toggle */}
+              {/* View Mode Toggle - Desktop only */}
               <button
                 onClick={() => setShowPreview(!showPreview)}
-                className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
+                className="hidden md:flex btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary"
                 style={{ outline: 'none', boxShadow: 'none' }}
                 title={showPreview ? "Hide Preview" : "Show Preview"}
+                data-preview-toggle
               >
                 {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
 
               {/* Action Buttons */}
               <div className="flex items-center space-x-2">
-                
+                {/* Mobile: Circular download button */}
                 <button
                   onClick={handleDownloadPDF}
                   disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                  className={`btn btn-sm ${
+                  className={`md:hidden w-10 h-10 rounded-full border focus:outline-none focus:ring-0 flex items-center justify-center ${
+                    !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
+                      ? 'border-border opacity-50 cursor-not-allowed'
+                      : 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+                  }`}
+                  style={{ outline: 'none', boxShadow: 'none' }}
+                  title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
+                >
+                  {generatingPDF ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Download className="w-4 h-4" />
+                  )}
+                </button>
+                
+                {/* Desktop: Original button */}
+                <button
+                  onClick={handleDownloadPDF}
+                  disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                  className={`hidden md:flex btn btn-sm ${
                     !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
                       ? 'btn-outline opacity-50 cursor-not-allowed'
                       : 'btn-primary'
@@ -1419,9 +1543,9 @@ const InvoiceDesignerContent = () => {
                   <h3 className="text-lg font-semibold text-foreground">Business Information</h3>
                 </div>
                 {showBusinessInfo ? (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                 )}
               </div>
               
@@ -1443,7 +1567,7 @@ const InvoiceDesignerContent = () => {
                               type="file"
                               accept="image/*"
                               onChange={handleLogoUpload}
-                              className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-lime-500 transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-lime-500 file:text-black hover:file:bg-lime-400 file:cursor-pointer cursor-pointer"
+                              className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-[#edff00] transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-[#edff00] file:text-black hover:file:bg-[#d4e600] file:cursor-pointer cursor-pointer"
                               style={{ backgroundColor: 'var(--input)' }}
                             />
                             {uploadedLogo && (
@@ -1637,9 +1761,9 @@ const InvoiceDesignerContent = () => {
                 <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                 </div>
                 {showClientInfo ? (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                 )}
               </div>
               
@@ -1799,9 +1923,9 @@ const InvoiceDesignerContent = () => {
                 <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
                 </div>
                 {showInvoiceDetails ? (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                 )}
               </div>
               
@@ -1893,9 +2017,9 @@ const InvoiceDesignerContent = () => {
                  <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
                  </div>
                  {showLineItems ? (
-                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                  ) : (
-                   <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                   <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                  )}
                </div>
                
@@ -1959,7 +2083,7 @@ const InvoiceDesignerContent = () => {
                        key={index}
                        type="button"
                        onClick={() => addTemplateItem(template)}
-                       className="px-2 py-1 text-xs border border-[#a7ee43]/50 text-white bg-[rgba(167,238,67,0.12)] hover:border-[#a7ee43] focus:border-[#a7ee43] focus:outline-none focus:ring-2 focus:ring-[#a7ee43]/30 focus:ring-offset-1 focus:ring-offset-background rounded-[20px] transition-all duration-200 hover:shadow-sm focus:shadow-sm min-h-[32px] backdrop-blur-sm"
+                       className="px-2 py-1 text-xs border border-[#edff00]/50 text-white bg-[rgba(237,255,0,0.12)] hover:border-[#edff00] focus:border-[#edff00] focus:outline-none focus:ring-2 focus:ring-[#edff00]/30 focus:ring-offset-1 focus:ring-offset-background rounded-[20px] transition-all duration-200 hover:shadow-sm focus:shadow-sm min-h-[32px] backdrop-blur-sm"
                        aria-label={`Add ${template.description} to invoice`}
                      >
                        {template.description}
@@ -2064,7 +2188,7 @@ const InvoiceDesignerContent = () => {
                          style={{ backgroundColor: 'var(--input)' }}
                          title="Tax rate percentage"
                        />
-                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-lime-500 font-medium pointer-events-none">%</span>
+                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-yellow-500 font-medium pointer-events-none">%</span>
                      </div>
 
                      {/* Actions */}
@@ -2116,6 +2240,7 @@ const InvoiceDesignerContent = () => {
                                addLineItem();
                              }}
                              className="btn btn-primary btn-sm flex items-center space-x-2"
+                             data-add-item
                            >
                              <Plus className="h-4 w-4" />
                              <span>Add Item</span>
@@ -2174,13 +2299,27 @@ const InvoiceDesignerContent = () => {
                     animate={{ width: '50%', opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className="h-full overflow-y-auto rounded-xl pt-8"
+                    className="h-full overflow-y-auto rounded-xl pt-8 sticky top-0"
                   >
                     
                     <InvoiceLivePreview
                       invoice={convertToInvoiceFormat()}
-                      companySettings={companySettings}
-                      formattedAddress={formattedAddress}
+                      companySettings={{
+                        companyName: formData.businessName || 'Your Company',
+                        email: formData.businessEmail || '',
+                        phone: formData.businessPhone || '',
+                        website: formData.businessWebsite || '',
+                        taxId: formData.businessTaxId || '',
+                        address: {
+                          street: formData.businessAddress || '',
+                          city: formData.businessCity || '',
+                          state: formData.businessState || '',
+                          zipCode: formData.businessZipCode || '',
+                          country: formData.businessCountry || ''
+                        },
+                        logo: companySettings?.logo
+                      }}
+                      formattedAddress={getFormattedBusinessAddress()}
                       customization={customStyles}
                       uploadedLogo={uploadedLogo}
                       template={selectedTemplate}
@@ -2220,9 +2359,9 @@ const InvoiceDesignerContent = () => {
                           <h3 className="text-lg font-semibold text-foreground">Business Information</h3>
                         </div>
                         {showBusinessInfo ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                         )}
                       </div>
                       
@@ -2244,7 +2383,7 @@ const InvoiceDesignerContent = () => {
                                       type="file"
                                       accept="image/*"
                                       onChange={handleLogoUpload}
-                                      className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-lime-500 transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-lime-500 file:text-black hover:file:bg-lime-400 file:cursor-pointer cursor-pointer"
+                                      className="w-full border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary hover:border-[#edff00] transition-all duration-200 file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-[#edff00] file:text-black hover:file:bg-[#d4e600] file:cursor-pointer cursor-pointer"
                                       style={{ backgroundColor: 'var(--input)' }}
                                     />
                                     {uploadedLogo && (
@@ -2411,9 +2550,9 @@ const InvoiceDesignerContent = () => {
                         <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                         </div>
                         {showClientInfo ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                         )}
                     </div>
                       
@@ -2546,9 +2685,9 @@ const InvoiceDesignerContent = () => {
                         <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
                         </div>
                         {showInvoiceDetails ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                         )}
                       </div>
                       
@@ -2634,9 +2773,9 @@ const InvoiceDesignerContent = () => {
                         <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
                         </div>
                         {showLineItems ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-lime-500 transition-colors duration-200" />
+                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
                         )}
                       </div>
                       
@@ -2699,7 +2838,7 @@ const InvoiceDesignerContent = () => {
                                 key={index}
                                 type="button"
                                 onClick={() => addTemplateItem(template)}
-                                className="px-2 py-1 text-xs border border-[#a7ee43]/50 text-white bg-[rgba(167,238,67,0.12)] hover:border-[#a7ee43] focus:border-[#a7ee43] focus:outline-none focus:ring-2 focus:ring-[#a7ee43]/30 focus:ring-offset-1 focus:ring-offset-background rounded-[20px] transition-all duration-200 hover:shadow-sm focus:shadow-sm min-h-[32px] backdrop-blur-sm"
+                                className="px-2 py-1 text-xs border border-[#edff00]/50 text-white bg-[rgba(237,255,0,0.12)] hover:border-[#edff00] focus:border-[#edff00] focus:outline-none focus:ring-2 focus:ring-[#edff00]/30 focus:ring-offset-1 focus:ring-offset-background rounded-[20px] transition-all duration-200 hover:shadow-sm focus:shadow-sm min-h-[32px] backdrop-blur-sm"
                                 aria-label={`Add ${template.description} to invoice`}
                               >
                                 {template.description}
@@ -2803,7 +2942,7 @@ const InvoiceDesignerContent = () => {
                                     style={{ backgroundColor: 'var(--input)' }}
                                     title="Tax rate percentage"
                                   />
-                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-lime-500 font-medium pointer-events-none">%</span>
+                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-yellow-500 font-medium pointer-events-none">%</span>
                                 </div>
 
                                 {/* Actions */}
@@ -2855,6 +2994,7 @@ const InvoiceDesignerContent = () => {
                                             addLineItem();
                                           }}
                                           className="btn btn-primary btn-sm flex items-center space-x-2"
+                                          data-add-item
                                         >
                                           <Plus className="h-4 w-4" />
                                           <span>Add Item</span>
@@ -2912,8 +3052,22 @@ const InvoiceDesignerContent = () => {
               ) : (
                 <InvoiceLivePreview
                   invoice={convertToInvoiceFormat()}
-                  companySettings={companySettings}
-                  formattedAddress={formattedAddress}
+                  companySettings={{
+                    companyName: formData.businessName || 'Your Company',
+                    email: formData.businessEmail || '',
+                    phone: formData.businessPhone || '',
+                    website: formData.businessWebsite || '',
+                    taxId: formData.businessTaxId || '',
+                    address: {
+                      street: formData.businessAddress || '',
+                      city: formData.businessCity || '',
+                      state: formData.businessState || '',
+                      zipCode: formData.businessZipCode || '',
+                      country: formData.businessCountry || ''
+                    },
+                    logo: companySettings?.logo
+                  }}
+                  formattedAddress={getFormattedBusinessAddress()}
                   customization={customStyles}
                   uploadedLogo={uploadedLogo}
                 />

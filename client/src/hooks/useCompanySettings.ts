@@ -41,11 +41,7 @@ export const useCompanySettings = () => {
 
         // Try to fetch from API first
         const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
-        const response = await fetch(`${API_BASE}/api/company/profile`, {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-          }
-        });
+        const response = await fetch(`${API_BASE}/api/company/profile`);
 
         if (response.ok) {
           const responseData = await response.json();
@@ -88,7 +84,7 @@ export const useCompanySettings = () => {
             defaultTaxRate: 0, // Not available in CompanyProfile model
             defaultPaymentTerms: data.paymentTerms || 30,
             paymentInstructions: '', // Not available in CompanyProfile model
-            brandColor: data.primaryColor || '#96ff01'
+            brandColor: data.primaryColor || '#edff00'
           };
 
           console.log('Company settings loaded:', {
@@ -120,7 +116,7 @@ export const useCompanySettings = () => {
             defaultTaxRate: 0,
             defaultPaymentTerms: 30,
             paymentInstructions: '',
-            brandColor: '#96ff01'
+            brandColor: '#edff00'
           };
           setSettings(mockSettings);
         }

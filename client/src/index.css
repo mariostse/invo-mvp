@@ -17,8 +17,8 @@
   --popover: #0E141B;
   --popover-foreground: #F3F3F3;
   
-  /* Primary brand colors - keeping lime green */
-  --primary: #96ff01;
+  /* Primary brand colors - using yellow from light theme */
+  --primary: #edff00;
   --primary-foreground: #0E141B;
   --secondary: rgba(8, 15, 23, 1); /* Solid grey fill for maximum visibility */
   --secondary-foreground: #F3F3F3;
@@ -455,20 +455,23 @@
     accent-color: #edff00 !important;
   }
 
-  [data-theme="light"] input[style*="#96ff01"] {
+  [data-theme="light"] input[style*="#edff00"] {
     accent-color: #edff00 !important;
   }
 
   /* Light theme currency selector hover effect */
-  [data-theme="light"] button[data-currency-dropdown] {
+  [data-theme="light"] [data-currency-dropdown] button {
     background-color: #f3f4f6 !important; /* Lighter grey background */
     color: #1a1a1a !important; /* Black text */
     border-color: #e5e7eb !important; /* Lighter border */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
   }
 
-  [data-theme="light"] button[data-currency-dropdown]:hover {
+  [data-theme="light"] [data-currency-dropdown] button:hover {
     background-color: #edff00 !important; /* Yellow hover */
     color: #1a1a1a !important; /* Black text on hover */
+    transform: translateY(-1px) scale(1.01) !important; /* Animation from dark theme */
+    box-shadow: 0 4px 15px rgba(237, 255, 0, 0.2), inset 0 0 0 1px rgba(237, 255, 0, 0.3) !important; /* Shadow animation */
   }
 
 
@@ -638,14 +641,55 @@
     border-color: #4b5563 !important; /* Dark border */
   }
 
-  [data-theme="light"] button[data-currency-dropdown]:focus {
+  [data-theme="light"] [data-currency-dropdown] button:focus {
     background-color: #edff00 !important; /* Yellow focus */
     color: #1a1a1a !important; /* Black text on focus */
   }
 
-  [data-theme="light"] button[data-currency-dropdown]:active {
+  [data-theme="light"] [data-currency-dropdown] button:active {
     background-color: #edff00 !important; /* Yellow active */
     color: #1a1a1a !important; /* Black text on active */
+    transform: translateY(0) scale(1) !important; /* Reset animation on active */
+  }
+
+  /* Light theme preview toggle button hover effect */
+  [data-theme="light"] button[data-preview-toggle] {
+    background-color: #f3f4f6 !important; /* Lighter grey background */
+    color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Lighter border */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
+  }
+
+  [data-theme="light"] button[data-preview-toggle]:hover {
+    background-color: #edff00 !important; /* Yellow hover */
+    color: #1a1a1a !important; /* Black text on hover */
+    transform: translateY(-1px) scale(1.01) !important; /* Animation from dark theme */
+    box-shadow: 0 4px 15px rgba(237, 255, 0, 0.2), inset 0 0 0 1px rgba(237, 255, 0, 0.3) !important; /* Shadow animation */
+  }
+
+  [data-theme="light"] button[data-preview-toggle]:focus {
+    background-color: #edff00 !important; /* Yellow focus */
+    color: #1a1a1a !important; /* Black text on focus */
+  }
+
+  [data-theme="light"] button[data-preview-toggle]:active {
+    background-color: #edff00 !important; /* Yellow active */
+    color: #1a1a1a !important; /* Black text on active */
+    transform: translateY(0) scale(1) !important; /* Reset animation on active */
+  }
+
+  /* Light theme add item button hover effect */
+  [data-theme="light"] button[data-add-item] {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
+  }
+
+  [data-theme="light"] button[data-add-item]:hover {
+    transform: translateY(-1px) scale(1.01) !important; /* Animation from dark theme */
+    box-shadow: 0 4px 15px rgba(237, 255, 0, 0.2), inset 0 0 0 1px rgba(237, 255, 0, 0.3) !important; /* Shadow animation */
+  }
+
+  [data-theme="light"] button[data-add-item]:active {
+    transform: translateY(0) scale(1) !important; /* Reset animation on active */
   }
 
   /* Light theme color picker styling */

@@ -30,7 +30,6 @@ export { default as NewLayout } from './NewLayout';
 export { default as Navbar } from './Navbar';
 export { default as Logo } from './Logo';
 export { default as PageHeader } from './PageHeader';
-export { default as ProtectedRoute } from './ProtectedRoute';
 
 // Validation Utilities
 export * from '../common/utils/validation';

@@ -10,12 +10,13 @@ class Invoice extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
         'customer_id',
         'invoice_number',
         'status',
         'issue_date',
         'due_date',
+        'payment_terms',
+        'currency',
         'subtotal',
         'tax_rate',
         'tax_amount',
@@ -32,10 +33,6 @@ class Invoice extends Model
         'total' => 'decimal:2',
     ];
 
-    public function user()
-    {
-        return $this->belongsTo(User::class);
-    }
 
     public function customer()
     {
