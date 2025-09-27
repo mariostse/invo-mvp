@@ -1342,7 +1342,7 @@ const InvoiceDesignerContent = () => {
     <Layout>
       <div className="min-h-screen flex flex-col">
         {/* Page Header */}
-        <div className="mb-3 mt-8">
+        <div className="mb-1 mt-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4 ml-8">
               <div className="flex items-center">
@@ -1379,86 +1379,34 @@ const InvoiceDesignerContent = () => {
             </div>
             
             {/* Right Side Controls */}
-            <div className="flex items-center space-x-2 md:space-x-4 mr-4 md:mr-0">
+            <div className="flex items-center space-x-0.5 md:space-x-1 mr-4 md:mr-4">
               {/* Mobile Theme Toggle */}
               <div className="md:hidden">
                 <ThemeToggle />
               </div>
               
-              {/* Currency Selector */}
-              <div className="relative" data-currency-dropdown>
-                {/* Mobile: Circular button with dollar icon */}
-                <button
-                  onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-                  className={`md:hidden w-10 h-10 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 flex items-center justify-center ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
-                  style={{ outline: 'none', boxShadow: 'none' }}
-                  title={`Currency: ${formData.currency} (${getCurrencySymbol(formData.currency)})`}
-                >
-                  <DollarSign className={`w-5 h-5 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                </button>
-                
-                {/* Desktop: Original button */}
-                <button
-                  onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-                  className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
-                  style={{ outline: 'none', boxShadow: 'none' }}
-                  title={`Currency: ${formData.currency} (${getCurrencySymbol(formData.currency)})`}
-                >
-                  <span className="text-sm">{formData.currency} ({getCurrencySymbol(formData.currency)})</span>
-                  <ChevronDown className={`w-3 h-3 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                </button>
-                
-                <AnimatePresence>
-                  {showCurrencyDropdown && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[120px]"
-                    >
-                      {getSupportedCurrencies().map((currency) => (
-                        <button
-                          key={currency.code}
-                          onClick={() => {
-                            updateCurrency(currency.code);
-                            setShowCurrencyDropdown(false);
-                          }}
-                          className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
-                            formData.currency === currency.code ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
-                          }`}
-                          style={{ backgroundColor: formData.currency === currency.code ? undefined : 'var(--input)' }}
-                        >
-                          {currency.code} ({getCurrencySymbol(currency.code)})
-                        </button>
-                      ))}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
               {/* View Mode Toggle - Desktop only */}
-              <button
+                <button
                 onClick={() => setShowPreview(!showPreview)}
-                className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'} w-20 justify-center`}
-                style={{ outline: 'none', boxShadow: 'none' }}
+                className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                  style={{ outline: 'none', boxShadow: 'none' }}
                 title={showPreview ? "Hide Preview" : "Show Preview"}
                 data-preview-toggle
               >
-                <div className="w-4 h-4 flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
                   {showPreview ? (
-                    <EyeOff className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                    <EyeOff className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   ) : (
-                    <Eye className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                    <Eye className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   )}
-                </div>
-                <span className="text-sm flex-1 text-center">{showPreview ? "Hide" : "Show"}</span>
+              </div>
+                <span className="text-sm">{showPreview ? "Hide" : "Show"}</span>
               </button>
 
               {/* Action Buttons */}
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-0.5">
                 {/* Mobile: Circular download button */}
-                <button
+              <button
                   onClick={handleDownloadPDF}
                   disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
                   className={`md:hidden w-10 h-10 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 flex items-center justify-center ${
@@ -1466,16 +1414,16 @@ const InvoiceDesignerContent = () => {
                       ? 'opacity-50 cursor-not-allowed'
                       : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
                   }`}
-                  style={{ outline: 'none', boxShadow: 'none' }}
+                style={{ outline: 'none', boxShadow: 'none' }}
                   title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
                 >
                   {generatingPDF ? (
-                    <Loader2 className={`w-5 h-5 animate-spin transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                    <Loader2 className={`w-5 h-5 animate-spin transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   ) : (
-                    <Download className={`w-5 h-5 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                    <Download className={`w-5 h-5 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   )}
-                </button>
-                
+              </button>
+
                 {/* Desktop: Original button */}
                 <button
                   onClick={handleDownloadPDF}
@@ -1487,12 +1435,15 @@ const InvoiceDesignerContent = () => {
                   }`}
                   style={{ outline: 'none', boxShadow: 'none' }}
                   title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
+                  data-download-pdf
                 >
+                  <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
                   {generatingPDF ? (
-                    <Loader2 className={`w-4 h-4 animate-spin transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                      <Loader2 className={`w-4 h-4 animate-spin transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   ) : (
-                    <Download className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                      <Download className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                   )}
+                  </div>
                   <span className="text-sm">{generatingPDF ? 'Generating...' : 'Download PDF'}</span>
                 </button>
               </div>
@@ -1527,15 +1478,15 @@ const InvoiceDesignerContent = () => {
         )}
 
         {/* Main Content Area */}
-        <div className="flex-1 flex overflow-visible mt-2">
+        <div className="flex-1 flex overflow-visible mt-0">
           {viewMode === 'desktop' ? (
             /* Desktop Split Screen Layout */
             <>
               {/* Left Panel - Form Editor */}
               <div className={`${showPreview ? 'w-1/2' : 'w-full'} overflow-y-auto transition-all duration-300`}>
-                <div className="p-8">
+                <div className="p-4">
                   {/* Form Content */}
-          <div className="space-y-6">
+          <div className="space-y-4">
             
             {/* Business Information */}
             <motion.div 
@@ -1553,9 +1504,9 @@ const InvoiceDesignerContent = () => {
                   <h3 className="text-lg font-semibold text-foreground">Business Information</h3>
                 </div>
                 {showBusinessInfo ? (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                  <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                  <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                 )}
               </div>
               
@@ -1771,9 +1722,9 @@ const InvoiceDesignerContent = () => {
                 <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                 </div>
                 {showClientInfo ? (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                  <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                  <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                 )}
               </div>
               
@@ -1933,9 +1884,9 @@ const InvoiceDesignerContent = () => {
                 <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
                 </div>
                 {showInvoiceDetails ? (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                  <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                 ) : (
-                  <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                  <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                 )}
               </div>
               
@@ -2027,9 +1978,9 @@ const InvoiceDesignerContent = () => {
                  <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
                  </div>
                  {showLineItems ? (
-                   <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                   <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                  ) : (
-                   <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                   <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                  )}
                </div>
                
@@ -2051,11 +2002,14 @@ const InvoiceDesignerContent = () => {
                    <div className="relative" data-job-category-dropdown>
                      <button
                        onClick={() => setShowJobCategoryDropdown(!showJobCategoryDropdown)}
-                       className="btn btn-outline btn-sm p-2 hover:bg-secondary focus:outline-none focus:ring-0 focus:ring-offset-0 active:outline-none active:ring-0 active:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 active:bg-secondary flex items-center space-x-1"
+                       className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                        style={{ outline: 'none', boxShadow: 'none' }}
                      >
-                       <span className="text-xs">{selectedJobCategory}</span>
-                       <ChevronDown className="w-3 h-3" />
+                       <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                         <FileText className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                       </div>
+                       <span className="text-sm">{selectedJobCategory}</span>
+                       <ChevronDown className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                      </button>
                      
                      <AnimatePresence>
@@ -2077,7 +2031,6 @@ const InvoiceDesignerContent = () => {
                                className={`w-full px-3 py-2 text-sm text-left transition-colors first:rounded-t-lg last:rounded-b-lg ${
                                  selectedJobCategory === category ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-muted'
                                }`}
-                               style={{ backgroundColor: selectedJobCategory === category ? undefined : 'var(--input)' }}
                              >
                                {category}
                              </button>
@@ -2198,7 +2151,7 @@ const InvoiceDesignerContent = () => {
                          style={{ backgroundColor: 'var(--input)' }}
                          title="Tax rate percentage"
                        />
-                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-yellow-500 font-medium pointer-events-none">%</span>
+                       <span className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium pointer-events-none ${isDark ? 'text-[#edff00]' : 'text-slate-600'}`}>%</span>
                      </div>
 
                      {/* Actions */}
@@ -2309,7 +2262,7 @@ const InvoiceDesignerContent = () => {
                     animate={{ width: '50%', opacity: 1 }}
                     exit={{ width: 0, opacity: 0 }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className="h-full overflow-y-auto rounded-xl pt-8 sticky top-0"
+                    className="h-full overflow-y-auto rounded-xl pt-4 sticky top-0"
                   >
                     
                     <InvoiceLivePreview
@@ -2341,6 +2294,12 @@ const InvoiceDesignerContent = () => {
                       showDisplayOptionsDropdown={showDisplayOptionsDropdown}
                       setShowDisplayOptionsDropdown={setShowDisplayOptionsDropdown}
                       isDark={isDark}
+                      // Currency props
+                      currency={formData.currency}
+                      onCurrencyChange={updateCurrency}
+                      showCurrencyDropdown={showCurrencyDropdown}
+                      setShowCurrencyDropdown={setShowCurrencyDropdown}
+                      getCurrencySymbol={getCurrencySymbol}
                     />
                   </motion.div>
                 )}
@@ -2350,9 +2309,9 @@ const InvoiceDesignerContent = () => {
             /* Mobile Tab Layout */
             <div className="w-full overflow-y-auto">
               {mobileTab === 'edit' ? (
-                <div className="p-8">
+                <div className="p-4">
                   {/* Form Content */}
-                  <div className="space-y-6">
+                  <div className="space-y-4">
                     {/* Business Information */}
                     <motion.div 
                       className="bg-card border border-border rounded-xl"
@@ -2369,9 +2328,9 @@ const InvoiceDesignerContent = () => {
                           <h3 className="text-lg font-semibold text-foreground">Business Information</h3>
                         </div>
                         {showBusinessInfo ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         )}
                       </div>
                       
@@ -2560,9 +2519,9 @@ const InvoiceDesignerContent = () => {
                         <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
                         </div>
                         {showClientInfo ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         )}
                     </div>
                       
@@ -2695,9 +2654,9 @@ const InvoiceDesignerContent = () => {
                         <h3 className="text-lg font-semibold text-foreground">Invoice Details</h3>
                         </div>
                         {showInvoiceDetails ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         )}
                       </div>
                       
@@ -2783,9 +2742,9 @@ const InvoiceDesignerContent = () => {
                         <h3 className="text-lg font-semibold text-foreground">Line Items</h3>
                         </div>
                         {showLineItems ? (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         ) : (
-                          <ChevronDown className="w-5 h-5 text-muted-foreground rotate-[-90deg] group-hover:text-yellow-500 transition-colors duration-200" />
+                          <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
                         )}
                       </div>
                       
@@ -2810,7 +2769,7 @@ const InvoiceDesignerContent = () => {
                                 style={{ outline: 'none', boxShadow: 'none' }}
                               >
                                 <span className="text-xs">{selectedJobCategory}</span>
-                                <ChevronDown className="w-3 h-3" />
+                                <ChevronDown className={`w-3 h-3 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
                               </button>
                               
                               <AnimatePresence>
@@ -2952,7 +2911,7 @@ const InvoiceDesignerContent = () => {
                                     style={{ backgroundColor: 'var(--input)' }}
                                     title="Tax rate percentage"
                                   />
-                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-yellow-500 font-medium pointer-events-none">%</span>
+                                  <span className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium pointer-events-none ${isDark ? 'text-[#edff00]' : 'text-slate-600'}`}>%</span>
                                 </div>
 
                                 {/* Actions */}
@@ -3050,9 +3009,9 @@ const InvoiceDesignerContent = () => {
                         }`}
                       >
                         {generatingPDF ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <Loader2 className={`h-4 w-4 animate-spin transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                         ) : (
-                          <Download className="h-4 w-4" />
+                          <Download className={`h-4 w-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                         )}
                         <span>{generatingPDF ? 'Generating PDF...' : 'Download PDF'}</span>
                       </button>

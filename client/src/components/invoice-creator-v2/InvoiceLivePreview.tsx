@@ -17,7 +17,8 @@ import {
   Type,
   MoreHorizontal,
   ChevronDown,
-  Globe
+  Globe,
+  Search
 } from 'lucide-react';
 import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
@@ -51,6 +52,12 @@ interface InvoiceLivePreviewProps {
   showDisplayOptionsDropdown?: boolean;
   setShowDisplayOptionsDropdown?: (show: boolean) => void;
   isDark?: boolean;
+  // Currency props
+  currency?: string;
+  onCurrencyChange?: (currency: string) => void;
+  showCurrencyDropdown?: boolean;
+  setShowCurrencyDropdown?: (show: boolean) => void;
+  getCurrencySymbol?: (currency: string) => string;
 }
 
 export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
@@ -67,11 +74,127 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   updateCustomStyle,
   showDisplayOptionsDropdown,
   setShowDisplayOptionsDropdown,
-  isDark
+  isDark,
+  // Currency props
+  currency,
+  onCurrencyChange,
+  showCurrencyDropdown,
+  setShowCurrencyDropdown,
+  getCurrencySymbol
 }) => {
   const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [logoError, setLogoError] = useState(false);
   const [showFontDropdown, setShowFontDropdown] = useState(false);
+  const [currencySearchQuery, setCurrencySearchQuery] = useState('');
+
+  // Filter currencies based on search query
+  const getFilteredCurrencies = () => {
+    const currencies = getSupportedCurrencies();
+    if (!currencySearchQuery.trim()) {
+      return currencies;
+    }
+    return currencies.filter(curr => 
+      curr.code.toLowerCase().includes(currencySearchQuery.toLowerCase()) ||
+      curr.symbol.toLowerCase().includes(currencySearchQuery.toLowerCase())
+    );
+  };
+
+  // Currency support function
+  const getSupportedCurrencies = () => [
+    { code: 'USD', symbol: '$' },
+    { code: 'EUR', symbol: '€' },
+    { code: 'GBP', symbol: '£' },
+    { code: 'CAD', symbol: 'C$' },
+    { code: 'AUD', symbol: 'A$' },
+    { code: 'JPY', symbol: '¥' },
+    { code: 'CHF', symbol: 'CHF' },
+    { code: 'CNY', symbol: '¥' },
+    { code: 'INR', symbol: '₹' },
+    { code: 'BRL', symbol: 'R$' },
+    { code: 'MXN', symbol: '$' },
+    { code: 'SGD', symbol: 'S$' },
+    { code: 'HKD', symbol: 'HK$' },
+    { code: 'NZD', symbol: 'NZ$' },
+    { code: 'SEK', symbol: 'kr' },
+    { code: 'NOK', symbol: 'kr' },
+    { code: 'DKK', symbol: 'kr' },
+    { code: 'PLN', symbol: 'zł' },
+    { code: 'CZK', symbol: 'Kč' },
+    { code: 'HUF', symbol: 'Ft' },
+    { code: 'RUB', symbol: '₽' },
+    { code: 'ZAR', symbol: 'R' },
+    { code: 'KRW', symbol: '₩' },
+    { code: 'THB', symbol: '฿' },
+    { code: 'MYR', symbol: 'RM' },
+    { code: 'PHP', symbol: '₱' },
+    { code: 'IDR', symbol: 'Rp' },
+    { code: 'VND', symbol: '₫' },
+    { code: 'TRY', symbol: '₺' },
+    { code: 'ILS', symbol: '₪' },
+    { code: 'AED', symbol: 'د.إ' },
+    { code: 'SAR', symbol: '﷼' },
+    { code: 'QAR', symbol: '﷼' },
+    { code: 'KWD', symbol: 'د.ك' },
+    { code: 'BHD', symbol: 'د.ب' },
+    { code: 'OMR', symbol: '﷼' },
+    { code: 'JOD', symbol: 'د.ا' },
+    { code: 'LBP', symbol: 'ل.ل' },
+    { code: 'EGP', symbol: '£' },
+    { code: 'MAD', symbol: 'د.م.' },
+    { code: 'TND', symbol: 'د.ت' },
+    { code: 'DZD', symbol: 'د.ج' },
+    { code: 'NGN', symbol: '₦' },
+    { code: 'GHS', symbol: '₵' },
+    { code: 'KES', symbol: 'KSh' },
+    { code: 'UGX', symbol: 'USh' },
+    { code: 'TZS', symbol: 'TSh' },
+    { code: 'ETB', symbol: 'Br' },
+    { code: 'MUR', symbol: '₨' },
+    { code: 'SCR', symbol: '₨' },
+    { code: 'MVR', symbol: 'ރ' },
+    { code: 'LKR', symbol: '₨' },
+    { code: 'BDT', symbol: '৳' },
+    { code: 'PKR', symbol: '₨' },
+    { code: 'AFN', symbol: '؋' },
+    { code: 'NPR', symbol: '₨' },
+    { code: 'BTN', symbol: 'Nu.' },
+    { code: 'MMK', symbol: 'K' },
+    { code: 'LAK', symbol: '₭' },
+    { code: 'KHR', symbol: '៛' },
+    { code: 'MNT', symbol: '₮' },
+    { code: 'UZS', symbol: 'лв' },
+    { code: 'KZT', symbol: '₸' },
+    { code: 'KGS', symbol: 'лв' },
+    { code: 'TJS', symbol: 'SM' },
+    { code: 'AMD', symbol: '֏' },
+    { code: 'AZN', symbol: '₼' },
+    { code: 'GEL', symbol: '₾' },
+    { code: 'MDL', symbol: 'L' },
+    { code: 'UAH', symbol: '₴' },
+    { code: 'BYN', symbol: 'Br' },
+    { code: 'BGN', symbol: 'лв' },
+    { code: 'RON', symbol: 'lei' },
+    { code: 'HRK', symbol: 'kn' },
+    { code: 'RSD', symbol: 'дин' },
+    { code: 'BAM', symbol: 'КМ' },
+    { code: 'MKD', symbol: 'ден' },
+    { code: 'ALL', symbol: 'L' },
+    { code: 'ISK', symbol: 'kr' },
+    { code: 'FJD', symbol: 'FJ$' },
+    { code: 'PGK', symbol: 'K' },
+    { code: 'SBD', symbol: 'SI$' },
+    { code: 'VUV', symbol: 'Vt' },
+    { code: 'WST', symbol: 'WS$' },
+    { code: 'TOP', symbol: 'T$' },
+    { code: 'XPF', symbol: '₣' }
+  ];
+
+  // Clear search query when dropdown closes
+  useEffect(() => {
+    if (!showCurrencyDropdown) {
+      setCurrencySearchQuery('');
+    }
+  }, [showCurrencyDropdown]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -1290,16 +1413,94 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
             <div className="w-px h-6 bg-border mx-2"></div>
 
+            {/* Currency Selector */}
+            {currency && onCurrencyChange && showCurrencyDropdown !== undefined && setShowCurrencyDropdown && getCurrencySymbol && (
+              <div className="relative" data-currency-dropdown>
+                <button
+                  onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                  style={{ outline: 'none', boxShadow: 'none' }}
+                  title={`Currency: ${currency} (${getCurrencySymbol(currency)})`}
+                >
+                  <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span className="text-sm font-bold text-primary">{getCurrencySymbol(currency)}</span>
+                  </div>
+                  <span className="text-sm">{currency}</span>
+                  <ChevronDown className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                </button>
+                
+                <AnimatePresence>
+                  {showCurrencyDropdown && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[200px] max-w-[300px]"
+                    >
+                      {/* Search Input */}
+                      <div className="p-3 border-b border-border">
+                        <div className="relative">
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                          <input
+                            type="text"
+                            placeholder="Search currencies..."
+                            value={currencySearchQuery}
+                            onChange={(e) => setCurrencySearchQuery(e.target.value)}
+                            className="w-full pl-10 pr-3 py-2 text-sm bg-transparent border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                            autoFocus
+                          />
+                        </div>
+                      </div>
+                      
+                      {/* Currency List */}
+                      <div className="max-h-[200px] overflow-y-auto">
+                        {getFilteredCurrencies().length > 0 ? (
+                          getFilteredCurrencies().map((curr) => (
+                            <button
+                              key={curr.code}
+                              onClick={() => {
+                                onCurrencyChange(curr.code);
+                                setShowCurrencyDropdown(false);
+                                setCurrencySearchQuery('');
+                              }}
+                              className={`w-full px-3 py-2 text-sm text-left transition-colors hover:bg-muted ${
+                                currency === curr.code ? 'bg-primary text-primary-foreground' : 'text-foreground'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <span>{curr.code}</span>
+                                <span className="text-muted-foreground">{curr.symbol}</span>
+                              </div>
+                            </button>
+                          ))
+                        ) : (
+                          <div className="px-3 py-4 text-sm text-muted-foreground text-center">
+                            No currencies found
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            <div className="w-px h-6 bg-border mx-2"></div>
+
             {/* Font Family */}
             <div className="relative font-dropdown">
               <button
                 onClick={() => setShowFontDropdown(!showFontDropdown)}
-                className={`flex items-center space-x-2 px-3 py-2 rounded-full border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                 style={{ outline: 'none', boxShadow: 'none' }}
                 title="Font Family"
               >
+                <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                  <span className="text-sm font-bold text-primary">Aa</span>
+                </div>
                 <span className="text-sm">{customizationStyles.fontFamily || 'Inter'}</span>
-                <ChevronDown className={`w-3 h-3 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                <ChevronDown className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
               </button>
               
               <AnimatePresence>
@@ -1339,15 +1540,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <div className="relative display-options-dropdown">
             <button
               onClick={() => setShowDisplayOptionsDropdown?.(!showDisplayOptionsDropdown)}
-              className={`flex items-center space-x-2 px-3 py-2 rounded-full border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'} w-24 justify-center`}
+              className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
               style={{ outline: 'none', boxShadow: 'none' }}
               title="Display Options"
             >
-              <div className="w-4 h-4 flex items-center justify-center">
-                <MoreHorizontal className={`w-4 h-4 transition-colors ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'}`} />
+              <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
+                <MoreHorizontal className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
               </div>
-              <span className="text-sm flex-1 text-center">Options</span>
-              <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-yellow-500 group-hover:text-yellow-400' : 'text-slate-600 group-hover:text-slate-500'} ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
+              <span className="text-sm">Options</span>
+              <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Display Options Dropdown */}

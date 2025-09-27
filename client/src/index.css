@@ -472,6 +472,70 @@
     color: #1a1a1a !important; /* Black text on hover */
   }
 
+  /* Dark theme currency dropdown button - match font family button styling */
+  [data-theme="dark"] [data-currency-dropdown] button {
+    background-color: #374151 !important; /* Dark grey background */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Dark theme currency dropdown hover effect */
+  [data-theme="dark"] [data-currency-dropdown] button:hover {
+    background-color: #6b7280 !important; /* More prominent grey hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #9ca3af !important; /* Lighter border on hover */
+  }
+
+  /* Dark theme job category dropdown button - match font family button styling */
+  [data-theme="dark"] [data-job-category-dropdown] button {
+    background-color: #374151 !important; /* Dark grey background */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Dark theme job category dropdown hover effect */
+  [data-theme="dark"] [data-job-category-dropdown] button:hover {
+    background-color: #6b7280 !important; /* More prominent grey hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #9ca3af !important; /* Lighter border on hover */
+  }
+
+  /* Dark theme preview toggle button hover effect */
+  [data-theme="dark"] button[data-preview-toggle]:hover {
+    background-color: #6b7280 !important; /* More prominent grey hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #9ca3af !important; /* Lighter border on hover */
+  }
+
+  /* Dark theme download PDF button hover effect */
+  [data-theme="dark"] button[data-download-pdf]:hover {
+    background-color: #6b7280 !important; /* More prominent grey hover */
+    color: #f9fafb !important; /* Light text on hover */
+    border-color: #9ca3af !important; /* Lighter border on hover */
+  }
+
+  /* Force display options dropdown to solid background */
+  [data-theme="light"] .display-options-dropdown .bg-card {
+    background-color: #ffffff !important; /* solid white */
+  }
+
+  [data-theme="dark"] .display-options-dropdown .bg-card {
+    background-color: #1f2937 !important; /* solid dark grey */
+  }
+
+  /* Force currency dropdown search input to match dropdown background */
+  [data-theme="light"] [data-currency-dropdown] input {
+    background-color: #ffffff !important; /* match dropdown background */
+  }
+
+  [data-theme="dark"] [data-currency-dropdown] input {
+    background-color: #1f2937 !important; /* match dropdown background */
+  }
+
 
   /* Light theme file input - ensure yellow color scheme */
   [data-theme="light"] input[type="file"]:hover {
@@ -487,12 +551,13 @@
     background-color: #d4e600 !important; /* Darker yellow on hover */
   }
 
-  /* Light theme font family dropdown - smooth color transition only */
+  /* Light theme font family dropdown - match currency selector styling */
   [data-theme="light"] .font-dropdown button {
-    background-color: #f3f4f6 !important; /* Lighter grey background */
+    background-color: #ffffff !important; /* White background like currency selector */
     color: #1a1a1a !important; /* Black text */
-    border-color: #e5e7eb !important; /* Lighter border */
-    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    transition: all 0.2s ease !important;
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
@@ -520,26 +585,42 @@
   }
 
   [data-theme="dark"] .font-dropdown button:hover {
-    background-color: #4b5563 !important; /* Lighter dark hover */
+    background-color: #6b7280 !important; /* More prominent grey hover */
     color: #f9fafb !important; /* Light text on hover */
-    border-color: #6b7280 !important; /* Lighter border on hover */
+    border-color: #9ca3af !important; /* Lighter border on hover */
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
   [data-theme="dark"] .font-dropdown button:focus {
-    background-color: #4b5563 !important; /* Lighter dark focus */
+    background-color: #6b7280 !important; /* More prominent grey focus */
     color: #f9fafb !important; /* Light text on focus */
-    border-color: #6b7280 !important; /* Lighter border on focus */
+    border-color: #9ca3af !important; /* Lighter border on focus */
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
-  /* Light theme options dropdown button - match font family button styling */
+  /* Light theme options dropdown button - match currency selector styling */
   [data-theme="light"] .display-options-dropdown button {
-    background-color: #f3f4f6 !important; /* Lighter grey background */
+    background-color: #ffffff !important; /* White background like currency selector */
     color: #1a1a1a !important; /* Black text */
-    border-color: #e5e7eb !important; /* Lighter border */
-    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    transition: all 0.2s ease !important;
     transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Light theme job category dropdown button - match currency selector styling */
+  [data-theme="light"] [data-job-category-dropdown] button {
+    background-color: #ffffff !important; /* White background like currency selector */
+    color: #1a1a1a !important; /* Black text */
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    transition: all 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  [data-theme="light"] [data-job-category-dropdown] button:hover {
+    background-color: #edff00 !important; /* Yellow hover */
+    color: #1a1a1a !important; /* Black text on hover */
   }
 
   [data-theme="light"] .display-options-dropdown button:hover {
@@ -565,17 +646,22 @@
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
+  /* Ensure options button background is not overridden by bg-card */
+  [data-theme="dark"] .display-options-dropdown button.bg-card {
+    background-color: #374151 !important; /* Override bg-card with dark grey */
+  }
+
   [data-theme="dark"] .display-options-dropdown button:hover {
-    background-color: #4b5563 !important; /* Lighter dark hover */
+    background-color: #6b7280 !important; /* More prominent grey hover */
     color: #f9fafb !important; /* Light text on hover */
-    border-color: #6b7280 !important; /* Lighter border on hover */
+    border-color: #9ca3af !important; /* Lighter border on hover */
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
   [data-theme="dark"] .display-options-dropdown button:focus {
-    background-color: #4b5563 !important; /* Lighter dark focus */
+    background-color: #6b7280 !important; /* More prominent grey focus */
     color: #f9fafb !important; /* Light text on focus */
-    border-color: #6b7280 !important; /* Lighter border on focus */
+    border-color: #9ca3af !important; /* Lighter border on focus */
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
@@ -653,74 +739,26 @@
   /* Light theme preview toggle button hover effect */
   [data-theme="light"] button[data-preview-toggle] {
     background-color: transparent !important; /* Transparent background */
-    color: #1a1a1a !important; /* Black text */
     border-color: transparent !important; /* Transparent border */
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
   }
 
   [data-theme="light"] button[data-preview-toggle]:hover {
     background-color: #edff00 !important; /* Yellow hover */
-    color: #1a1a1a !important; /* Black text on hover */
   }
 
   [data-theme="light"] button[data-preview-toggle]:focus {
     background-color: #edff00 !important; /* Yellow focus */
-    color: #1a1a1a !important; /* Black text on focus */
   }
 
   [data-theme="light"] button[data-preview-toggle]:active {
     background-color: #edff00 !important; /* Yellow active */
-    color: #1a1a1a !important; /* Black text on active */
     transform: translateY(1px) scale(0.98) !important; /* Press down animation */
   }
 
-  /* Light theme font family button hover effect */
-  [data-theme="light"] .font-dropdown button {
-    background-color: transparent !important; /* Transparent background */
-    color: #1a1a1a !important; /* Black text */
-    border-color: transparent !important; /* Transparent border */
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
-  }
+  /* Light theme font family button hover effect - REMOVED to match options button styling */
 
-  [data-theme="light"] .font-dropdown button:hover {
-    background-color: #edff00 !important; /* Yellow hover */
-    color: #1a1a1a !important; /* Black text on hover */
-  }
-
-  [data-theme="light"] .font-dropdown button:focus {
-    background-color: #edff00 !important; /* Yellow focus */
-    color: #1a1a1a !important; /* Black text on focus */
-  }
-
-  [data-theme="light"] .font-dropdown button:active {
-    background-color: #edff00 !important; /* Yellow active */
-    color: #1a1a1a !important; /* Black text on active */
-    transform: translateY(1px) scale(0.98) !important; /* Press down animation */
-  }
-
-  /* Light theme display options button hover effect */
-  [data-theme="light"] .display-options-dropdown button {
-    background-color: transparent !important; /* Transparent background */
-    color: #1a1a1a !important; /* Black text */
-    border-color: transparent !important; /* Transparent border */
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
-  }
-
-  [data-theme="light"] .display-options-dropdown button:hover {
-    background-color: #edff00 !important; /* Yellow hover */
-    color: #1a1a1a !important; /* Black text on hover */
-  }
-
-  [data-theme="light"] .display-options-dropdown button:focus {
-    background-color: #edff00 !important; /* Yellow focus */
-    color: #1a1a1a !important; /* Black text on focus */
-  }
-
-  [data-theme="light"] .display-options-dropdown button:active {
-    background-color: #edff00 !important; /* Yellow active */
-    color: #1a1a1a !important; /* Black text on active */
-    transform: translateY(1px) scale(0.98) !important; /* Press down animation */
-  }
+  /* Light theme display options button hover effect - REMOVED to match font family button styling */
 
   /* Light theme add item button hover effect */
   [data-theme="light"] button[data-add-item] {
@@ -745,8 +783,8 @@
     min-width: 340px !important;
   }
 
-  /* Force options menu to solid background on light theme */
-  [data-theme="light"] .display-options-dropdown .bg-card {
+  /* Force currency dropdown to solid background on light theme */
+  [data-theme="light"] [data-currency-dropdown] .bg-card {
     background-color: #ffffff !important; /* solid white */
   }
 
