@@ -59,13 +59,6 @@ MAIL_HOST=mailpit
 MAIL_PORT=1025
 # For production, use: MAIL_MAILER=smtp with proper SMTP settings
 
-# Stripe (Optional)
-STRIPE_KEY=pk_test_...
-STRIPE_SECRET=sk_test_...
-
-# Google OAuth (Optional)
-GOOGLE_CLIENT_ID=your_google_client_id
-GOOGLE_CLIENT_SECRET=your_google_client_secret
 ```
 
 ### 3. Generate Application Key
@@ -139,7 +132,6 @@ php artisan serve
 ### ✅ Authentication
 - Laravel Sanctum for API authentication
 - JWT token support
-- Google OAuth integration
 - Password reset functionality
 
 ## API Documentation

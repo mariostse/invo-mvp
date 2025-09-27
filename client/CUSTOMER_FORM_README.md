@@ -381,7 +381,6 @@ const handleCustomerSubmit = async (customerData: CustomerFormData) => {
 ## 🔮 Future Enhancements
 
 ### Planned Features
-- **Address Autocomplete** - Google Places API integration
 - **Form Templates** - Pre-filled form templates
 - **Bulk Import** - CSV/Excel import functionality
 - **Advanced Validation** - Custom validation rules

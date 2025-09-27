@@ -64,7 +64,6 @@ The `CurrencyContext` manages:
 
 ### Backend Updates
 - Email service: Uses GBP formatting for invoice emails
-- Stripe service: Uses GBP as default currency for payments
 
 ### Files Modified
 - `client/src/contexts/CurrencyContext.js` (New)
@@ -76,7 +75,6 @@ The `CurrencyContext` manages:
 - `client/src/pages/Reports.js` - Currency formatting
 - `client/src/pages/InvoiceDetail.js` - Currency formatting
 - `server/services/emailService.js` - GBP formatting
-- `server/services/stripeService.js` - GBP currency
 
 ## Benefits
 

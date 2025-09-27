@@ -34,9 +34,7 @@ export const PAYMENT_METHOD_TYPES = {
   CASH: 'cash',
   CHECK: 'check',
   PAYPAL: 'paypal',
-  STRIPE: 'stripe',
   APPLE_PAY: 'apple_pay',
-  GOOGLE_PAY: 'google_pay',
 };
 
 // Currency types

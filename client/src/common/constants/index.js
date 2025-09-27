@@ -48,7 +48,6 @@ export const PAYMENT_METHODS = {
   CASH: 'Cash',
   CHECK: 'Check',
   PAYPAL: 'PayPal',
-  STRIPE: 'Stripe',
 };
 
 // Date Formats
