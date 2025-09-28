@@ -1,12 +1,12 @@
 // Common type definitions for the application
 // Note: This is JavaScript, but provides clear structure for data models
 
-// User types
-export const USER_TYPES = {
-  ADMIN: 'admin',
-  USER: 'user',
-  MANAGER: 'manager',
-};
+// User types (for future use)
+// export const USER_TYPES = {
+//   ADMIN: 'admin',
+//   USER: 'user',
+//   MANAGER: 'manager',
+// };
 
 // Invoice status types
 export const INVOICE_STATUS_TYPES = {

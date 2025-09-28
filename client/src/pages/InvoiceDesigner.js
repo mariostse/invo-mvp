@@ -278,7 +278,7 @@ const InvoiceDesignerContent = () => {
   });
   const [uploadedLogo, setUploadedLogo] = useState(null);
   // Stable preview invoice tag (only for UI). Real number is assigned by backend on save
-  const [previewInvoiceTag] = useState(() => `#${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
+  const [previewInvoiceTag] = useState(() => `INV-${Math.random().toString(36).substr(2, 9).toUpperCase()}`);
   
   // Template management state
   const [availableTemplates, setAvailableTemplates] = useState([]);
@@ -734,7 +734,7 @@ const InvoiceDesignerContent = () => {
     try {
       // Prepare invoice data for backend PDF generation
       const invoiceData = {
-        invoice_number: formData.invoiceNumber || `INV-${Date.now()}`,
+        invoice_number: previewInvoiceTag,
         issue_date: formData.issueDate || new Date().toISOString().split('T')[0],
         due_date: formData.dueDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         status: 'Draft',

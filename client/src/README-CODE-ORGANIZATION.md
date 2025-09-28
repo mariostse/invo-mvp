@@ -91,11 +91,11 @@ src/
 
 ## Feature Modules
 
-### Authentication (`features/auth/`)
-- User login/logout
-- Registration
-- Password management
-- Token validation
+### Authentication (`features/auth/`) - Not implemented
+- User login/logout (planned)
+- Registration (planned)
+- Password management (planned)
+- Token validation (planned)
 
 ### Invoices (`features/invoices/`)
 - Invoice CRUD operations
@@ -170,12 +170,12 @@ const formattedDate = formatDate(date, 'display');
 Replace hardcoded values with constants:
 
 ```javascript
-// Old
-localStorage.setItem('authToken', token);
+// Example for future authentication
+// localStorage.setItem('authToken', token);
 
-// New
-import { STORAGE_KEYS } from '../common/constants';
-localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+// Future implementation
+// import { STORAGE_KEYS } from '../common/constants';
+// // localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token); // Future auth
 ```
 
 ## Benefits
@@ -277,7 +277,7 @@ if (status === INVOICE_STATUSES.PAID) {
   // Handle paid status
 }
 
-localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token);
+// localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, token); // Future auth
 ```
 
 This organization structure provides a solid foundation for the Invo application's continued growth and development.

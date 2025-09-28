@@ -19,16 +19,9 @@ export const CompanyProvider = ({ children }) => {
     try {
       setLoading(true);
       const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
-      const token = localStorage.getItem('authToken');
-      
       const headers = {
         'Content-Type': 'application/json'
       };
-      
-      // Add auth header if token exists (for when auth is enabled)
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
 
       const response = await fetch(`${API_BASE}/api/company/profile`, {
         headers
@@ -54,16 +47,9 @@ export const CompanyProvider = ({ children }) => {
     try {
       setLoading(true);
       const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
-      const token = localStorage.getItem('authToken');
-      
       const headers = {
         'Content-Type': 'application/json'
       };
-      
-      // Add auth header if token exists (for when auth is enabled)
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
 
       const response = await fetch(`${API_BASE}/api/company/profile`, {
         method: 'PUT',

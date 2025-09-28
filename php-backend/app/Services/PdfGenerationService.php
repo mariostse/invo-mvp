@@ -805,6 +805,15 @@ class PdfGenerationService
                 print-color-adjust: exact;
             }
         }
+        
+        /* Explicit styles for total box to ensure PDF accuracy */
+        .total-amount-box {
+            background-color: #f3f4f6 !important;
+            border-left: 4px solid ' . $primaryColor . ' !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.25rem !important;
+            display: inline-block !important;
+        }
     </style>
 </head>
 <body class="bg-white" style="font-family: ' . $fontFamily . ';">
@@ -827,7 +836,7 @@ class PdfGenerationService
                         INVOICE
                     </div>
                     <div class="text-lg" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
-                        #' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '
+                        ' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '
                     </div>
                 </div>
             </div>
@@ -953,6 +962,15 @@ class PdfGenerationService
                 color-adjust: exact; 
                 print-color-adjust: exact;
             }
+        }
+        
+        /* Explicit styles for total box to ensure PDF accuracy */
+        .total-amount-box {
+            background-color: #f3f4f6 !important;
+            border-left: 4px solid ' . $primaryColor . ' !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.25rem !important;
+            display: inline-block !important;
         }
     </style>
 </head>
@@ -1473,14 +1491,12 @@ class PdfGenerationService
                             <span class="font-semibold text-gray-900 text-sm">' . $formatCurrency($taxAmount) . '</span>
                         </div>' : '') . '
                         
-                        <div class="border-t border-gray-300 pt-2">
-                            <div class="flex justify-between items-center">
-                                <span class="text-xl font-semibold text-gray-900">Total:</span>
-                                <div class="bg-gray-100 border-l-4 px-4 py-2 rounded" style="border-left-color: ' . $primaryColor . ';">
-                                    <span class="text-2xl font-bold text-black" style="font-family: ' . $fontFamily . ';">
-                                        ' . $formatCurrency($total) . '
-                                    </span>
-                                </div>
+                        <div class="flex justify-between py-3 border-t-2 border-gray-200">
+                            <span class="text-xl font-bold text-gray-900" style="font-family: ' . $fontFamily . ';">Total:</span>
+                            <div class="total-amount-box" style="background-color: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding: 0.5rem 1rem; border-radius: 0.25rem; display: inline-block;">
+                                <span class="text-2xl font-bold text-black" style="font-family: ' . $fontFamily . ';">
+                                    ' . $formatCurrency($total) . '
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -1765,8 +1781,16 @@ class PdfGenerationService
                         timeout: {$this->timeout}
                     });
                     
-                    // Wait for any images to load
-                    await new Promise(resolve => setTimeout(resolve, 1000));
+                    // Wait for fonts and styles to load
+                    await page.evaluate(() => {
+                        return new Promise((resolve) => {
+                            if (document.fonts && document.fonts.ready) {
+                                document.fonts.ready.then(resolve);
+                            } else {
+                                setTimeout(resolve, 2000);
+                            }
+                        });
+                    });
                     
                     // Generate PDF with enhanced options for exact match with live preview
                     const pdf = await page.pdf({
@@ -1809,7 +1833,7 @@ class PdfGenerationService
             file_put_contents($scriptFile, $puppeteerScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(60); // 60 seconds timeout
+            $process->setTimeout(120); // 120 seconds timeout
             $process->run();
             
             if (!$process->isSuccessful()) {

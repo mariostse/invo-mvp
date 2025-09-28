@@ -129,20 +129,21 @@ php artisan serve
 - Customer management
 - User authentication
 
-### ✅ Authentication
-- Laravel Sanctum for API authentication
-- JWT token support
-- Password reset functionality
+### ⚠️ Authentication (Not Implemented)
+- Laravel Sanctum for API authentication (configured but not used)
+- JWT token support (configured but not used)
+- Password reset functionality (planned)
 
 ## API Documentation
 
-### Authentication Endpoints
+### Authentication Endpoints (Not Implemented)
 
 ```bash
-POST /api/auth/login          # User login
-POST /api/auth/register       # User registration
-POST /api/auth/logout         # User logout
-GET  /api/auth/me            # Get current user
+# These endpoints are documented but not implemented
+POST /api/auth/login          # User login (planned)
+POST /api/auth/register       # User registration (planned)
+POST /api/auth/logout         # User logout (planned)
+GET  /api/auth/me            # Get current user (planned)
 ```
 
 ### Invoice Endpoints
@@ -197,35 +198,37 @@ Expected response:
 }
 ```
 
-### 2. Test Authentication
+### 2. Test Authentication (Not Available)
 
 ```bash
-# Register a user
-curl -X POST http://localhost:8000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "test@example.com",
-    "password": "password123",
-    "first_name": "Test",
-    "last_name": "User"
-  }'
+# Authentication endpoints are not implemented
+# These examples are for future reference when auth is added
 
-# Login
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "test@example.com",
-    "password": "password123"
-  }'
+# Register a user (planned)
+# curl -X POST http://localhost:8000/api/auth/register \
+#   -H "Content-Type: application/json" \
+#   -d '{
+#     "email": "test@example.com",
+#     "password": "password123",
+#     "first_name": "Test",
+#     "last_name": "User"
+#   }'
+
+# Login (planned)
+# curl -X POST http://localhost:8000/api/auth/login \
+#   -H "Content-Type: application/json" \
+#   -d '{
+#     "email": "test@example.com",
+#     "password": "password123"
+#   }'
 ```
 
 ### 3. Test Invoice Creation
 
 ```bash
-# Create an invoice (replace TOKEN with actual token)
+# Create an invoice (no authentication required for MVP)
 curl -X POST http://localhost:8000/api/invoices \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer TOKEN" \
   -d '{
     "customer_id": 1,
     "template_id": 1,

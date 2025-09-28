@@ -61,12 +61,13 @@ php-backend/
 
 ## 📋 **API Endpoints**
 
-### **Authentication**
+### **Authentication (Not Implemented)**
 ```http
-POST   /api/auth/login          # User login
-POST   /api/auth/register       # User registration
-POST   /api/auth/logout         # User logout
-GET    /api/auth/me            # Get current user
+# These endpoints are documented but not implemented
+POST   /api/auth/login          # User login (planned)
+POST   /api/auth/register       # User registration (planned)
+POST   /api/auth/logout         # User logout (planned)
+GET    /api/auth/me            # Get current user (planned)
 PUT    /api/auth/profile       # Update user profile
 PUT    /api/auth/password      # Change password
 ```
@@ -226,13 +227,13 @@ curl -X POST http://localhost:8000/api/auth/register \
     "last_name": "User"
   }'
 
-# Login
-curl -X POST http://localhost:8000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "test@example.com",
-    "password": "password123"
-  }'
+# Login (not implemented)
+# curl -X POST http://localhost:8000/api/auth/login \
+#   -H "Content-Type: application/json" \
+#   -d '{
+#     "email": "test@example.com",
+#     "password": "password123"
+#   }'
 ```
 
 ### **Unit Testing**

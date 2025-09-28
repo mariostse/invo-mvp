@@ -104,10 +104,9 @@ export const apiRequest = async (endpoint, options = {}) => {
   }
 };
 
-// API request with authentication (simplified for MVP)
+// API request function (no authentication needed for MVP)
 export const authenticatedRequest = async (endpoint, options = {}) => {
-  console.log('🔐 AUTHENTICATED REQUEST:', endpoint, options);
-  // For MVP, all requests are treated as authenticated
+  console.log('🔐 API REQUEST:', endpoint, options);
   return apiRequest(endpoint, options);
 };
 

@@ -438,7 +438,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
               fontFamily: customStyles.fontFamily
             }}>
-              #{invoice.invoiceNumber || 'Draft'}
+              {invoice.invoiceNumber || 'Draft'}
             </div>
           </div>
         </div>
@@ -567,7 +567,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="text-sm mt-1" style={{ 
               color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
               fontFamily: customStyles.fontFamily
-            }}>#{invoice.invoiceNumber || 'Draft'}</div>
+            }}>{invoice.invoiceNumber || 'Draft'}</div>
           </div>
         </div>
       </div>
@@ -716,7 +716,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
               fontFamily: customStyles.fontFamily
             }}>
-              Invoice #{invoice.invoiceNumber || 'Draft'}
+              Invoice {invoice.invoiceNumber || 'Draft'}
             </div>
           </div>
         </div>
