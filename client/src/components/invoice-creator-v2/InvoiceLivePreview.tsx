@@ -1265,7 +1265,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             
             {invoice.totals.taxAmount > 0 && (
               <div className="flex justify-between py-2 text-base">
-                <span className="text-gray-500">Discount 5%</span>
+                <span className="text-gray-500">Tax</span>
                 <span className="text-gray-900">{formatCurrency(invoice.totals.taxAmount)}</span>
             </div>
           )}

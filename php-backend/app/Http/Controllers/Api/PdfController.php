@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\PdfGenerationService;
+use App\Services\PlaywrightPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -13,7 +13,7 @@ class PdfController extends Controller
 {
     private $pdfService;
     
-    public function __construct(PdfGenerationService $pdfService)
+    public function __construct(PlaywrightPdfService $pdfService)
     {
         $this->pdfService = $pdfService;
     }

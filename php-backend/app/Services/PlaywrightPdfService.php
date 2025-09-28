@@ -1,0 +1,804 @@
+<?php
+
+namespace App\Services;
+
+use Symfony\Component\Process\Process;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use Exception;
+use RuntimeException;
+
+class PlaywrightPdfService
+{
+    protected $storageDisk;
+    protected $executablePath;
+    protected $timeout;
+    protected $tempFiles = [];
+
+    public function __construct()
+    {
+        $this->storageDisk = Storage::disk('public');
+        $this->executablePath = '/root/.cache/ms-playwright/chromium-1193/chrome-linux/chrome';
+        $this->timeout = env('PDF_GENERATION_TIMEOUT', 120000); // 2 minutes default
+        
+        // Validate Chrome executable
+        $this->validateChromeExecutable();
+    }
+
+    /**
+     * Generate PDF invoice using Playwright
+     *
+     * @param array $invoiceData
+     * @param array $companyData
+     * @param array $customization
+     * @param string $templateName
+     * @return string Path to generated PDF file
+     * @throws Exception
+     */
+    public function generateInvoicePdf(array $invoiceData, array $companyData, array $customization = [], string $templateName = 'modern'): string
+    {
+        $startTime = microtime(true);
+        
+        try {
+            Log::info('Starting Playwright PDF generation', [
+                'invoice_number' => $invoiceData['invoice_number'] ?? 'unknown',
+                'company' => $companyData['name'] ?? 'unknown',
+                'template' => $templateName
+            ]);
+
+            // Validate input data
+            $this->validateInputData($invoiceData, $companyData, $customization);
+            
+            // Generate HTML content
+            $html = $this->generateHtmlFromLivePreview($invoiceData, $companyData, $customization, $templateName);
+            
+            // Generate PDF using Playwright
+            $pdfPath = $this->generatePdfWithPlaywright($html, $customization);
+            
+            $duration = microtime(true) - $startTime;
+            Log::info('Playwright PDF generation completed successfully', [
+                'pdf_path' => $pdfPath,
+                'duration' => round($duration, 2) . 's'
+            ]);
+            
+            return $pdfPath;
+            
+        } catch (Exception $e) {
+            $duration = microtime(true) - $startTime;
+            Log::error('Playwright PDF generation failed', [
+                'error' => $e->getMessage(),
+                'duration' => round($duration, 2) . 's',
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            // Clean up temporary files
+            $this->cleanupTempFiles();
+            
+            throw new Exception('Failed to generate PDF: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Validate Chrome executable exists and is accessible
+     */
+    private function validateChromeExecutable(): void
+    {
+        if (!file_exists($this->executablePath)) {
+            Log::warning('Playwright Chrome executable not found', [
+                'path' => $this->executablePath
+            ]);
+        }
+    }
+
+    /**
+     * Validate input data for PDF generation
+     */
+    private function validateInputData(array $invoiceData, array $companyData, array $customization): void
+    {
+        $errors = [];
+        
+        if (empty($invoiceData)) {
+            $errors[] = 'Invoice data is required';
+        }
+        
+        if (empty($companyData)) {
+            $errors[] = 'Company data is required';
+        }
+        
+        if (isset($customization['primary_color']) && !preg_match('/^#[0-9A-Fa-f]{6}$/', $customization['primary_color'])) {
+            $errors[] = 'Primary color must be a valid hex color';
+        }
+        
+        if (isset($customization['header_background_color']) && !preg_match('/^#[0-9A-Fa-f]{6}$/', $customization['header_background_color'])) {
+            $errors[] = 'Header background color must be a valid hex color';
+        }
+        
+        if (!empty($errors)) {
+            Log::error('Playwright PDF generation validation failed', ['errors' => $errors]);
+            throw new Exception('Validation failed: ' . implode(', ', $errors));
+        }
+    }
+
+    /**
+     * Generate HTML that exactly matches the frontend live preview
+     */
+    private function generateHtmlFromLivePreview(array $invoiceData, array $companyData, array $customization, string $templateName): string
+    {
+        // Get text color based on background brightness (same logic as frontend)
+        $getTextColorForBackground = function($backgroundColor, $isSecondary = false) {
+            $hex = str_replace('#', '', $backgroundColor);
+            $r = hexdec(substr($hex, 0, 2));
+            $g = hexdec(substr($hex, 2, 2));
+            $b = hexdec(substr($hex, 4, 2));
+            $brightness = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
+            return $brightness > 128 ? ($isSecondary ? '#374151' : '#111827') : '#ffffff';
+        };
+
+        // Get customization values
+        $primaryColor = $customization['primary_color'] ?? '#edff00';
+        $headerBgColor = $customization['header_background_color'] ?? '#edff00';
+        $fontFamily = $customization['font_family'] ?? 'Inter, sans-serif';
+
+        // Format addresses
+        $companyAddress = $this->formatAddress([
+            $companyData['address'] ?? '',
+            $companyData['city'] ?? '',
+            $companyData['state'] ?? '',
+            $companyData['zip_code'] ?? '',
+            $companyData['country'] ?? ''
+        ]);
+
+        $customerAddress = $this->formatAddress([
+            $invoiceData['customer_address'] ?? '',
+            $invoiceData['customer_city'] ?? '',
+            $invoiceData['customer_state'] ?? '',
+            $invoiceData['customer_zip_code'] ?? '',
+            $invoiceData['customer_country'] ?? ''
+        ]);
+
+        // Calculate totals
+        $subtotal = 0;
+        foreach ($invoiceData['items'] as $item) {
+            $subtotal += floatval($item['amount'] ?? 0);
+        }
+        $taxRate = floatval($invoiceData['tax_rate'] ?? 0);
+        $taxAmount = $subtotal * ($taxRate / 100);
+        $total = $subtotal + $taxAmount;
+
+        // Format currency
+        $currencySymbol = $this->getCurrencySymbol($companyData['currency'] ?? 'USD');
+        $formatCurrency = function($amount) use ($currencySymbol) {
+            return $currencySymbol . number_format($amount, 2);
+        };
+
+        // Generate template-specific HTML based on templateName
+        switch ($templateName) {
+            case 'modern':
+                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'classic':
+                return $this->generateClassicTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'minimal':
+                return $this->generateMinimalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'professional':
+                return $this->generateProfessionalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            case 'clean':
+                return $this->generateCleanProfessionalTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+            default:
+                return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+        }
+    }
+
+    /**
+     * Generate Modern template HTML that matches frontend exactly
+     */
+    private function generateModernTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        $showLogo = $customization['show_logo'] ?? true;
+        $logoUrl = $this->processLogoUrl($companyData['logo_url'] ?? null);
+        
+        Log::info('Playwright Modern template logo processing', [
+            'original_logo_url' => $companyData['logo_url'] ?? null,
+            'processed_logo_url' => $logoUrl,
+            'show_logo' => $showLogo
+        ]);
+        
+        return '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
+    <!-- Include Tailwind CSS for exact frontend matching -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for font family support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Ensure print styles match screen styles exactly */
+        @media print {
+            body { 
+                -webkit-print-color-adjust: exact; 
+                color-adjust: exact; 
+                print-color-adjust: exact;
+            }
+        }
+        
+        /* Explicit styles for total box to ensure PDF accuracy */
+        .total-amount-box {
+            background-color: #f3f4f6 !important;
+            border-left: 4px solid ' . $primaryColor . ' !important;
+            padding: 0.5rem 1rem !important;
+            border-radius: 0.25rem !important;
+            display: inline-block !important;
+        }
+    </style>
+</head>
+<body class="bg-white" style="font-family: ' . $fontFamily . ';">
+    <div class="bg-white">
+        <!-- Modern Header - Side by side layout -->
+        <div class="p-8 border-l-4" style="background-color: ' . $headerBgColor . '; border-left-color: ' . $primaryColor . ';">
+            <div class="flex justify-between items-start">
+                <!-- Left: Company Info -->
+                <div class="' . ($showLogo === false ? 'text-left' : 'flex-1') . '">
+                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto mb-4">' : '') . '
+                    <h1 class="text-xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
+                        ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
+                    </h1>
+                    ' . ($companyAddress ? '<div class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . $companyAddress . '</div>' : '') . '
+                </div>
+                
+                <!-- Right: Invoice Info -->
+                <div class="text-right">
+                    <div class="text-2xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
+                        INVOICE
+                    </div>
+                    <div class="text-lg" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
+                        ' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modern Content -->
+        <div class="p-8">
+            <!-- Invoice Details -->
+            <div class="flex justify-between mb-8">
+                <!-- Bill To -->
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold mb-2" style="color: #111827; font-family: ' . $fontFamily . ';">Bill To:</h3>
+                    <div class="text-sm" style="color: #374151; font-family: ' . $fontFamily . ';">
+                        <div class="font-medium">' . htmlspecialchars($invoiceData['customer_name'] ?? '') . '</div>
+                        ' . ($customerAddress ? '<div class="mt-1">' . $customerAddress . '</div>' : '') . '
+                    </div>
+                </div>
+                
+                <!-- Invoice Meta -->
+                <div class="text-right">
+                    <div class="text-sm mb-1" style="color: #6B7280; font-family: ' . $fontFamily . ';">Issue Date:</div>
+                    <div class="text-sm font-medium mb-4" style="color: #111827; font-family: ' . $fontFamily . ';">' . date('F j, Y', strtotime($invoiceData['issue_date'] ?? 'now')) . '</div>
+                    <div class="text-sm mb-1" style="color: #6B7280; font-family: ' . $fontFamily . ';">Due Date:</div>
+                    <div class="text-sm font-medium" style="color: #111827; font-family: ' . $fontFamily . ';">' . date('F j, Y', strtotime($invoiceData['due_date'] ?? '+30 days')) . '</div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="mb-8">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b-2 border-gray-200">
+                            <th class="text-left py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Description</th>
+                            <th class="text-right py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Qty</th>
+                            <th class="text-right py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Rate</th>
+                            <th class="text-right py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ' . implode('', array_map(function($item) use ($fontFamily, $formatCurrency) {
+                            return '<tr class="border-b border-gray-100">
+                                <td class="py-3 px-2" style="font-family: ' . $fontFamily . ';">
+                                    <div class="font-medium text-gray-900">' . htmlspecialchars($item['description'] ?? '') . '</div>
+                                    ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                </td>
+                                <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="py-2 px-2 text-right font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                            </tr>';
+                        }, $invoiceData['items'] ?? [])) . '
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Totals -->
+            <div class="flex justify-end">
+                <div class="w-80">
+                    <div class="space-y-2">
+                        <div class="flex justify-between py-2">
+                            <span class="text-gray-600">Subtotal:</span>
+                            <span class="font-semibold">' . $formatCurrency($subtotal) . '</span>
+                        </div>
+                        ' . ($taxRate > 0 ? '<div class="flex justify-between py-1">
+                            <span class="text-gray-600 text-sm">Tax:</span>
+                            <span class="font-semibold text-gray-900 text-sm">' . $formatCurrency($taxAmount) . '</span>
+                        </div>' : '') . '
+                        
+                        <div class="flex justify-between py-3 border-t-2 border-gray-200">
+                            <span class="text-xl font-bold text-gray-900" style="font-family: ' . $fontFamily . ';">Total:</span>
+                            <div class="total-amount-box" style="background-color: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding: 0.5rem 1rem; border-radius: 0.25rem; display: inline-block;">
+                                <span class="text-2xl font-bold text-black" style="font-family: ' . $fontFamily . ';">
+                                    ' . $formatCurrency($total) . '
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            ' . ($invoiceData['notes'] ? '<div class="mt-8">
+                <h3 class="text-lg font-bold text-gray-900 mb-3" style="font-family: ' . $fontFamily . ';">Notes</h3>
+                <div class="bg-gray-50 p-4 rounded-lg text-gray-700" style="font-family: ' . $fontFamily . ';">
+                    ' . nl2br(htmlspecialchars($invoiceData['notes'])) . '
+                </div>
+            </div>' : '') . '
+        </div>
+    </div>
+</body>
+</html>';
+    }
+
+    /**
+     * Generate PDF using Playwright with superior accuracy
+     */
+    private function generatePdfWithPlaywright(string $html, array $customization): string
+    {
+        $tempHtmlFile = null;
+        $tempPdfFile = null;
+        $scriptFile = null;
+        
+        try {
+            // Create temporary HTML file
+            $tempHtmlFile = tempnam(sys_get_temp_dir(), 'playwright_html_') . '.html';
+            $this->tempFiles[] = $tempHtmlFile;
+            file_put_contents($tempHtmlFile, $html);
+            
+            // Create temporary PDF file
+            $tempPdfFile = tempnam(sys_get_temp_dir(), 'playwright_pdf_') . '.pdf';
+            $this->tempFiles[] = $tempPdfFile;
+            
+            // Enhanced Playwright script with superior PDF generation
+            $playwrightScript = "
+            const { chromium } = require('/var/www/html/node_modules/playwright');
+            const fs = require('fs');
+            
+            (async () => {
+                let browser = null;
+                try {
+                    browser = await chromium.launch({
+                        headless: true,
+                        executablePath: '{$this->executablePath}',
+                        args: [
+                            '--no-sandbox',
+                            '--disable-setuid-sandbox',
+                            '--disable-dev-shm-usage',
+                            '--disable-accelerated-2d-canvas',
+                            '--no-first-run',
+                            '--no-zygote',
+                            '--disable-gpu',
+                            '--disable-web-security',
+                            '--disable-features=VizDisplayCompositor'
+                        ]
+                    });
+                    
+                    const context = await browser.newContext({
+                        viewport: { width: 1200, height: 800 },
+                        deviceScaleFactor: 2
+                    });
+                    
+                    const page = await context.newPage();
+                    
+                    // Load HTML content
+                    const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
+                    await page.setContent(htmlContent, { 
+                        waitUntil: 'networkidle',
+                        timeout: {$this->timeout}
+                    });
+                    
+                    // Wait for fonts and styles to load
+                    await page.evaluate(() => {
+                        return new Promise((resolve) => {
+                            if (document.fonts && document.fonts.ready) {
+                                document.fonts.ready.then(resolve);
+                            } else {
+                                setTimeout(resolve, 2000);
+                            }
+                        });
+                    });
+                    
+                    // Additional wait for CSS to fully apply
+                    await page.waitForTimeout(1000);
+                    
+                    // Generate PDF with Playwright's superior options
+                    const pdf = await page.pdf({
+                        format: 'A4',
+                        printBackground: true,
+                        margin: {
+                            top: '0mm',
+                            right: '0mm',
+                            bottom: '0mm',
+                            left: '0mm'
+                        },
+                        displayHeaderFooter: false,
+                        preferCSSPageSize: true,
+                        scale: 1.0,
+                        timeout: 30000
+                    });
+                    
+                    // Save PDF
+                    fs.writeFileSync('{$tempPdfFile}', pdf);
+                    
+                    console.log('Playwright PDF generated successfully');
+                    
+                } catch (error) {
+                    console.error('Playwright error:', error.message);
+                    process.exit(1);
+                } finally {
+                    if (browser) {
+                        await browser.close();
+                    }
+                }
+            })();
+            ";
+            
+            // Execute Playwright script
+            $scriptFile = tempnam(sys_get_temp_dir(), 'playwright_script_') . '.js';
+            $this->tempFiles[] = $scriptFile;
+            file_put_contents($scriptFile, $playwrightScript);
+            
+            $process = new Process(['node', $scriptFile]);
+            $process->setTimeout(180); // 3 minutes timeout
+            $process->run();
+            
+            if (!$process->isSuccessful()) {
+                $errorOutput = $process->getErrorOutput();
+                $output = $process->getOutput();
+                throw new Exception("Playwright execution failed: {$errorOutput} {$output}");
+            }
+            
+            if (!file_exists($tempPdfFile) || filesize($tempPdfFile) === 0) {
+                throw new Exception("PDF file not generated or is empty");
+            }
+            
+            // Move PDF to storage
+            $relativePath = 'invoices/invoice_' . uniqid() . '.pdf';
+            $fullPath = $this->storageDisk->path($relativePath);
+            
+            // Ensure directory exists
+            $directory = dirname($fullPath);
+            if (!is_dir($directory)) {
+                mkdir($directory, 0755, true);
+            }
+            
+            copy($tempPdfFile, $fullPath);
+            
+            Log::info('Playwright PDF generated successfully', [
+                'pdf_path' => $relativePath,
+                'file_size' => filesize($fullPath)
+            ]);
+            
+            return $relativePath;
+            
+        } catch (Exception $e) {
+            Log::error('Playwright PDF generation failed', [
+                'error' => $e->getMessage(),
+                'temp_html' => $tempHtmlFile,
+                'temp_pdf' => $tempPdfFile
+            ]);
+            throw $e;
+        }
+    }
+
+    /**
+     * Process logo URL to ensure it's accessible
+     */
+    private function processLogoUrl(?string $logoUrl): ?string
+    {
+        if (!$logoUrl) {
+            return null;
+        }
+        
+        // If it's already a full URL, return as-is
+        if (filter_var($logoUrl, FILTER_VALIDATE_URL)) {
+            return $logoUrl;
+        }
+        
+        // If it's a relative path, make it absolute
+        if (strpos($logoUrl, '/') === 0) {
+            return url($logoUrl);
+        }
+        
+        return $logoUrl;
+    }
+
+    /**
+     * Format address array into a readable string
+     */
+    private function formatAddress(array $addressParts): string
+    {
+        $addressParts = array_filter($addressParts, function($part) {
+            return !empty(trim($part));
+        });
+        
+        return implode(', ', $addressParts);
+    }
+
+    /**
+     * Get currency symbol
+     */
+    private function getCurrencySymbol(string $currency): string
+    {
+        $symbols = [
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            'JPY' => '¥',
+            'CAD' => 'C$',
+            'AUD' => 'A$',
+            'CHF' => 'CHF',
+            'CNY' => '¥',
+            'SEK' => 'kr',
+            'NZD' => 'NZ$',
+            'MXN' => '$',
+            'SGD' => 'S$',
+            'HKD' => 'HK$',
+            'NOK' => 'kr',
+            'TRY' => '₺',
+            'RUB' => '₽',
+            'INR' => '₹',
+            'BRL' => 'R$',
+            'ZAR' => 'R',
+            'KRW' => '₩'
+        ];
+        
+        return $symbols[strtoupper($currency)] ?? '$';
+    }
+
+    /**
+     * Clean up temporary files
+     */
+    private function cleanupTempFiles(): void
+    {
+        foreach ($this->tempFiles as $file) {
+            if (file_exists($file)) {
+                unlink($file);
+            }
+        }
+        $this->tempFiles = [];
+    }
+
+    /**
+     * Placeholder methods for other templates (to be implemented)
+     */
+    private function generateClassicTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        // TODO: Implement Classic template
+        return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+    }
+
+    private function generateMinimalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        // TODO: Implement Minimal template
+        return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+    }
+
+    private function generateProfessionalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        // TODO: Implement Professional template
+        return $this->generateModernTemplateHtml($invoiceData, $companyData, $customization, $primaryColor, $headerBgColor, $fontFamily, $companyAddress, $customerAddress, $subtotal, $taxRate, $taxAmount, $total, $formatCurrency, $getTextColorForBackground);
+    }
+
+    private function generateCleanProfessionalTemplateHtml(array $invoiceData, array $companyData, array $customization, string $primaryColor, string $headerBgColor, string $fontFamily, string $companyAddress, string $customerAddress, float $subtotal, float $taxRate, float $taxAmount, float $total, callable $formatCurrency, callable $getTextColorForBackground): string
+    {
+        $showLogo = $customization['show_logo'] ?? true;
+        $logoUrl = $this->processLogoUrl($companyData['logo_url'] ?? null);
+        
+        Log::info('Playwright Clean Professional template logo processing', [
+            'original_logo_url' => $companyData['logo_url'] ?? null,
+            'processed_logo_url' => $logoUrl,
+            'show_logo' => $showLogo
+        ]);
+        
+        return '<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
+    <!-- Include Tailwind CSS for exact frontend matching -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for font family support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Ensure print styles match screen styles exactly */
+        @media print {
+            body { 
+                -webkit-print-color-adjust: exact; 
+                color-adjust: exact; 
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white" style="font-family: ' . $fontFamily . ';">
+    <div class="bg-white">
+        <!-- Clean Professional Header - Narrow layout with contact info -->
+        <div class="border-b border-gray-200 py-3 px-8" style="background-color: ' . ($customization['header_background_color'] ?? '#f9fafb') . ';">
+            <div class="flex justify-between items-center">
+                <!-- Left: Logo and Company Info -->
+                <div class="flex items-center space-x-4">
+                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-12 w-auto">' : '') . '
+                    <div class="text-sm" style="font-family: ' . $fontFamily . ';">
+                        <div class="font-semibold" style="color: ' . $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb') . ';">
+                            ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
+                        </div>
+                        ' . ($companyAddress ? '<div class="mt-1" style="color: ' . $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) . ';">' . $companyAddress . '</div>' : '') . '
+                    </div>
+                </div>
+
+                <!-- Right: Contact Info -->
+                <div class="text-right text-sm space-y-1" style="font-family: ' . $fontFamily . '; color: ' . $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) . ';">
+                    ' . ($companyData['email'] ? '<div class="flex items-center justify-end space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>' . htmlspecialchars($companyData['email']) . '</span>
+                    </div>' : '') . '
+                    ' . ($companyData['phone'] ? '<div class="flex items-center justify-end space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                        </svg>
+                        <span>' . htmlspecialchars($companyData['phone']) . '</span>
+                    </div>' : '') . '
+                    ' . ($companyData['website'] ? '<div class="flex items-center justify-end space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                        </svg>
+                        <span>' . htmlspecialchars($companyData['website']) . '</span>
+                    </div>' : '') . '
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="p-8">
+            <!-- Invoice Title and Details Section -->
+            <div class="flex justify-between items-start mb-12">
+                <!-- Left: Recipient -->
+                <div>
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3" style="font-family: ' . $fontFamily . ';">
+                        Recipient
+                    </h3>
+                    <div class="text-gray-900" style="font-family: ' . $fontFamily . ';">
+                        <div class="font-semibold text-xl mb-3">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
+                        ' . ($customerAddress ? '<div class="text-sm text-gray-600 space-y-1 mb-3">' . $customerAddress . '</div>' : '') . '
+                        ' . ($invoiceData['customer_email'] ? '<div class="flex items-center space-x-2 mt-2 text-sm text-gray-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>' . htmlspecialchars($invoiceData['customer_email']) . '</span>
+                        </div>' : '') . '
+                        ' . ($invoiceData['customer_phone'] ? '<div class="flex items-center space-x-2 mt-1 text-sm text-gray-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                            </svg>
+                            <span>' . htmlspecialchars($invoiceData['customer_phone']) . '</span>
+                        </div>' : '') . '
+                    </div>
+                </div>
+
+                <!-- Right: Invoice Details -->
+                <div class="text-right">
+                    <h1 class="text-4xl font-light mb-8 text-gray-900" style="font-family: ' . $fontFamily . ';">
+                        Invoice
+                    </h1>
+                    <div class="space-y-4" style="font-family: ' . $fontFamily . ';">
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice No.</div>
+                            <div class="font-semibold text-xl">' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice Date</div>
+                            <div class="text-lg text-gray-900">' . date('F j, Y', strtotime($invoiceData['issue_date'] ?? 'now')) . '</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="mb-12">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-gray-200">
+                            <th class="text-left py-4 font-medium text-gray-500 text-sm" style="font-family: ' . $fontFamily . ';">
+                                Task description
+                            </th>
+                            <th class="text-center py-4 font-medium text-gray-500 text-sm w-24" style="font-family: ' . $fontFamily . ';">
+                                Hours
+                            </th>
+                            <th class="text-center py-4 font-medium text-gray-500 text-sm w-32" style="font-family: ' . $fontFamily . ';">
+                                Rate
+                            </th>
+                            <th class="text-right py-4 font-medium text-gray-500 text-sm w-32" style="font-family: ' . $fontFamily . ';">
+                                Amount
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ' . implode('', array_map(function($item) use ($fontFamily, $formatCurrency) {
+                            return '<tr class="border-b border-gray-100">
+                                <td class="py-4">
+                                    <div class="font-medium text-lg text-gray-900" style="font-family: ' . $fontFamily . ';">
+                                        ' . htmlspecialchars($item['description'] ?? 'No description') . '
+                                    </div>
+                                    ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1 italic" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                </td>
+                                <td class="py-4 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="py-4 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="py-4 text-right font-semibold text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                            </tr>';
+                        }, $invoiceData['items'] ?? [])) . '
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Totals Section -->
+            <div class="flex justify-end mb-12">
+                <div class="w-80 space-y-3" style="font-family: ' . $fontFamily . ';">
+                    <div class="flex justify-between py-2 text-base">
+                        <span class="text-gray-500">Subtotal</span>
+                        <span class="text-gray-900">' . $formatCurrency($subtotal) . '</span>
+                    </div>
+                    
+                    ' . ($taxAmount > 0 ? '<div class="flex justify-between py-2 text-base">
+                        <span class="text-gray-500">Tax</span>
+                        <span class="text-gray-900">' . $formatCurrency($taxAmount) . '</span>
+                    </div>' : '') . '
+
+                    <div class="flex justify-between py-3 border-t border-gray-200">
+                        <span class="text-xl font-medium text-gray-900">Total</span>
+                        <span class="text-xl font-semibold text-gray-900">' . $formatCurrency($total) . '</span>
+                    </div>
+                </div>
+            </div>
+
+            ' . ($invoiceData['notes'] ? '<div class="mt-8">
+                <h3 class="text-sm font-semibold text-gray-700 mb-2" style="font-family: ' . $fontFamily . ';">Notes</h3>
+                <div class="text-sm text-gray-600" style="font-family: ' . $fontFamily . ';">
+                    ' . nl2br(htmlspecialchars($invoiceData['notes'])) . '
+                </div>
+            </div>' : '') . '
+
+            <!-- Payment Instructions -->
+            <div class="border-t border-gray-200 pt-8 mb-8">
+                <p class="text-sm text-gray-600 text-center mb-6" style="font-family: ' . $fontFamily . ';">
+                    Transfer the amount to the business account below. Please include invoice number on your check.
+                </p>
+                
+                <div class="flex justify-center space-x-8 text-sm">
+                    <div class="text-center">
+                        <span class="font-semibold text-gray-700">BANK:</span>
+                        <div class="text-gray-900">FTSBUS21</div>
+                    </div>
+                    <div class="text-center">
+                        <span class="font-semibold text-gray-700">IBAN:</span>
+                        <div class="text-gray-900">GB85-1232-4321-5645</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>';
+    }
+}
