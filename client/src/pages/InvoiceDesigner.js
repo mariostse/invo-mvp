@@ -258,6 +258,7 @@ const InvoiceDesignerContent = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showDisplayOptionsDropdown, setShowDisplayOptionsDropdown] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
+  const [showValidationMessage, setShowValidationMessage] = useState(false);
   const [showCustomOptions, setShowCustomOptions] = useState(false);
   const [showBusinessInfo, setShowBusinessInfo] = useState(true);
   const [showClientInfo, setShowClientInfo] = useState(true);
@@ -573,6 +574,11 @@ const InvoiceDesignerContent = () => {
         [field]: ''
       }));
     }
+    
+    // Hide validation message when user starts typing
+    if (showValidationMessage) {
+      setShowValidationMessage(false);
+    }
   };
 
   // Customer handlers
@@ -585,6 +591,11 @@ const InvoiceDesignerContent = () => {
         ...prev,
         [field]: ''
       }));
+    }
+    
+    // Hide validation message when user starts typing
+    if (showValidationMessage) {
+      setShowValidationMessage(false);
     }
   };
 
@@ -610,6 +621,10 @@ const InvoiceDesignerContent = () => {
 
   // Download PDF functionality
   const handleDownloadPDF = async () => {
+    // Clear previous validation errors and messages
+    setValidationErrors({});
+    setShowValidationMessage(false);
+    
     // Comprehensive validation for all required fields
     const errors = {};
     
@@ -639,6 +654,10 @@ const InvoiceDesignerContent = () => {
       errors.customerName = 'Customer name is required';
     }
     
+    if (!formData.customerEmail || !formData.customerEmail.trim()) {
+      errors.customerEmail = 'Customer email is required';
+    }
+    
     if (!formData.customerAddress || !formData.customerAddress.trim()) {
       errors.customerAddress = 'Customer address is required';
     }
@@ -660,17 +679,12 @@ const InvoiceDesignerContent = () => {
       errors.dueDate = 'Due date is required';
     }
     
-    // 4. Description of goods/services validation
-      const validLineItems = formData.lineItems.filter(item => 
-        item.description && item.description.trim() !== ''
-      );
-      
-      if (validLineItems.length === 0) {
-      errors.lineItems = 'At least one line item with description is required';
-    }
-    
+    // 4. Line items validation
+    if (formData.lineItems.length === 0) {
+      errors.lineItems = 'At least one line item is required';
+    } else {
     // Check for empty item descriptions
-    const emptyItems = formData.lineItems.filter(item => !item.description.trim());
+      const emptyItems = formData.lineItems.filter(item => !item.description || !item.description.trim());
     if (emptyItems.length > 0) {
       errors.lineItems = 'All line items must have descriptions';
     }
@@ -699,20 +713,22 @@ const InvoiceDesignerContent = () => {
     if (calculatedSubtotal <= 0) {
       errors.subtotal = 'Subtotal must be greater than zero';
     }
-    
-    // 8. Total amount due validation (calculated automatically)
-    const calculatedTotal = calculatedSubtotal; // Assuming no tax/discount for now
-    if (calculatedTotal <= 0) {
-      errors.total = 'Total amount due must be greater than zero';
     }
     
-    // Set validation errors
-    setValidationErrors(errors);
+    // Filter out empty errors before setting
+    const filteredErrors = Object.fromEntries(
+      Object.entries(errors).filter(([field, error]) => error && error.trim() !== '')
+    );
     
-    // If there are validation errors, don't proceed
-    if (Object.keys(errors).length > 0) {
-        return;
-      }
+    // Set validation errors
+    setValidationErrors(filteredErrors);
+    
+    // If there are validation errors, show them and don't proceed
+    if (Object.keys(filteredErrors).length > 0) {
+      console.log('❌ Validation errors found:', filteredErrors);
+      setShowValidationMessage(true);
+      return;
+    }
 
     setGeneratingPDF(true);
     try {
@@ -762,7 +778,7 @@ const InvoiceDesignerContent = () => {
       // Prepare customization data
       const customizationData = {
         primary_color: customStyles.primaryColor || '#edff00',
-        font_family: customStyles.fontFamily || 'Arial, sans-serif',
+        font_family: customStyles.fontFamily ? `${customStyles.fontFamily}, sans-serif` : 'Arial, sans-serif',
         header_background_color: customStyles.headerBackgroundColor || '#edff00',
         show_logo: customStyles.showLogo !== false,
         show_tax_number: customStyles.showTaxNumber || false,
@@ -773,6 +789,13 @@ const InvoiceDesignerContent = () => {
         show_website: customStyles.showWebsite !== false,
         show_contact_info: customStyles.showContactInfo !== false
       };
+
+      // Debug font family
+      console.log('🔤 Font Family Debug:', {
+        customStylesFontFamily: customStyles.fontFamily,
+        customizationDataFontFamily: customizationData.font_family,
+        selectedTemplate: selectedTemplate
+      });
 
       // Call backend PDF generation service
       const response = await fetch('http://localhost:8000/api/pdf/draft', {
@@ -1408,10 +1431,10 @@ const InvoiceDesignerContent = () => {
                 {/* Mobile: Circular download button */}
               <button
                   onClick={handleDownloadPDF}
-                  disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                  disabled={generatingPDF}
                   className={`md:hidden w-10 h-10 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 flex items-center justify-center ${
                     !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                      ? 'opacity-50 cursor-not-allowed'
+                      ? 'opacity-50'
                       : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
                   }`}
                 style={{ outline: 'none', boxShadow: 'none' }}
@@ -1427,10 +1450,10 @@ const InvoiceDesignerContent = () => {
                 {/* Desktop: Original button */}
                 <button
                   onClick={handleDownloadPDF}
-                  disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
+                  disabled={generatingPDF}
                   className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${
                     !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                      ? 'opacity-50 cursor-not-allowed'
+                      ? 'opacity-50'
                       : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
                   }`}
                   style={{ outline: 'none', boxShadow: 'none' }}
@@ -2995,14 +3018,28 @@ const InvoiceDesignerContent = () => {
                       </AnimatePresence>
                     </motion.div>
 
+                    {/* Validation Message */}
+                    {showValidationMessage && Object.keys(validationErrors).length > 0 && (
+                      <div className="mb-4 p-3 bg-red-100 border border-red-300 rounded-lg text-red-700 text-sm">
+                        <div className="font-medium mb-1">Please fix the following errors:</div>
+                        <ul className="list-disc list-inside space-y-1">
+                          {Object.entries(validationErrors)
+                            .filter(([field, error]) => error && error.trim() !== '')
+                            .map(([field, error]) => (
+                              <li key={field}>{error}</li>
+                            ))}
+                        </ul>
+                      </div>
+                    )}
+
                     {/* Action Buttons */}
                     <div className="flex space-x-4">
                       
                       <button
                         type="button"
                         onClick={handleDownloadPDF}
-                        disabled={generatingPDF || !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0}
-                        className={`btn btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed ${
+                        disabled={generatingPDF}
+                        className={`btn btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 ${
                           !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
                             ? 'btn-outline'
                             : 'btn-primary'
@@ -3068,9 +3105,11 @@ const InvoiceDesignerContent = () => {
                 <div>
                   <h4 className="font-medium">Please fix the following errors:</h4>
                   <ul className="mt-1 text-sm space-y-1">
-                    {Object.entries(validationErrors).map(([field, error]) => (
-                      <li key={field}>• {error}</li>
-                    ))}
+                    {Object.entries(validationErrors)
+                      .filter(([field, error]) => error && error.trim() !== '')
+                      .map(([field, error]) => (
+                        <li key={field}>• {error}</li>
+                      ))}
                   </ul>
                 </div>
               </div>

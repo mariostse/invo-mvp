@@ -267,8 +267,8 @@ class PdfGenerationService
                 'customization' => [
                     'primary_color' => $customization['primary_color'] ?? '#96ff01',
                     'primaryColor' => $customization['primary_color'] ?? '#96ff01', // Frontend uses camelCase
-                    'font_family' => $customization['font_family'] ?? 'Arial, sans-serif',
-                    'fontFamily' => $customization['font_family'] ?? 'Arial, sans-serif', // Frontend uses camelCase
+                    'font_family' => $customization['font_family'] ?? 'Inter, sans-serif',
+                    'fontFamily' => $customization['font_family'] ?? 'Inter, sans-serif', // Frontend uses camelCase
                     'header_background_color' => $customization['header_background_color'] ?? '#96ff01',
                     'headerBackgroundColor' => $customization['header_background_color'] ?? '#96ff01', // Frontend uses camelCase
                     'show_logo' => $customization['show_logo'] ?? true,
@@ -683,7 +683,14 @@ class PdfGenerationService
 
         $primaryColor = $customization['primary_color'] ?? '#96ff01';
         $headerBgColor = $customization['header_background_color'] ?? '#f3f4f6';
-        $fontFamily = $customization['font_family'] ?? 'Inter';
+        $fontFamily = $customization['font_family'] ?? 'Inter, sans-serif';
+        
+        // Debug font family
+        Log::info('🔤 Font Family Debug', [
+            'customization_font_family' => $customization['font_family'] ?? 'not set',
+            'final_font_family' => $fontFamily,
+            'template_name' => $templateName
+        ]);
         
         // Format company address (3-line format)
         $companyAddress = '';
@@ -785,6 +792,10 @@ class PdfGenerationService
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <!-- Include Tailwind CSS for exact frontend matching -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for font family support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Ensure print styles match screen styles exactly */
         @media print {
@@ -796,7 +807,7 @@ class PdfGenerationService
         }
     </style>
 </head>
-<body class="bg-white" style="font-family: ' . $fontFamily . ', sans-serif;">
+<body class="bg-white" style="font-family: ' . $fontFamily . ';">
     <div class="bg-white">
         <!-- Modern Header - Side by side layout -->
         <div class="p-8 border-l-4" style="background-color: ' . $headerBgColor . '; border-left-color: ' . $primaryColor . ';">
@@ -804,18 +815,18 @@ class PdfGenerationService
                 <!-- Left: Company Info -->
                 <div class="' . ($showLogo === false ? 'text-left' : 'flex-1') . '">
                     ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto mb-4">' : '') . '
-                    <h1 class="text-xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <h1 class="text-xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                     </h1>
-                    ' . ($companyAddress ? '<div class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">' . $companyAddress . '</div>' : '') . '
+                    ' . ($companyAddress ? '<div class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . $companyAddress . '</div>' : '') . '
                 </div>
                 
                 <!-- Right: Invoice Info -->
                 <div class="text-right">
-                    <div class="text-2xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <div class="text-2xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         INVOICE
                     </div>
-                    <div class="text-lg" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <div class="text-lg" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                         #' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '
                     </div>
                 </div>
@@ -930,6 +941,10 @@ class PdfGenerationService
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <!-- Include Tailwind CSS for exact frontend matching -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for font family support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Ensure print styles match screen styles exactly */
         @media print {
@@ -941,7 +956,7 @@ class PdfGenerationService
         }
     </style>
 </head>
-<body class="bg-white" style="font-family: ' . $fontFamily . ', sans-serif;">
+<body class="bg-white" style="font-family: ' . $fontFamily . ';">
     <div class="bg-white">
         <!-- Classic Header - Original layout -->
         <div class="p-6 border-b border-gray-200 border-l-4" style="background-color: ' . $headerBgColor . '; border-left-color: ' . $primaryColor . ';">
@@ -950,35 +965,35 @@ class PdfGenerationService
                 <div class="flex items-start">
                     ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto object-contain">' : '<div class="h-16 w-16 bg-gray-200 rounded-lg flex items-center justify-center"><div class="w-8 h-8 bg-gray-400 rounded"></div></div>') . '
                     <div class="ml-4">
-                        <h1 class="text-xl font-bold" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                        <h1 class="text-xl font-bold" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                             ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                         </h1>
-                        ' . ($companyAddress ? '<div class="text-sm mt-1 whitespace-pre-line" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">' . $companyAddress . '</div>' : '') . '
-                        ' . ($companyData['phone'] ? '<div class="text-sm mt-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">📞 ' . htmlspecialchars($companyData['phone']) . '</div>' : '') . '
-                        ' . ($companyData['email'] ? '<div class="text-sm mt-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">✉️ ' . htmlspecialchars($companyData['email']) . '</div>' : '') . '
+                        ' . ($companyAddress ? '<div class="text-sm mt-1 whitespace-pre-line" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . $companyAddress . '</div>' : '') . '
+                        ' . ($companyData['phone'] ? '<div class="text-sm mt-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">📞 ' . htmlspecialchars($companyData['phone']) . '</div>' : '') . '
+                        ' . ($companyData['email'] ? '<div class="text-sm mt-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">✉️ ' . htmlspecialchars($companyData['email']) . '</div>' : '') . '
                     </div>
                 </div>
 
                 <!-- Invoice Details -->
                 <div class="text-right lg:text-left">
-                    <h2 class="text-2xl font-bold mb-4" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <h2 class="text-2xl font-bold mb-4" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         INVOICE
                     </h2>
                     <div class="space-y-2">
                         <div>
-                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Invoice Number:
                             </span>
-                            <div class="font-semibold" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 ' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '
                             </div>
                         </div>
                         <div>
-                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Status:
                             </span>
                             <div>
-                                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium capitalize bg-green-100 text-green-800" style="font-family: ' . $fontFamily . ', sans-serif;">
+                                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium capitalize bg-green-100 text-green-800" style="font-family: ' . $fontFamily . ';">
                                     ' . htmlspecialchars($invoiceData['status'] ?? 'draft') . '
                                 </span>
                             </div>
@@ -989,18 +1004,18 @@ class PdfGenerationService
         </div>
 
         <!-- Classic Content - Original layout continues -->
-        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ', sans-serif;">
+        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ';">
             <!-- Headers Row -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-0">
                 <div class="pl-2">
-                    <h3 class="text-sm mb-0" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <h3 class="text-sm mb-0" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                         Bill To:
                     </h3>
-                    <div class="text-gray-900 font-semibold text-sm mt-1" style="font-family: ' . $fontFamily . ', sans-serif;">
+                    <div class="text-gray-900 font-semibold text-sm mt-1" style="font-family: ' . $fontFamily . ';">
                         ' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '
                     </div>
-                    ' . ($invoiceData['customer_email'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
-                    ' . ($invoiceData['customer_phone'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($invoiceData['customer_phone']) . '</div>' : '') . '
+                    ' . ($invoiceData['customer_email'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                    ' . ($invoiceData['customer_phone'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['customer_phone']) . '</div>' : '') . '
                     ' . ($customerAddress ? '<div class="flex items-start space-x-2 text-gray-600 text-xs mt-1">📍 <div class="whitespace-pre-line">' . $customerAddress . '</div></div>' : '') . '
                 </div>
                 
@@ -1008,23 +1023,23 @@ class PdfGenerationService
                 <div>
                     <div class="space-y-2">
                         <div>
-                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 📅 ' . htmlspecialchars($invoiceData['issue_date'] ?? '') . '
                             </div>
                         </div>
                         <div>
-                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Due Date:
                             </label>
-                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 📅 ' . htmlspecialchars($invoiceData['due_date'] ?? '') . '
                             </div>
                         </div>
                         <div>
-                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Payment Terms:
                             </label>
-                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 30 days
                             </div>
                         </div>
@@ -1034,7 +1049,7 @@ class PdfGenerationService
         </div>
 
         <!-- Invoice Items -->
-        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ', sans-serif;">
+        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ';">
             <div class="overflow-x-auto">
                 <table class="w-full">
                     <thead>
@@ -1049,12 +1064,12 @@ class PdfGenerationService
                         ' . implode('', array_map(function($item) use ($formatCurrency, $fontFamily) {
                             return '<tr class="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                                 <td class="py-2 px-2">
-                                    <div class="font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($item['description'] ?? 'No description') . '</div>
-                                    ' . ($item['notes'] ? '<div class="text-sm text-gray-500 mt-1 italic" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                    <div class="font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['description'] ?? 'No description') . '</div>
+                                    ' . ($item['notes'] ? '<div class="text-sm text-gray-500 mt-1 italic" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
                                 </td>
-                                <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
-                                <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ', sans-serif;">' . $formatCurrency($item['rate'] ?? 0) . '</td>
-                                <td class="py-2 px-2 text-right font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ', sans-serif;">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                                <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="py-2 px-2 text-right font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['amount'] ?? 0) . '</td>
                             </tr>';
                         }, $invoiceData['items'] ?? [])) . '
                     </tbody>
@@ -1111,9 +1126,13 @@ class PdfGenerationService
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <!-- Include Tailwind CSS for exact frontend matching -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for font family support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        body { font-family: ' . $fontFamily . '; line-height: 1.5; color: #111827; background: white; }
         .invoice-container { max-width: 800px; margin: 0 auto; padding: 20px; }
         .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; padding: 20px; background: ' . $headerBgColor . '; border-left: 4px solid ' . $primaryColor . '; }
         .company-info { flex: 1; }
@@ -1266,9 +1285,13 @@ class PdfGenerationService
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <!-- Include Tailwind CSS for exact frontend matching -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts for font family support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        body { font-family: ' . $fontFamily . '; line-height: 1.5; color: #111827; background: white; }
         .invoice-container { max-width: 800px; margin: 0 auto; padding: 20px; }
         .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 35px; padding: 20px; background: ' . $headerBgColor . '; border-radius: 8px; border-left: 4px solid ' . $primaryColor . '; }
         .company-info { flex: 1; }
@@ -1311,7 +1334,7 @@ class PdfGenerationService
         .notes-content { background: #f8fafc; padding: 16px; border-radius: 6px; color: #475569; }
     </style>
 </head>
-<body class="bg-white" style="font-family: ' . $fontFamily . ', sans-serif;">
+<body class="bg-white" style="font-family: ' . $fontFamily . ';">
     <div class="bg-white">
         <!-- Classic Header - Original layout -->
         <div class="p-6 border-b border-gray-200 border-l-4" style="background-color: ' . $headerBgColor . '; border-left-color: ' . $primaryColor . ';">
@@ -1322,35 +1345,35 @@ class PdfGenerationService
                     ' . ($showLogo && !$logoUrl ? '<div class="h-16 w-16 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 text-xs">No Logo</div>' : '') . '
                     
                     <div class="' . ($showLogo === false ? 'ml-0' : 'ml-4') . '">
-                        <h1 class="text-xl font-bold ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                        <h1 class="text-xl font-bold ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                             ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                         </h1>
-                        ' . ($companyAddress ? '<div class="text-sm mt-1 whitespace-pre-line ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">' . $companyAddress . '</div>' : '') . '
-                        ' . ($companyData['phone'] ? '<div class="text-sm mt-1 ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($companyData['phone']) . '</div>' : '') . '
-                        ' . ($companyData['email'] ? '<div class="text-sm mt-1 ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($companyData['email']) . '</div>' : '') . '
+                        ' . ($companyAddress ? '<div class="text-sm mt-1 whitespace-pre-line ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . $companyAddress . '</div>' : '') . '
+                        ' . ($companyData['phone'] ? '<div class="text-sm mt-1 ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . htmlspecialchars($companyData['phone']) . '</div>' : '') . '
+                        ' . ($companyData['email'] ? '<div class="text-sm mt-1 ' . ($showLogo === false ? 'text-right lg:text-left' : '') . '" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . htmlspecialchars($companyData['email']) . '</div>' : '') . '
                     </div>
                 </div>
 
                 <!-- Invoice Details -->
                 <div class="text-right lg:text-left">
-                    <h2 class="text-2xl font-bold mb-4" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <h2 class="text-2xl font-bold mb-4" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         INVOICE
                     </h2>
                     <div class="space-y-2">
                         <div>
-                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Invoice Number:
                             </span>
-                            <div class="font-semibold" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 ' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '
                             </div>
                         </div>
                         <div>
-                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <span class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Status:
                             </span>
                             <div>
-                                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium capitalize bg-gray-200 text-gray-800" style="font-family: ' . $fontFamily . ', sans-serif;">
+                                <span class="inline-block px-3 py-1 rounded-full text-sm font-medium capitalize bg-gray-200 text-gray-800" style="font-family: ' . $fontFamily . ';">
                                     ' . htmlspecialchars($invoiceData['status'] ?? 'Draft') . '
                                 </span>
                             </div>
@@ -1361,18 +1384,18 @@ class PdfGenerationService
         </div>
 
         <!-- Classic Content - Original layout continues -->
-        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ', sans-serif;">
+        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ';">
             <!-- Headers Row -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-0">
                 <div class="pl-2">
-                    <h3 class="text-sm mb-0" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                    <h3 class="text-sm mb-0" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                         Bill To:
                     </h3>
-                    <div class="text-gray-900 font-semibold text-sm mt-1" style="font-family: ' . $fontFamily . ', sans-serif;">
+                    <div class="text-gray-900 font-semibold text-sm mt-1" style="font-family: ' . $fontFamily . ';">
                         ' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '
                     </div>
-                    ' . ($invoiceData['customer_email'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
-                    ' . ($invoiceData['customer_phone'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($invoiceData['customer_phone']) . '</div>' : '') . '
+                    ' . ($invoiceData['customer_email'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                    ' . ($invoiceData['customer_phone'] ? '<div class="text-gray-600 text-xs mt-0.5" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['customer_phone']) . '</div>' : '') . '
                     ' . ($customerAddress ? '<div class="flex items-start space-x-2 text-gray-600 text-xs mt-1">
                         <div class="whitespace-pre-line">' . $customerAddress . '</div>
                     </div>' : '') . '
@@ -1382,23 +1405,23 @@ class PdfGenerationService
                 <div>
                     <div class="space-y-2">
                         <div>
-                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 ' . htmlspecialchars($invoiceData['issue_date'] ?? '') . '
                             </div>
                         </div>
                         <div>
-                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Due Date:
                             </label>
-                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                                 ' . htmlspecialchars($invoiceData['due_date'] ?? '') . '
                             </div>
                         </div>
                         <div>
-                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ', sans-serif;">
+                            <label class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
                                 Payment Terms:
                             </label>
-                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ', sans-serif;">30 days</div>
+                            <div class="font-semibold text-sm" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">30 days</div>
                         </div>
                     </div>
                 </div>
@@ -1406,7 +1429,7 @@ class PdfGenerationService
         </div>
 
         <!-- Invoice Items -->
-        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ', sans-serif;">
+        <div class="p-4 border-b border-gray-200" style="font-family: ' . $fontFamily . ';">
             <div class="overflow-x-auto">
                 <table class="w-full">
                     <thead>
@@ -1421,14 +1444,14 @@ class PdfGenerationService
                         ' . implode('', array_map(function($item) use ($formatCurrency, $fontFamily) {
                             return '<tr class="border-b border-gray-100">
                                 <td class="py-1 px-2">
-                                    <div class="font-medium text-gray-900 text-xs" style="font-family: ' . $fontFamily . ', sans-serif;">
+                                    <div class="font-medium text-gray-900 text-xs" style="font-family: ' . $fontFamily . ';">
                                         ' . htmlspecialchars($item['description'] ?? 'No description') . '
                                     </div>
-                                    ' . ($item['notes'] ? '<div class="text-xs text-gray-500 mt-1" style="font-style: italic; font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                    ' . ($item['notes'] ? '<div class="text-xs text-gray-500 mt-1" style="font-style: italic; font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
                                 </td>
-                                <td class="py-1 px-2 text-right text-gray-700 text-xs" style="font-family: ' . $fontFamily . ', sans-serif;">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
-                                <td class="py-1 px-2 text-right text-gray-700 text-xs" style="font-family: ' . $fontFamily . ', sans-serif;">' . $formatCurrency($item['rate'] ?? 0) . '</td>
-                                <td class="py-1 px-2 text-right font-semibold text-gray-900 text-xs" style="font-family: ' . $fontFamily . ', sans-serif;">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                                <td class="py-1 px-2 text-right text-gray-700 text-xs" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="py-1 px-2 text-right text-gray-700 text-xs" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="py-1 px-2 text-right font-semibold text-gray-900 text-xs" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['amount'] ?? 0) . '</td>
                             </tr>';
                         }, $invoiceData['items'] ?? [])) . '
                     </tbody>
@@ -1437,7 +1460,7 @@ class PdfGenerationService
         </div>
 
         <!-- Totals -->
-        <div class="p-4" style="font-family: ' . $fontFamily . ', sans-serif;">
+        <div class="p-4" style="font-family: ' . $fontFamily . ';">
             <div class="flex justify-end">
                 <div class="w-80">
                     <div class="space-y-1">
@@ -1454,7 +1477,7 @@ class PdfGenerationService
                             <div class="flex justify-between items-center">
                                 <span class="text-xl font-semibold text-gray-900">Total:</span>
                                 <div class="bg-gray-100 border-l-4 px-4 py-2 rounded" style="border-left-color: ' . $primaryColor . ';">
-                                    <span class="text-2xl font-bold text-black" style="font-family: ' . $fontFamily . ', sans-serif;">
+                                    <span class="text-2xl font-bold text-black" style="font-family: ' . $fontFamily . ';">
                                         ' . $formatCurrency($total) . '
                                     </span>
                                 </div>
@@ -1962,7 +1985,7 @@ class PdfGenerationService
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: ' . $fontFamily . ', sans-serif; line-height: 1.5; color: #111827; background: white; }
+        body { font-family: ' . $fontFamily . '; line-height: 1.5; color: #111827; background: white; }
         .invoice-container { max-width: 800px; margin: 0 auto; }
         
         .company-header { border-bottom: 1px solid #E5E7EB; padding: 12px 32px; background: #F9FAFB; }
