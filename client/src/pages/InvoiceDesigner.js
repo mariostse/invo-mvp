@@ -337,19 +337,19 @@ const InvoiceDesignerContent = () => {
           // Fallback templates if API fails
           setAvailableTemplates({
             modern: { name: 'Modern', description: 'Clean and contemporary design' },
-            clean: { name: 'Clean Professional', description: 'Spacious and elegant design' }
+            clean: { name: 'Clean', description: 'Spacious and elegant design' }
           });
         }
       } catch (error) {
         console.error('Failed to fetch templates:', error);
         console.log('Using fallback templates:', {
           modern: { name: 'Modern', description: 'Clean and contemporary design' },
-          clean: { name: 'Clean Professional', description: 'Spacious and elegant design' }
+          clean: { name: 'Clean', description: 'Spacious and elegant design' }
         });
         // Fallback templates if fetch fails
         setAvailableTemplates({
           modern: { name: 'Modern', description: 'Clean and contemporary design' },
-          clean: { name: 'Clean Professional', description: 'Spacious and elegant design' }
+          clean: { name: 'Clean', description: 'Spacious and elegant design' }
         });
       }
     };
@@ -1180,18 +1180,20 @@ const InvoiceDesignerContent = () => {
     return (
       <Layout>
         <div className="min-h-screen flex flex-col">
-          {/* Header Skeleton */}
-          <div className="mb-3 mt-8">
+          {/* Page Header Skeleton */}
+          <div className="mb-1 mt-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-4 ml-8">
                 <div className="flex items-center">
-                  <div className="h-8 w-48 bg-muted rounded animate-pulse"></div>
-                  <div className="h-5 w-24 bg-muted rounded ml-4 animate-pulse"></div>
+                  <div className="h-8 w-8 bg-muted rounded-full animate-pulse"></div>
+                  <div className="ml-3">
+                    <div className="h-6 w-32 bg-muted rounded animate-pulse"></div>
+                    <div className="h-4 w-24 bg-muted rounded mt-1 animate-pulse"></div>
+                  </div>
                 </div>
               </div>
               <div className="flex items-center space-x-4">
-                <div className="h-8 w-16 bg-muted rounded animate-pulse"></div>
-                <div className="h-8 w-20 bg-muted rounded animate-pulse"></div>
+                <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
                 <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
                 <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
                 <div className="h-8 w-32 bg-muted rounded animate-pulse"></div>
@@ -1200,29 +1202,67 @@ const InvoiceDesignerContent = () => {
           </div>
 
           {/* Main Content Skeleton */}
-          <div className="flex-1 flex overflow-visible mt-2">
-            {/* Left Panel Skeleton */}
+          <div className="flex-1 flex overflow-visible mt-0">
+            {/* Left Panel Skeleton - Form Editor */}
             <div className="w-1/2 overflow-y-auto">
-              <div className="p-8">
-                <div className="space-y-6">
-                  {/* Custom Options Skeleton */}
-                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
-                    <div className="flex items-center space-x-3 mb-4">
+              <div className="p-4">
+                <div className="space-y-4">
+                  {/* Business Information Skeleton */}
+                  <div className="bg-card border border-border rounded-xl animate-pulse">
+                    <div className="flex items-center justify-between p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-5 h-5 bg-muted rounded"></div>
+                        <div className="h-6 w-40 bg-muted rounded"></div>
+                      </div>
                       <div className="w-5 h-5 bg-muted rounded"></div>
-                      <div className="h-6 w-48 bg-muted rounded"></div>
+                    </div>
+                    <div className="px-4 pb-4 space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <div className="h-4 w-20 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                        <div>
+                          <div className="h-4 w-24 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <div className="h-4 w-16 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                        <div>
+                          <div className="h-4 w-12 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                        <div>
+                          <div className="h-4 w-20 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
                   {/* Client Information Skeleton */}
-                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
-                    <div className="flex items-center space-x-3 mb-4">
+                  <div className="bg-card border border-border rounded-xl animate-pulse">
+                    <div className="flex items-center justify-between p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-5 h-5 bg-muted rounded"></div>
+                        <div className="h-6 w-36 bg-muted rounded"></div>
+                      </div>
                       <div className="w-5 h-5 bg-muted rounded"></div>
-                      <div className="h-6 w-40 bg-muted rounded"></div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <div className="h-4 w-20 bg-muted rounded mb-2"></div>
-                        <div className="h-10 bg-muted rounded"></div>
+                    <div className="px-4 pb-4 space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <div className="h-4 w-20 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                        <div>
+                          <div className="h-4 w-24 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
                       </div>
                       <div>
                         <div className="h-4 w-16 bg-muted rounded mb-2"></div>
@@ -1232,40 +1272,43 @@ const InvoiceDesignerContent = () => {
                   </div>
 
                   {/* Invoice Details Skeleton */}
-                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
-                    <div className="flex items-center space-x-3 mb-4">
-                      <div className="w-5 h-5 bg-muted rounded"></div>
-                      <div className="h-6 w-36 bg-muted rounded"></div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <div className="h-4 w-24 bg-muted rounded mb-2"></div>
-                        <div className="h-10 bg-muted rounded"></div>
+                  <div className="bg-card border border-border rounded-xl animate-pulse">
+                    <div className="flex items-center justify-between p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-5 h-5 bg-muted rounded"></div>
+                        <div className="h-6 w-32 bg-muted rounded"></div>
                       </div>
-                      <div>
-                        <div className="h-4 w-20 bg-muted rounded mb-2"></div>
-                        <div className="h-10 bg-muted rounded"></div>
+                      <div className="w-5 h-5 bg-muted rounded"></div>
+                    </div>
+                    <div className="px-4 pb-4 space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <div className="h-4 w-24 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
+                        <div>
+                          <div className="h-4 w-20 bg-muted rounded mb-2"></div>
+                          <div className="h-10 bg-muted rounded"></div>
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Line Items Skeleton */}
-                  <div className="bg-card border border-border rounded-xl p-4 animate-pulse">
-                    <div className="flex items-center space-x-3 mb-4">
+                  <div className="bg-card border border-border rounded-xl animate-pulse">
+                    <div className="flex items-center justify-between p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-5 h-5 bg-muted rounded"></div>
+                        <div className="h-6 w-28 bg-muted rounded"></div>
+                      </div>
                       <div className="w-5 h-5 bg-muted rounded"></div>
-                      <div className="h-6 w-28 bg-muted rounded"></div>
                     </div>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="h-4 w-40 bg-muted rounded"></div>
-                        <div className="h-8 w-32 bg-muted rounded"></div>
+                    <div className="px-4 pb-4 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="h-4 w-32 bg-muted rounded"></div>
+                        <div className="h-8 w-24 bg-muted rounded"></div>
                       </div>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {Array.from({ length: 4 }).map((_, i) => (
-                          <div key={i} className="h-8 w-24 bg-muted rounded"></div>
-                        ))}
-                      </div>
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         {Array.from({ length: 3 }).map((_, i) => (
                           <div key={i} className="grid grid-cols-12 gap-2">
                             <div className="col-span-5 h-10 bg-muted rounded"></div>
@@ -1278,22 +1321,37 @@ const InvoiceDesignerContent = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* Notes Skeleton */}
+                  <div className="bg-card border border-border rounded-xl animate-pulse">
+                    <div className="flex items-center justify-between p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-5 h-5 bg-muted rounded"></div>
+                        <div className="h-6 w-16 bg-muted rounded"></div>
+                      </div>
+                      <div className="w-5 h-5 bg-muted rounded"></div>
+                    </div>
+                    <div className="px-4 pb-4">
+                      <div className="h-20 bg-muted rounded"></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Right Panel Skeleton - Live Preview */}
-            <div className="w-1/2 overflow-y-auto pt-8">
-              <div className="p-4">
-                {/* Preview Header Skeleton */}
-                <div className="flex items-center justify-between mb-6 animate-pulse">
-                  <div className="h-6 w-32 bg-muted rounded"></div>
+            <div className="w-1/2 overflow-y-auto">
+              <div className="h-full bg-card p-6 overflow-y-auto rounded-t-lg">
+                {/* Preview Controls Skeleton */}
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-4">
+                    <div className="h-6 w-32 bg-muted rounded animate-pulse"></div>
+                    <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
+                    <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
+                  </div>
                   <div className="flex items-center space-x-2">
-                    <div className="h-8 w-24 bg-muted rounded"></div>
-                    <div className="flex space-x-1">
-                      <div className="h-8 w-8 bg-muted rounded"></div>
-                      <div className="h-8 w-8 bg-muted rounded"></div>
-                    </div>
+                    <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
+                    <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
                   </div>
                 </div>
 
@@ -1309,6 +1367,7 @@ const InvoiceDesignerContent = () => {
                     <div className="text-right space-y-2">
                       <div className="h-8 w-24 bg-gray-300 rounded"></div>
                       <div className="h-4 w-20 bg-gray-300 rounded"></div>
+                      <div className="h-4 w-16 bg-gray-300 rounded"></div>
                     </div>
                   </div>
 

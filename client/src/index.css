@@ -67,6 +67,7 @@
   /* Work Louder inspired light theme - clean white base */
   --background: #ffffff; /* Pure white background like Work Louder */
   --foreground: #1a1a1a; /* Dark charcoal text */
+  --border: #ffffff; /* White borders for light theme */
   --card: rgba(107, 114, 128, 0.22); /* Lighter translucent grey for outer boxes */
   --card-foreground: #1a1a1a;
   --popover: rgba(107, 114, 128, 0.22); /* Match lighter translucent grey for popovers */
@@ -460,12 +461,19 @@
     accent-color: #edff00 !important;
   }
 
+  /* Light theme editor toolbar border */
+  [data-theme="light"] .editor-toolbar {
+    border-color: #ffffff !important; /* White border for editor toolbar */
+  }
+
   /* Light theme currency selector hover effect */
   [data-theme="light"] [data-currency-dropdown] button {
-    background-color: transparent !important; /* Transparent background */
+    background-color: #ffffff !important; /* White background like other dropdowns */
     color: #1a1a1a !important; /* Black text */
-    border-color: transparent !important; /* Transparent border */
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important; /* Match dark theme smoothness */
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    transition: all 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
   }
 
   [data-theme="light"] [data-currency-dropdown] button:hover {
@@ -478,6 +486,7 @@
     background-color: #374151 !important; /* Dark grey background */
     color: #f9fafb !important; /* Light text */
     border-color: #4b5563 !important; /* Dark border */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15) !important; /* Dark theme shadow */
     transition: background-color 0.2s ease, border-color 0.2s ease !important;
     transform: none !important; /* Prevent any scale/transform effects */
   }
@@ -666,12 +675,13 @@
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
-  /* Light theme template switcher buttons - match other buttons styling */
+  /* Light theme template switcher buttons - match currency selector styling */
   [data-theme="light"] .template-selector button {
-    background-color: #f3f4f6 !important; /* Lighter grey background */
+    background-color: #ffffff !important; /* White background like currency selector */
     color: #1a1a1a !important; /* Black text */
-    border-color: #e5e7eb !important; /* Lighter border */
-    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    transition: all 0.2s ease !important;
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
@@ -712,11 +722,15 @@
     transform: none !important; /* Prevent any scale/transform effects */
   }
 
-  /* Light theme template name display - match theme styling */
+  /* Light theme template name display - match currency selector styling */
   [data-theme="light"] .template-selector .template-name {
-    background-color: #f9fafb !important; /* Very light grey background */
+    background-color: #ffffff !important; /* White background like currency selector */
     color: #1a1a1a !important; /* Black text */
-    border-color: #e5e7eb !important; /* Lighter border */
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    width: 120px !important; /* Smaller width for shorter names */
+    min-width: 120px !important;
+    max-width: 120px !important;
   }
 
   /* Dark theme template name display - match theme styling */
@@ -724,6 +738,9 @@
     background-color: #374151 !important; /* Dark grey background */
     color: #f9fafb !important; /* Light text */
     border-color: #4b5563 !important; /* Dark border */
+    width: 120px !important; /* Smaller width for shorter names */
+    min-width: 120px !important;
+    max-width: 120px !important;
   }
 
   [data-theme="light"] [data-currency-dropdown] button:focus {
@@ -734,7 +751,7 @@
   [data-theme="light"] [data-currency-dropdown] button:active {
     background-color: #edff00 !important; /* Yellow active */
     color: #1a1a1a !important; /* Black text on active */
-    transform: translateY(1px) scale(0.98) !important; /* Press down animation */
+    transform: none !important; /* Remove press down animation */
   }
 
   /* Light theme preview toggle button hover effect */

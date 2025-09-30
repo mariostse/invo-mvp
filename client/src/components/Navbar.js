@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Home, Users, FileText, BarChart3 } from 'lucide-react';
+import { Home, FileText, BarChart3 } from 'lucide-react';
 import Logo from './Logo';
 
 const Navbar = () => {
@@ -16,10 +16,6 @@ const Navbar = () => {
             <Link to="/" className="text-gray-600 hover:text-gray-900 transition-colors duration-200">
               <Home className="h-5 w-5 inline mr-2" />
               Home
-            </Link>
-            <Link to="/customers" className="text-gray-600 hover:text-gray-900 transition-colors duration-200">
-              <Users className="h-5 w-5 inline mr-2 text-blue-400" />
-              Customers
             </Link>
             <Link to="/invoices" className="text-gray-600 hover:text-gray-900 transition-colors duration-200">
               <FileText className="h-5 w-5 inline mr-2 text-yellow-400" />

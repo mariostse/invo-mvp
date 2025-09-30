@@ -86,6 +86,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const [logoError, setLogoError] = useState(false);
   const [showFontDropdown, setShowFontDropdown] = useState(false);
   const [currencySearchQuery, setCurrencySearchQuery] = useState('');
+  const [previousTemplate, setPreviousTemplate] = useState(template);
+  const [animationDirection, setAnimationDirection] = useState<'left' | 'right'>('right');
+
+  // Track template changes for animation
+  useEffect(() => {
+    if (template !== previousTemplate) {
+      setPreviousTemplate(template);
+    }
+  }, [template, previousTemplate]);
 
   // Filter currencies based on search query
   const getFilteredCurrencies = () => {
@@ -1204,6 +1213,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice Date</div>
                 <div className="text-lg text-gray-900">{formatDate(invoice.issueDate)}</div>
               </div>
+              <div>
+                <div className="text-xs text-gray-500 uppercase tracking-wide mb-1">Due Date</div>
+                <div className="text-lg text-gray-900">{formatDate(invoice.dueDate)}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1332,6 +1345,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           <div className="template-selector flex items-center space-x-2">
             <button
               onClick={() => {
+                setAnimationDirection('left');
                 onTemplateChange?.('prev');
                 // Remove focus after click to prevent outline from staying
                 (document.activeElement as HTMLElement)?.blur();
@@ -1343,14 +1357,36 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <ChevronLeft className="w-3 h-3" />
             </button>
 
-            <div className="template-name flex items-center justify-center px-4 py-2 border border-border rounded-full">
-              <span className="text-sm font-semibold text-foreground capitalize">
-                {availableTemplates[template]?.name || template}
-              </span>
+            <div className="template-name flex items-center justify-center px-4 py-2 border border-border rounded-full relative overflow-hidden h-8">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={template}
+                  initial={{ 
+                    x: animationDirection === 'right' ? -180 : 180,
+                    opacity: 0 
+                  }}
+                  animate={{ 
+                    x: 0,
+                    opacity: 1 
+                  }}
+                  exit={{ 
+                    x: animationDirection === 'right' ? 180 : -180,
+                    opacity: 0 
+                  }}
+                  transition={{ 
+                    duration: 0.3,
+                    ease: 'easeInOut'
+                  }}
+                  className="text-sm font-semibold text-foreground capitalize absolute inset-0 flex items-center justify-center"
+                >
+                  {availableTemplates[template]?.name || template}
+                </motion.span>
+              </AnimatePresence>
             </div>
 
             <button
               onClick={() => {
+                setAnimationDirection('right');
                 onTemplateChange?.('next');
                 // Remove focus after click to prevent outline from staying
                 (document.activeElement as HTMLElement)?.blur();
@@ -1426,7 +1462,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     <span className="text-sm font-bold text-primary">{getCurrencySymbol(currency)}</span>
                   </div>
                   <span className="text-sm">{currency}</span>
-                  <ChevronDown className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                  <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showCurrencyDropdown ? 'rotate-180' : ''}`} />
                 </button>
                 
                 <AnimatePresence>
@@ -1500,7 +1536,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   <span className="text-sm font-bold text-primary">Aa</span>
                 </div>
                 <span className="text-sm">{customizationStyles.fontFamily || 'Inter'}</span>
-                <ChevronDown className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showFontDropdown ? 'rotate-180' : ''}`} />
               </button>
               
               <AnimatePresence>
