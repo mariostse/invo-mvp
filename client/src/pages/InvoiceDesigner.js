@@ -26,7 +26,8 @@ import {
   Palette,
   Type,
   MoreHorizontal,
-  DollarSign
+  DollarSign,
+  CreditCard
 } from 'lucide-react';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
@@ -35,6 +36,7 @@ import Layout from '../components/NewLayout';
 import ThemeToggle from '../components/ThemeToggle';
 import { formatDate } from '../common/utils/dateUtils';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
+import { validateIBAN, validateBIC, validateSortCode, formatIBAN, formatSortCode } from '../utils/paymentValidation';
 
 // Calendar Picker Component
 const CalendarPicker = ({ selectedDate, onDateSelect }) => {
@@ -229,6 +231,12 @@ const InvoiceDesignerContent = () => {
     businessCountry: '',
     businessTaxId: '',
     businessWebsite: '',
+    // Payment Details
+    iban: '',
+    bic: '',
+    sortCode: '',
+    accountNumber: '',
+    paymentLink: '',
     // Customer Information
     customerName: '',
     customerEmail: '',
@@ -263,8 +271,16 @@ const InvoiceDesignerContent = () => {
   const [showBusinessInfo, setShowBusinessInfo] = useState(true);
   const [showClientInfo, setShowClientInfo] = useState(true);
   const [showInvoiceDetails, setShowInvoiceDetails] = useState(true);
+  const [showPaymentDetails, setShowPaymentDetails] = useState(true);
   const [showLineItems, setShowLineItems] = useState(true);
   const [selectedJobCategory, setSelectedJobCategory] = useState('Website Development');
+  
+  // Payment validation errors
+  const [paymentValidationErrors, setPaymentValidationErrors] = useState({
+    iban: '',
+    bic: '',
+    sortCode: ''
+  });
   const [customStyles, setCustomStyles] = useState({
     primaryColor: '#3B82F6',
     fontFamily: 'Inter',
@@ -310,6 +326,43 @@ const InvoiceDesignerContent = () => {
     // Set the first item as active by default
     setActiveItemId(1);
   }, [companySettings, changeCurrency, selectedCurrency]);
+
+  // Payment validation handlers
+  const validatePaymentField = (field, value) => {
+    let validation = { isValid: true, error: '' };
+    
+    switch (field) {
+      case 'iban':
+        validation = validateIBAN(value);
+        break;
+      case 'bic':
+        validation = validateBIC(value);
+        break;
+      case 'sortCode':
+        validation = validateSortCode(value);
+        break;
+      default:
+        break;
+    }
+    
+    setPaymentValidationErrors(prev => ({
+      ...prev,
+      [field]: validation.error
+    }));
+    
+    return validation.isValid;
+  };
+
+  const handlePaymentFieldChange = (field, value, formatter = null) => {
+    // Format value if formatter provided
+    const formattedValue = formatter ? formatter(value) : value;
+    
+    // Update form data
+    setFormData(prev => ({ ...prev, [field]: formattedValue }));
+    
+    // Validate the field
+    validatePaymentField(field, formattedValue);
+  };
 
   // Auto-disable showLogo when no logo is available
   useEffect(() => {
@@ -732,6 +785,9 @@ const InvoiceDesignerContent = () => {
 
     setGeneratingPDF(true);
     try {
+      // Calculate totals for PDF generation
+      const totals = calculateTotals();
+      
       // Prepare invoice data for backend PDF generation
       const invoiceData = {
         invoice_number: previewInvoiceTag,
@@ -739,7 +795,7 @@ const InvoiceDesignerContent = () => {
         due_date: formData.dueDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         status: 'Draft',
         notes: formData.notes || '',
-        tax_rate: formData.taxRate || 0,
+        tax_rate: totals.taxAmount > 0 ? ((totals.taxAmount / totals.subtotal) * 100) : 0,
         customer_name: formData.customerName || '',
         customer_email: formData.customerEmail || '',
         customer_phone: formData.customerPhone || '',
@@ -755,8 +811,17 @@ const InvoiceDesignerContent = () => {
           price: item.rate || 0, // Support both 'rate' and 'price' for backend compatibility
           amount: item.amount || 0,
           total: item.amount || 0, // Support both 'amount' and 'total' for backend compatibility
+          tax_rate: item.taxRate || 0, // Include individual item tax rate
+          tax_amount: (item.amount || 0) * ((item.taxRate || 0) / 100), // Calculate tax amount for this item
           notes: item.notes || ''
-        }))
+        })),
+        payment_details: {
+          iban: formData.iban || '',
+          bic: formData.bic || '',
+          sort_code: formData.sortCode || '',
+          account_number: formData.accountNumber || '',
+          payment_link: formData.paymentLink || ''
+        }
       };
 
       // Prepare company data from form
@@ -924,12 +989,12 @@ const InvoiceDesignerContent = () => {
       { description: 'API Integration', rate: 95, quantity: 1 },
       { description: 'Testing & QA', rate: 70, quantity: 1 },
       { description: 'Website Maintenance', rate: 60, quantity: 1 },
-      { description: 'Performance Optimization', rate: 100, quantity: 1 }
+      { description: 'Performance Optimisation', rate: 100, quantity: 1 }
     ],
     'Digital Marketing & SEO': [
       { description: 'SEO Audit', rate: 120, quantity: 1 },
       { description: 'Keyword Research', rate: 80, quantity: 1 },
-      { description: 'Content Optimization', rate: 75, quantity: 1 },
+      { description: 'Content Optimisation', rate: 75, quantity: 1 },
       { description: 'Link Building Campaign', rate: 100, quantity: 1 },
       { description: 'Google Ads Management', rate: 150, quantity: 1 },
       { description: 'Analytics Setup', rate: 90, quantity: 1 },
@@ -956,16 +1021,6 @@ const InvoiceDesignerContent = () => {
       { description: 'Content Strategy', rate: 120, quantity: 1 },
       { description: 'Editing & Proofreading', rate: 50, quantity: 1 }
     ],
-    'Virtual Assistant': [
-      { description: 'Administrative Tasks', rate: 25, quantity: 1 },
-      { description: 'Email Management', rate: 20, quantity: 1 },
-      { description: 'Calendar Management', rate: 22, quantity: 1 },
-      { description: 'Data Entry', rate: 18, quantity: 1 },
-      { description: 'Research Tasks', rate: 30, quantity: 1 },
-      { description: 'Customer Support', rate: 28, quantity: 1 },
-      { description: 'Project Management', rate: 35, quantity: 1 },
-      { description: 'Document Preparation', rate: 25, quantity: 1 }
-    ],
     'Social Media Management': [
       { description: 'Content Creation', rate: 80, quantity: 1 },
       { description: 'Social Media Strategy', rate: 150, quantity: 1 },
@@ -983,7 +1038,7 @@ const InvoiceDesignerContent = () => {
       { description: 'App UI/UX Design', rate: 95, quantity: 1 },
       { description: 'Backend API Development', rate: 100, quantity: 1 },
       { description: 'App Testing', rate: 80, quantity: 1 },
-      { description: 'App Store Optimization', rate: 90, quantity: 1 },
+      { description: 'App Store Optimisation', rate: 90, quantity: 1 },
       { description: 'App Maintenance', rate: 75, quantity: 1 }
     ],
     'UI/UX Design': [
@@ -996,27 +1051,17 @@ const InvoiceDesignerContent = () => {
     { description: 'Design Review & Iteration', rate: 70, quantity: 1 },
     { description: 'Client Consultation', rate: 100, quantity: 1 }
     ],
-    'Data Entry & Analysis': [
-      { description: 'Data Entry', rate: 20, quantity: 1 },
-      { description: 'Data Cleaning', rate: 35, quantity: 1 },
-      { description: 'Data Analysis', rate: 60, quantity: 1 },
-      { description: 'Report Generation', rate: 50, quantity: 1 },
-      { description: 'Database Management', rate: 45, quantity: 1 },
-      { description: 'Excel/Spreadsheet Work', rate: 30, quantity: 1 },
-      { description: 'Data Visualization', rate: 70, quantity: 1 },
-      { description: 'Statistical Analysis', rate: 80, quantity: 1 }
-    ],
     'Video Editing & Production': [
       { description: 'Video Editing', rate: 75, quantity: 1 },
       { description: 'Motion Graphics', rate: 90, quantity: 1 },
-      { description: 'Color Correction', rate: 60, quantity: 1 },
+      { description: 'Colour Correction', rate: 60, quantity: 1 },
       { description: 'Audio Editing', rate: 50, quantity: 1 },
       { description: 'Video Production', rate: 150, quantity: 1 },
       { description: 'Animation', rate: 120, quantity: 1 },
-      { description: 'Video Optimization', rate: 40, quantity: 1 },
+      { description: 'Video Optimisation', rate: 40, quantity: 1 },
       { description: 'Thumbnail Design', rate: 35, quantity: 1 }
     ],
-    'Bookkeeping & Accounting': [
+    'Accounting': [
       { description: 'Bookkeeping Services', rate: 40, quantity: 1 },
       { description: 'Financial Reporting', rate: 80, quantity: 1 },
       { description: 'Tax Preparation', rate: 100, quantity: 1 },
@@ -1025,26 +1070,6 @@ const InvoiceDesignerContent = () => {
       { description: 'Budget Planning', rate: 90, quantity: 1 },
       { description: 'Financial Analysis', rate: 120, quantity: 1 },
       { description: 'QuickBooks Setup', rate: 75, quantity: 1 }
-    ],
-    'Translation Services': [
-      { description: 'Document Translation', rate: 0.15, quantity: 1 },
-      { description: 'Website Translation', rate: 0.20, quantity: 1 },
-      { description: 'Technical Translation', rate: 0.25, quantity: 1 },
-      { description: 'Legal Translation', rate: 0.30, quantity: 1 },
-      { description: 'Medical Translation', rate: 0.35, quantity: 1 },
-      { description: 'Proofreading & Editing', rate: 0.10, quantity: 1 },
-      { description: 'Localization Services', rate: 0.22, quantity: 1 },
-      { description: 'Interpretation Services', rate: 80, quantity: 1 }
-    ],
-    'Customer Service Support': [
-      { description: 'Live Chat Support', rate: 18, quantity: 1 },
-      { description: 'Email Support', rate: 20, quantity: 1 },
-      { description: 'Phone Support', rate: 25, quantity: 1 },
-      { description: 'Ticket Management', rate: 22, quantity: 1 },
-      { description: 'Customer Onboarding', rate: 35, quantity: 1 },
-      { description: 'Technical Support', rate: 40, quantity: 1 },
-      { description: 'Order Processing', rate: 20, quantity: 1 },
-      { description: 'Returns & Refunds', rate: 25, quantity: 1 }
     ],
     'Email Marketing': [
       { description: 'Email Campaign Setup', rate: 80, quantity: 1 },
@@ -1170,7 +1195,14 @@ const InvoiceDesignerContent = () => {
       paymentTerms: 30,
       currency: formData.currency,
       paymentInstructions: '',
-      notes: formData.notes || ''
+      notes: formData.notes || '',
+      paymentDetails: {
+        iban: formData.iban || '',
+        bic: formData.bic || '',
+        sortCode: formData.sortCode || '',
+        accountNumber: formData.accountNumber || '',
+        paymentLink: formData.paymentLink || ''
+      }
     };
   };
 
@@ -2044,6 +2076,123 @@ const InvoiceDesignerContent = () => {
               </AnimatePresence>
             </motion.div>
 
+            {/* Payment Details */}
+            <motion.div 
+              className="bg-card border border-border rounded-xl"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, delay: 0.25 }}
+            >
+              <div 
+                className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                onClick={() => setShowPaymentDetails(!showPaymentDetails)}
+              >
+                <div className="flex items-center space-x-3">
+                  <CreditCard className="w-5 h-5 text-primary" />
+                  <h3 className="text-lg font-semibold text-foreground">Payment Details</h3>
+                </div>
+                {showPaymentDetails ? (
+                  <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
+                ) : (
+                  <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
+                )}
+              </div>
+              
+              <AnimatePresence>
+                {showPaymentDetails && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-6 pt-0 space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">IBAN</label>
+                          <input
+                            type="text"
+                            value={formData.iban}
+                            onChange={(e) => handlePaymentFieldChange('iban', e.target.value, formatIBAN)}
+                            placeholder="GB82 WEST 1234 5698 7654 32"
+                            className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${paymentValidationErrors.iban ? 'border-red-500 focus:border-red-500' : ''}`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {paymentValidationErrors.iban && (
+                            <div className="text-xs text-red-500 mt-1 flex items-center">
+                              <AlertCircle className="w-3 h-3 mr-1" />
+                              {paymentValidationErrors.iban}
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">BIC</label>
+                          <input
+                            type="text"
+                            value={formData.bic}
+                            onChange={(e) => handlePaymentFieldChange('bic', e.target.value.toUpperCase())}
+                            placeholder="DEUTDEFF"
+                            className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${paymentValidationErrors.bic ? 'border-red-500 focus:border-red-500' : ''}`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {paymentValidationErrors.bic && (
+                            <div className="text-xs text-red-500 mt-1 flex items-center">
+                              <AlertCircle className="w-3 h-3 mr-1" />
+                              {paymentValidationErrors.bic}
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Sort Code</label>
+                          <input
+                            type="text"
+                            value={formData.sortCode}
+                            onChange={(e) => handlePaymentFieldChange('sortCode', e.target.value, formatSortCode)}
+                            placeholder="12-34-56"
+                            className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${paymentValidationErrors.sortCode ? 'border-red-500 focus:border-red-500' : ''}`}
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                          {paymentValidationErrors.sortCode && (
+                            <div className="text-xs text-red-500 mt-1 flex items-center">
+                              <AlertCircle className="w-3 h-3 mr-1" />
+                              {paymentValidationErrors.sortCode}
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-foreground mb-2 block">Account Number</label>
+                          <input
+                            type="text"
+                            value={formData.accountNumber}
+                            onChange={(e) => setFormData(prev => ({ ...prev, accountNumber: e.target.value }))}
+                            placeholder="12345678"
+                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            style={{ backgroundColor: 'var(--input)' }}
+                          />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <label className="text-sm font-medium text-foreground mb-2 block">Payment Link</label>
+                        <input
+                          type="url"
+                          value={formData.paymentLink}
+                          onChange={(e) => setFormData(prev => ({ ...prev, paymentLink: e.target.value }))}
+                          placeholder="https://pay.example.com/invoice-123"
+                          className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                          style={{ backgroundColor: 'var(--input)' }}
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
                          {/* Line Items */}
              <motion.div 
                className="bg-card border border-border rounded-xl overflow-hidden"
@@ -2153,7 +2302,7 @@ const InvoiceDesignerContent = () => {
                    <div className="col-span-5">Description</div>
                    <div className="col-span-2">Quantity</div>
                    <div className="col-span-2">Rate/Price</div>
-                   <div className="col-span-2">Tax</div>
+                   <div className="col-span-2">VAT</div>
                    <div className="col-span-1"></div>
                  </div>
 
@@ -2226,7 +2375,7 @@ const InvoiceDesignerContent = () => {
                          min="0"
                          max="100"
                          step="0.1"
-                         placeholder="Tax"
+                         placeholder="VAT"
                          value={item.taxRate || ''}
                          onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
                          className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
@@ -2306,7 +2455,7 @@ const InvoiceDesignerContent = () => {
                    <span className="text-muted-foreground">Total Items: {formData.lineItems.length}</span>
                    <span className="text-muted-foreground">Subtotal: {getCurrencySymbol(formData.currency)}{totals.subtotal.toFixed(2)}</span>
                    {totals.taxAmount > 0 && (
-                     <span className="text-muted-foreground">Tax: {getCurrencySymbol(formData.currency)}{totals.taxAmount.toFixed(2)}</span>
+                     <span className="text-muted-foreground">VAT: {getCurrencySymbol(formData.currency)}{totals.taxAmount.toFixed(2)}</span>
                    )}
                    <span className="text-primary font-semibold">Total: {getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
                  </div>
@@ -2808,6 +2957,105 @@ const InvoiceDesignerContent = () => {
                       </AnimatePresence>
                     </motion.div>
 
+                    {/* Payment Details */}
+                    <motion.div 
+                      className="bg-card border border-border rounded-xl"
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: 0.25 }}
+                    >
+                      <div 
+                        className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
+                        onClick={() => setShowPaymentDetails(!showPaymentDetails)}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <CreditCard className="w-5 h-5 text-primary" />
+                          <h3 className="text-lg font-semibold text-foreground">Payment Details</h3>
+                        </div>
+                        {showPaymentDetails ? (
+                          <ChevronDown className={`w-5 h-5 transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
+                        ) : (
+                          <ChevronDown className={`w-5 h-5 rotate-[-90deg] transition-colors duration-200 ${isDark ? 'text-muted-foreground group-hover:text-[#edff00]' : 'text-muted-foreground group-hover:text-[#edff00]'}`} />
+                        )}
+                      </div>
+                      
+                      <AnimatePresence>
+                        {showPaymentDetails && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            className="overflow-hidden"
+                          >
+                            <div className="p-4 pt-0 space-y-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">IBAN</label>
+                                  <input
+                                    type="text"
+                                    value={formData.iban}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, iban: e.target.value }))}
+                                    placeholder="GB82 WEST 1234 5698 7654 32"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">BIC</label>
+                                  <input
+                                    type="text"
+                                    value={formData.bic}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, bic: e.target.value }))}
+                                    placeholder="DEUTDEFF"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Sort Code</label>
+                                  <input
+                                    type="text"
+                                    value={formData.sortCode}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, sortCode: e.target.value }))}
+                                    placeholder="12-34-56"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                                
+                                <div>
+                                  <label className="text-sm font-medium text-foreground mb-2 block">Account Number</label>
+                                  <input
+                                    type="text"
+                                    value={formData.accountNumber}
+                                    onChange={(e) => setFormData(prev => ({ ...prev, accountNumber: e.target.value }))}
+                                    placeholder="12345678"
+                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    style={{ backgroundColor: 'var(--input)' }}
+                                  />
+                                </div>
+                              </div>
+                              
+                              <div>
+                                <label className="text-sm font-medium text-foreground mb-2 block">Payment Link</label>
+                                <input
+                                  type="url"
+                                  value={formData.paymentLink}
+                                  onChange={(e) => setFormData(prev => ({ ...prev, paymentLink: e.target.value }))}
+                                  placeholder="https://pay.example.com/invoice-123"
+                                  className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                  style={{ backgroundColor: 'var(--input)' }}
+                                />
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+
                     {/* Line Items */}
                     <motion.div 
                       className="bg-card border border-border rounded-xl overflow-hidden"
@@ -2914,7 +3162,7 @@ const InvoiceDesignerContent = () => {
                             <div className="col-span-5">Description</div>
                             <div className="col-span-2">Quantity</div>
                             <div className="col-span-2">Rate/Price</div>
-                            <div className="col-span-2">Tax</div>
+                            <div className="col-span-2">VAT</div>
                             <div className="col-span-1"></div>
                           </div>
 
@@ -2986,7 +3234,7 @@ const InvoiceDesignerContent = () => {
                                     min="0"
                                     max="100"
                                     step="0.1"
-                                    placeholder="Tax"
+                                    placeholder="VAT"
                                     value={item.taxRate || ''}
                                     onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
                                     className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"

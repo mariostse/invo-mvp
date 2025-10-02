@@ -30,6 +30,14 @@ export interface InvoiceTotals {
   total: number;
 }
 
+export interface PaymentDetails {
+  iban?: string;
+  bic?: string;
+  sortCode?: string;
+  accountNumber?: string;
+  paymentLink?: string;
+}
+
 export interface Invoice {
   id?: string;
   invoiceNumber: string;
@@ -43,6 +51,7 @@ export interface Invoice {
   notes?: string;
   paymentInstructions?: string;
   currency: string;
+  paymentDetails?: PaymentDetails;
 }
 
 export interface PaymentTerm {
@@ -64,6 +73,7 @@ export interface InvoiceData {
   notes?: string;
   paymentInstructions?: string;
   currency: string;
+  paymentDetails?: PaymentDetails;
 }
 
 export interface InvoiceItemAttributes {

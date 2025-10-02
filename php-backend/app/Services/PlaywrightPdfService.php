@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 use Exception;
 use RuntimeException;
+use App\Services\PaymentValidationService;
 
 class PlaywrightPdfService
 {
@@ -113,6 +114,16 @@ class PlaywrightPdfService
             $errors[] = 'Header background color must be a valid hex color';
         }
         
+        // Validate payment details if present
+        if (isset($invoiceData['payment_details'])) {
+            $paymentValidationService = new PaymentValidationService();
+            $paymentValidation = $paymentValidationService->validatePaymentDetails($invoiceData['payment_details']);
+            
+            if (!$paymentValidation['valid']) {
+                $errors = array_merge($errors, $paymentValidation['errors']);
+            }
+        }
+        
         if (!empty($errors)) {
             Log::error('Playwright PDF generation validation failed', ['errors' => $errors]);
             throw new Exception('Validation failed: ' . implode(', ', $errors));
@@ -120,7 +131,42 @@ class PlaywrightPdfService
     }
 
     /**
-     * Generate HTML that exactly matches the frontend live preview
+     * Format notes with smart line breaks at 120 characters
+     */
+    private function formatNotesWithLineBreaks(string $notes): string
+    {
+        $maxCharsPerLine = 120;
+        
+        if (strlen($notes) <= $maxCharsPerLine) {
+            return $notes;
+        }
+        
+        $lines = [];
+        $words = explode(' ', $notes);
+        $currentLine = '';
+        
+        foreach ($words as $word) {
+            $potentialLine = $currentLine . ($currentLine ? ' ' : '') . $word;
+            
+            if (strlen($potentialLine) <= $maxCharsPerLine) {
+                $currentLine = $potentialLine;
+            } else {
+                if ($currentLine) {
+                    $lines[] = $currentLine;
+                }
+                $currentLine = $word;
+            }
+        }
+        
+        if ($currentLine) {
+            $lines[] = $currentLine;
+        }
+        
+        return implode("\n", $lines);
+    }
+
+    /**
+     * Generate HTML that easily matches the frontend live preview
      */
     private function generateHtmlFromLivePreview(array $invoiceData, array $companyData, array $customization, string $templateName): string
     {
@@ -232,16 +278,29 @@ class PlaywrightPdfService
             border-radius: 0.25rem !important;
             display: inline-block !important;
         }
+        
+        /* Page margins and spacing */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            padding: 0.5rem 1rem;
+            padding-bottom: 1.5rem; /* Bottom margin to prevent content from reaching page edge */
+            min-height: calc(100vh - 1.5rem);
+        }
     </style>
 </head>
 <body class="bg-white" style="font-family: ' . $fontFamily . ';">
-    <div class="bg-white">
+    <div class="main-container">
         <!-- Modern Header - Side by side layout -->
-        <div class="p-8 border-l-4" style="background-color: ' . $headerBgColor . '; border-left-color: ' . $primaryColor . ';">
+        <div class="p-6 border-l-4 rounded-lg" style="background-color: ' . $headerBgColor . '; border-left-color: ' . $primaryColor . ';">
             <div class="flex justify-between items-start">
                 <!-- Left: Company Info -->
                 <div class="' . ($showLogo === false ? 'text-left' : 'flex-1') . '">
-                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto mb-4">' : '') . '
+                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto mb-4 rounded-md">' : '') . '
                     <h1 class="text-xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                     </h1>
@@ -261,9 +320,9 @@ class PlaywrightPdfService
         </div>
 
         <!-- Modern Content -->
-        <div class="p-8">
+        <div class="p-6">
             <!-- Invoice Details -->
-            <div class="flex justify-between mb-8">
+            <div class="flex justify-between mb-4">
                 <!-- Bill To -->
                 <div class="flex-1">
                     <h3 class="text-lg font-semibold mb-2" style="color: #111827; font-family: ' . $fontFamily . ';">Bill To:</h3>
@@ -283,11 +342,11 @@ class PlaywrightPdfService
             </div>
 
             <!-- Items Table -->
-            <div class="mb-8">
-                <table class="w-full">
+            <div class="mb-4">
+                <table class="w-full" style="table-layout: fixed;">
                     <thead>
                         <tr class="border-b-2 border-gray-200">
-                            <th class="text-left py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Description</th>
+                            <th class="text-left py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . '; width: 60%;">Description</th>
                             <th class="text-right py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Qty</th>
                             <th class="text-right py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Rate</th>
                             <th class="text-right py-3 px-2 font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">Amount</th>
@@ -298,7 +357,7 @@ class PlaywrightPdfService
                             return '<tr class="border-b border-gray-100">
                                 <td class="py-3 px-2" style="font-family: ' . $fontFamily . ';">
                                     <div class="font-medium text-gray-900">' . htmlspecialchars($item['description'] ?? '') . '</div>
-                                    ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                    ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1" style="white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%;">' . htmlspecialchars($this->formatNotesWithLineBreaks($item['notes'])) . '</div>' : '') . '
                                 </td>
                                 <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
                                 <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
@@ -334,13 +393,51 @@ class PlaywrightPdfService
                 </div>
             </div>
 
-            ' . ($invoiceData['notes'] ? '<div class="mt-8">
+            ' . ($invoiceData['notes'] ? '<div class="mt-4">
                 <h3 class="text-lg font-bold text-gray-900 mb-3" style="font-family: ' . $fontFamily . ';">Notes</h3>
                 <div class="bg-gray-50 p-4 rounded-lg text-gray-700" style="font-family: ' . $fontFamily . ';">
                     ' . nl2br(htmlspecialchars($invoiceData['notes'])) . '
                 </div>
             </div>' : '') . '
+
+            <!-- Payment Details -->
+            ' . (isset($invoiceData['payment_details']) && ($invoiceData['payment_details']['iban'] || $invoiceData['payment_details']['bic'] || $invoiceData['payment_details']['sort_code'] || $invoiceData['payment_details']['account_number'] || $invoiceData['payment_details']['payment_link']) ? '
+            <div class="mt-4 p-6 bg-gray-50 rounded-lg border border-gray-200">
+                <div class="text-sm text-gray-600 mb-4 text-left" style="font-family: ' . $fontFamily . ';">
+                    Transfer the amount to the account below. Please include invoice number on your reference.
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    ' . (isset($invoiceData['payment_details']['iban']) && $invoiceData['payment_details']['iban'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">IBAN</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['iban']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['bic']) && $invoiceData['payment_details']['bic'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">BIC</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['bic']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['sort_code']) && $invoiceData['payment_details']['sort_code'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Sort Code</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['sort_code']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['account_number']) && $invoiceData['payment_details']['account_number'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Account Number</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['account_number']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['payment_link']) && $invoiceData['payment_details']['payment_link'] ? '
+                    <div class="md:col-span-2">
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Payment Link</div>
+                        <a href="' . htmlspecialchars($invoiceData['payment_details']['payment_link']) . '" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline font-semibold" style="font-family: ' . $fontFamily . ';">
+                            ' . htmlspecialchars($invoiceData['payment_details']['payment_link']) . '
+                        </a>
+                    </div>' : '') . '
+                </div>
+            </div>' : '') . '
         </div>
+    </div>
     </div>
 </body>
 </html>';
@@ -422,10 +519,10 @@ class PlaywrightPdfService
                         format: 'A4',
                         printBackground: true,
                         margin: {
-                            top: '0mm',
-                            right: '0mm',
-                            bottom: '0mm',
-                            left: '0mm'
+                            top: '5mm',
+                            right: '5mm',
+                            bottom: '10mm',
+                            left: '5mm'
                         },
                         displayHeaderFooter: false,
                         preferCSSPageSize: true,
@@ -601,7 +698,7 @@ class PlaywrightPdfService
         $showLogo = $customization['show_logo'] ?? true;
         $logoUrl = $this->processLogoUrl($companyData['logo_url'] ?? null);
         
-        Log::info('Playwright Clean Professional template logo processing', [
+        Log::info('Playwright Clean template logo processing', [
             'original_logo_url' => $companyData['logo_url'] ?? null,
             'processed_logo_url' => $logoUrl,
             'show_logo' => $showLogo
@@ -628,26 +725,39 @@ class PlaywrightPdfService
                 print-color-adjust: exact;
             }
         }
+        
+        /* Page margins and spacing */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            padding: 0.5rem 1rem;
+            padding-bottom: 1.5rem; /* Bottom margin to prevent content from reaching page edge */
+            min-height: calc(100vh - 1.5rem);
+        }
     </style>
 </head>
 <body class="bg-white" style="font-family: ' . $fontFamily . ';">
-    <div class="bg-white">
-        <!-- Clean Professional Header - Narrow layout with contact info -->
-        <div class="border-b border-gray-200 py-3 px-8" style="background-color: ' . ($customization['header_background_color'] ?? '#f9fafb') . ';">
+    <div class="main-container">
+        <!-- Clean Header - Narrow layout with contact info -->
+        <div class="py-3 px-8' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? ' rounded-lg' : '') . '" style="background-color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? ($customization['header_background_color'] ?? '#f9fafb') : 'transparent') . '; border-bottom: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? 'none' : '1px solid #e5e7eb') . ';">
             <div class="flex justify-between items-center">
                 <!-- Left: Logo and Company Info -->
                 <div class="flex items-center space-x-4">
-                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-12 w-auto">' : '') . '
+                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-12 w-auto rounded-md">' : '') . '
                     <div class="text-sm" style="font-family: ' . $fontFamily . ';">
-                        <div class="font-semibold" style="color: ' . $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb') . ';">
+                        <div class="font-semibold" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb') : '#111827') . ';">
                             ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                         </div>
-                        ' . ($companyAddress ? '<div class="mt-1" style="color: ' . $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) . ';">' . $companyAddress . '</div>' : '') . '
+                        ' . ($companyAddress ? '<div class="mt-1" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">' . $companyAddress . '</div>' : '') . '
                     </div>
                 </div>
 
                 <!-- Right: Contact Info -->
-                <div class="text-right text-sm space-y-1" style="font-family: ' . $fontFamily . '; color: ' . $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) . ';">
+                <div class="text-right text-sm space-y-1" style="font-family: ' . $fontFamily . '; color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">
                     ' . ($companyData['email'] ? '<div class="flex items-center justify-end space-x-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
@@ -671,7 +781,7 @@ class PlaywrightPdfService
         </div>
 
         <!-- Main Content -->
-        <div class="p-8">
+        <div class="p-6">
             <!-- Invoice Title and Details Section -->
             <div class="flex justify-between items-start mb-12">
                 <!-- Left: Recipient -->
@@ -699,17 +809,21 @@ class PlaywrightPdfService
 
                 <!-- Right: Invoice Details -->
                 <div class="text-right">
-                    <h1 class="text-4xl font-light mb-8 text-gray-900" style="font-family: ' . $fontFamily . ';">
+                    <h1 class="text-4xl font-light mb-4 text-gray-900" style="font-family: ' . $fontFamily . ';">
                         Invoice
                     </h1>
-                    <div class="space-y-4" style="font-family: ' . $fontFamily . ';">
+                    <div class="space-y-2" style="font-family: ' . $fontFamily . ';">
                         <div>
-                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice No.</div>
+                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-0.5">Invoice No.</div>
                             <div class="font-semibold text-xl">' . htmlspecialchars($invoiceData['invoice_number'] ?? 'Draft') . '</div>
                         </div>
                         <div>
-                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-1">Invoice Date</div>
+                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-0.5">Invoice Date</div>
                             <div class="text-lg text-gray-900">' . date('F j, Y', strtotime($invoiceData['issue_date'] ?? 'now')) . '</div>
+                        </div>
+                        <div>
+                            <div class="text-xs text-gray-500 uppercase tracking-wide mb-0.5">Due Date</div>
+                            <div class="text-lg text-gray-900">' . date('F j, Y', strtotime($invoiceData['due_date'] ?? '+30 days')) . '</div>
                         </div>
                     </div>
                 </div>
@@ -717,10 +831,10 @@ class PlaywrightPdfService
 
             <!-- Items Table -->
             <div class="mb-12">
-                <table class="w-full">
+                <table class="w-full" style="table-layout: fixed;">
                     <thead>
                         <tr class="border-b border-gray-200">
-                            <th class="text-left py-4 font-medium text-gray-500 text-sm" style="font-family: ' . $fontFamily . ';">
+                            <th class="text-left py-4 font-medium text-gray-500 text-sm" style="font-family: ' . $fontFamily . '; width: 60%;">
                                 Task description
                             </th>
                             <th class="text-center py-4 font-medium text-gray-500 text-sm w-24" style="font-family: ' . $fontFamily . ';">
@@ -741,7 +855,7 @@ class PlaywrightPdfService
                                     <div class="font-medium text-lg text-gray-900" style="font-family: ' . $fontFamily . ';">
                                         ' . htmlspecialchars($item['description'] ?? 'No description') . '
                                     </div>
-                                    ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1 italic" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['notes']) . '</div>' : '') . '
+                                    ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1 italic" style="font-family: ' . $fontFamily . '; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%;">' . htmlspecialchars($this->formatNotesWithLineBreaks($item['notes'])) . '</div>' : '') . '
                                 </td>
                                 <td class="py-4 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
                                 <td class="py-4 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
@@ -772,33 +886,103 @@ class PlaywrightPdfService
                 </div>
             </div>
 
-            ' . ($invoiceData['notes'] ? '<div class="mt-8">
+            ' . ($invoiceData['notes'] ? '<div class="mt-4">
                 <h3 class="text-sm font-semibold text-gray-700 mb-2" style="font-family: ' . $fontFamily . ';">Notes</h3>
                 <div class="text-sm text-gray-600" style="font-family: ' . $fontFamily . ';">
                     ' . nl2br(htmlspecialchars($invoiceData['notes'])) . '
                 </div>
             </div>' : '') . '
 
-            <!-- Payment Instructions -->
-            <div class="border-t border-gray-200 pt-8 mb-8">
-                <p class="text-sm text-gray-600 text-center mb-6" style="font-family: ' . $fontFamily . ';">
-                    Transfer the amount to the business account below. Please include invoice number on your check.
-                </p>
-                
-                <div class="flex justify-center space-x-8 text-sm">
-                    <div class="text-center">
-                        <span class="font-semibold text-gray-700">BANK:</span>
-                        <div class="text-gray-900">FTSBUS21</div>
-                    </div>
-                    <div class="text-center">
-                        <span class="font-semibold text-gray-700">IBAN:</span>
-                        <div class="text-gray-900">GB85-1232-4321-5645</div>
-                    </div>
+            <!-- Payment Details -->
+            ' . (isset($invoiceData['payment_details']) && ($invoiceData['payment_details']['iban'] || $invoiceData['payment_details']['bic'] || $invoiceData['payment_details']['sort_code'] || $invoiceData['payment_details']['account_number'] || $invoiceData['payment_details']['payment_link']) ? '
+            <div class="mt-4 p-6 bg-gray-50 rounded-lg border border-gray-200">
+                <div class="text-sm text-gray-600 mb-4 text-left" style="font-family: ' . $fontFamily . ';">
+                    Transfer the amount to the account below. Please include invoice number on your reference.
                 </div>
-            </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    ' . (isset($invoiceData['payment_details']['iban']) && $invoiceData['payment_details']['iban'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">IBAN</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['iban']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['bic']) && $invoiceData['payment_details']['bic'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">BIC</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['bic']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['sort_code']) && $invoiceData['payment_details']['sort_code'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Sort Code</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['sort_code']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['account_number']) && $invoiceData['payment_details']['account_number'] ? '
+                    <div>
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Account Number</div>
+                        <div class="font-semibold text-gray-900" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($invoiceData['payment_details']['account_number']) . '</div>
+                    </div>' : '') . '
+                    ' . (isset($invoiceData['payment_details']['payment_link']) && $invoiceData['payment_details']['payment_link'] ? '
+                    <div class="md:col-span-2">
+                        <div class="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Payment Link</div>
+                        <a href="' . htmlspecialchars($invoiceData['payment_details']['payment_link']) . '" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:text-blue-800 underline font-semibold" style="font-family: ' . $fontFamily . ';">
+                            ' . htmlspecialchars($invoiceData['payment_details']['payment_link']) . '
+                        </a>
+                    </div>' : '') . '
+                </div>
+            </div>' : '') . '
         </div>
+    </div>
     </div>
 </body>
 </html>';
+    }
+
+    /**
+     * Get available PDF templates
+     */
+    public function getAvailableTemplates(): array
+    {
+        return [
+            'modern' => [
+                'name' => 'Modern',
+                'description' => 'Clean and contemporary design with bold typography'
+            ],
+            'clean' => [
+                'name' => 'Clean',
+                'description' => 'Spacious and elegant design'
+            ]
+        ];
+    }
+
+    /**
+     * Get template configuration
+     */
+    public function getTemplateConfig(string $templateName): ?array
+    {
+        $configs = [
+            'modern' => [
+                'name' => 'Modern',
+                'description' => 'Clean and contemporary design with bold typography',
+                'category' => 'modern',
+                'is_customizable' => true,
+                'default_colors' => [
+                    'primary' => '#2563eb',
+                    'secondary' => '#64748b',
+                    'accent' => '#f59e0b'
+                ]
+            ],
+            'clean' => [
+                'name' => 'Clean',
+                'description' => 'Spacious and elegant design',
+                'category' => 'clean',
+                'is_customizable' => true,
+                'default_colors' => [
+                    'primary' => '#2563eb',
+                    'secondary' => '#64748b',
+                    'accent' => '#f59e0b'
+                ]
+            ],
+        ];
+
+        return $configs[$templateName] ?? null;
     }
 }
