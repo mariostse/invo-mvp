@@ -1517,50 +1517,6 @@ const InvoiceDesignerContent = () => {
                 <span className="text-sm">{showPreview ? "Hide" : "Show"}</span>
               </button>
 
-              {/* Action Buttons */}
-              <div className="flex items-center space-x-0.5">
-                {/* Mobile: Circular download button */}
-              <button
-                  onClick={handleDownloadPDF}
-                  disabled={generatingPDF}
-                  className={`md:hidden w-10 h-10 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 flex items-center justify-center ${
-                    !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                      ? 'opacity-50'
-                      : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
-                  }`}
-                style={{ outline: 'none', boxShadow: 'none' }}
-                  title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
-                >
-                  {generatingPDF ? (
-                    <Loader2 className={`w-5 h-5 animate-spin transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                  ) : (
-                    <Download className={`w-5 h-5 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                  )}
-              </button>
-
-                {/* Desktop: Original button */}
-                <button
-                  onClick={handleDownloadPDF}
-                  disabled={generatingPDF}
-                  className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${
-                    !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                      ? 'opacity-50'
-                      : isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'
-                  }`}
-                  style={{ outline: 'none', boxShadow: 'none' }}
-                  title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
-                  data-download-pdf
-                >
-                  <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-                  {generatingPDF ? (
-                      <Loader2 className={`w-4 h-4 animate-spin transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                  ) : (
-                      <Download className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                  )}
-                  </div>
-                  <span className="text-sm">{generatingPDF ? 'Generating...' : 'Download PDF'}</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -1691,9 +1647,14 @@ const InvoiceDesignerContent = () => {
                             placeholder="business@example.com"
                             value={formData.businessEmail}
                             onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
-                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessEmail ? 'border-red-500' : 'border-border'
+                            }`}
                             style={{ backgroundColor: 'var(--input)' }}
                           />
+                          {validationErrors.businessEmail && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessEmail}</p>
+                          )}
                         </div>
 
                         <div>
@@ -1715,9 +1676,14 @@ const InvoiceDesignerContent = () => {
                             placeholder="https://www.example.com"
                             value={formData.businessWebsite}
                             onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
-                            className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                            className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                              validationErrors.businessWebsite ? 'border-red-500' : 'border-border'
+                            }`}
                             style={{ backgroundColor: 'var(--input)' }}
                           />
+                          {validationErrors.businessWebsite && (
+                            <p className="text-red-500 text-xs mt-1">{validationErrors.businessWebsite}</p>
+                          )}
                         </div>
                         
                         <div>
@@ -2531,6 +2497,13 @@ const InvoiceDesignerContent = () => {
                       showCurrencyDropdown={showCurrencyDropdown}
                       setShowCurrencyDropdown={setShowCurrencyDropdown}
                       getCurrencySymbol={getCurrencySymbol}
+                      // Download props
+                      onDownloadPDF={handleDownloadPDF}
+                      isGeneratingPDF={generatingPDF}
+                      // Form data for validation
+                      formData={formData}
+                      validationErrors={validationErrors}
+                      setValidationErrors={setValidationErrors}
                     />
                   </motion.div>
                 )}
@@ -2615,9 +2588,14 @@ const InvoiceDesignerContent = () => {
                                     placeholder="Enter business name"
                                     value={formData.businessName}
                                     onChange={(e) => updateBusinessField('businessName', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessName ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessName && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessName}</p>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -2627,9 +2605,14 @@ const InvoiceDesignerContent = () => {
                                     placeholder="business@example.com"
                                     value={formData.businessEmail}
                                     onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessEmail ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessEmail && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessEmail}</p>
+                                  )}
                                 </div>
 
                                 <div>
@@ -2651,9 +2634,14 @@ const InvoiceDesignerContent = () => {
                                     placeholder="https://www.example.com"
                                     value={formData.businessWebsite}
                                     onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessWebsite ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessWebsite && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessWebsite}</p>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3342,23 +3330,6 @@ const InvoiceDesignerContent = () => {
                     {/* Action Buttons */}
                     <div className="flex space-x-4">
                       
-                      <button
-                        type="button"
-                        onClick={handleDownloadPDF}
-                        disabled={generatingPDF}
-                        className={`btn btn-sm flex-1 flex items-center justify-center space-x-2 disabled:opacity-50 ${
-                          !formData.customerName || !formData.customerEmail || formData.lineItems.length === 0
-                            ? 'btn-outline'
-                            : 'btn-primary'
-                        }`}
-                      >
-                        {generatingPDF ? (
-                          <Loader2 className={`h-4 w-4 animate-spin transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                        ) : (
-                          <Download className={`h-4 w-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                        )}
-                        <span>{generatingPDF ? 'Generating PDF...' : 'Download PDF'}</span>
-                      </button>
                 </div>
                   </div>
                 </div>
@@ -3367,7 +3338,7 @@ const InvoiceDesignerContent = () => {
                   invoice={convertToInvoiceFormat()}
                   companySettings={{
                     companyName: formData.businessName || 'Your Company',
-                    email: formData.businessEmail || '',
+                      email: formData.businessEmail || '',
                     phone: formData.businessPhone || '',
                     website: formData.businessWebsite || '',
                     taxId: formData.businessTaxId || '',
@@ -3383,6 +3354,28 @@ const InvoiceDesignerContent = () => {
                   formattedAddress={getFormattedBusinessAddress()}
                   customization={customStyles}
                   uploadedLogo={uploadedLogo}
+                  template={selectedTemplate}
+                  availableTemplates={availableTemplates}
+                  templateConfig={templateConfig}
+                  onTemplateChange={navigateTemplate}
+                  customizationStyles={customStyles}
+                  updateCustomStyle={updateCustomStyle}
+                  showDisplayOptionsDropdown={showDisplayOptionsDropdown}
+                  setShowDisplayOptionsDropdown={setShowDisplayOptionsDropdown}
+                  isDark={isDark}
+                  // Currency props
+                  currency={formData.currency}
+                  onCurrencyChange={updateCurrency}
+                  showCurrencyDropdown={showCurrencyDropdown}
+                  setShowCurrencyDropdown={setShowCurrencyDropdown}
+                  getCurrencySymbol={getCurrencySymbol}
+                  // Download props
+                  onDownloadPDF={handleDownloadPDF}
+                  isGeneratingPDF={generatingPDF}
+                  // Form data for validation
+                  formData={formData}
+                  validationErrors={validationErrors}
+                  setValidationErrors={setValidationErrors}
                 />
               )}
             </div>
@@ -3400,22 +3393,27 @@ const InvoiceDesignerContent = () => {
 
         {/* Validation Errors Toast */}
         <AnimatePresence>
-          {Object.keys(validationErrors).length > 0 && (
+          {Object.entries(validationErrors).some(([field, error]) => error && error.trim() !== '') && (
             <motion.div
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 50 }}
-              className="fixed bottom-6 right-6 bg-destructive border border-destructive text-destructive-foreground px-4 py-3 rounded-lg max-w-sm"
+              exit={{ opacity: 0, x: 300 }}
+              className="fixed bottom-6 right-6 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-lg max-w-sm"
+              style={{
+                background: 'rgba(225, 69, 38, 0.8)', // Red background with transparency for glassmorphism
+                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+                color: '#ffffff'
+              }}
             >
-              <div className="flex items-start space-x-2">
-                <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
-                <div>
-                  <h4 className="font-medium">Please fix the following errors:</h4>
-                  <ul className="mt-1 text-sm space-y-1">
+              <div className="flex items-start space-x-2" style={{ color: '#ffffff' }}>
+                <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#ffffff' }} />
+                <div style={{ color: '#ffffff' }}>
+                  <h4 className="font-medium" style={{ color: '#ffffff' }}>Please fix the following errors:</h4>
+                  <ul className="mt-1 text-sm space-y-1" style={{ color: '#ffffff' }}>
                     {Object.entries(validationErrors)
                       .filter(([field, error]) => error && error.trim() !== '')
                       .map(([field, error]) => (
-                        <li key={field}>• {error}</li>
+                        <li key={field} style={{ color: '#ffffff' }}>• {error}</li>
                       ))}
                   </ul>
                 </div>

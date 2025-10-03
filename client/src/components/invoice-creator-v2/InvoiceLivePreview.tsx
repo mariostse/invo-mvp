@@ -9,8 +9,6 @@ import {
   MapPin,
   FileText,
   CreditCard,
-  Smartphone,
-  Monitor,
   ChevronLeft,
   ChevronRight,
   Palette,
@@ -18,7 +16,9 @@ import {
   MoreHorizontal,
   ChevronDown,
   Globe,
-  Search
+  Search,
+  Download,
+  Loader2
 } from 'lucide-react';
 import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
@@ -90,6 +90,13 @@ interface InvoiceLivePreviewProps {
   showCurrencyDropdown?: boolean;
   setShowCurrencyDropdown?: (show: boolean) => void;
   getCurrencySymbol?: (currency: string) => string;
+  // Download props
+  onDownloadPDF?: () => void;
+  isGeneratingPDF?: boolean;
+  // Form data for validation
+  formData?: any;
+  validationErrors?: any;
+  setValidationErrors?: (errors: any) => void;
 }
 
 export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
@@ -112,9 +119,16 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   onCurrencyChange,
   showCurrencyDropdown,
   setShowCurrencyDropdown,
-  getCurrencySymbol
+  getCurrencySymbol,
+  // Download props
+  onDownloadPDF,
+  isGeneratingPDF,
+  // Form data for validation
+  formData,
+  validationErrors,
+  setValidationErrors
 }) => {
-  const [previewMode, setPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const previewMode = 'desktop';
   const [logoError, setLogoError] = useState(false);
   const [showFontDropdown, setShowFontDropdown] = useState(false);
   const [currencySearchQuery, setCurrencySearchQuery] = useState('');
@@ -122,6 +136,68 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const [animationDirection, setAnimationDirection] = useState<'left' | 'right'>('right');
   const [animationKey, setAnimationKey] = useState(0);
   const lastDirectionRef = useRef<'left' | 'right'>('right');
+
+  // Validation function to check if all required fields are filled
+  const isFormValid = () => {
+    if (!formData) return true; // Allow download if formData is not provided
+    
+    const requiredFields = [
+      'businessName', 'businessEmail', 'businessAddress', 'businessCity', 'businessState', 'businessZipCode',
+      'customerName', 'customerEmail', 'customerAddress', 'customerCity', 'customerState', 'customerZipCode',
+      'dueDate'
+    ];
+    
+    // Helper function to validate email format
+    const isValidEmail = (email: string) => {
+      return email && email.includes('@') && email.trim().length > 3;
+    };
+    
+    // Helper function to validate website URL
+    const isValidWebsite = (website: string) => {
+      if (!website || website.trim() === '') return true; // Website is optional
+      try {
+        const url = website.startsWith('http') ? website : `https://${website}`;
+        new URL(url);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    
+    // Check required text fields - now includes email validation
+    const hasRequiredFields = requiredFields.every(field => {
+      const value = formData[field];
+      if (!value || value.toString().trim() === '') return false;
+      
+      // Special validation for email fields
+      if (field === 'businessEmail' || field === 'customerEmail') {
+        return isValidEmail(value);
+      }
+      
+      return true;
+    });
+    
+    // Additional validation for website field if it exists and has content
+    const hasValidWebsite = !formData.businessWebsite || formData.businessWebsite.trim() === '' || isValidWebsite(formData.businessWebsite);
+    
+    // Check line items
+    const hasValidLineItems = formData.lineItems && 
+      formData.lineItems.length > 0 &&
+      formData.lineItems.every((item: any) => 
+        item.description && item.description.trim() &&
+        item.quantity > 0 && item.rate > 0
+      );
+    
+    return hasRequiredFields && hasValidWebsite && hasValidLineItems;
+  };
+  
+  // State to track form validation to trigger re-renders
+  const [formValidationState, setFormValidationState] = useState(isFormValid());
+
+  // Update form validation state whenever formData changes
+  useEffect(() => {
+    setFormValidationState(isFormValid());
+  }, [formData]);
 
   // Track template changes for animation
   useEffect(() => {
@@ -1406,8 +1482,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     </div>
   );
 
-  const previewScale = previewMode === 'mobile' ? 'scale-75 origin-top' : 'scale-100';
-  const previewWidth = previewMode === 'mobile' ? 'max-w-sm mx-auto' : 'max-w-4xl mx-auto';
+  const previewScale = 'scale-100';
+  const previewWidth = 'max-w-4xl mx-auto';
   
   // A4 dimensions in pixels (at 96 DPI)
   const A4_WIDTH = 794; // 210mm at 96 DPI
@@ -1497,34 +1573,203 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <ChevronRight className="w-3 h-3" />
             </button>
           </div>
+
+          {/* Right side - Download PDF Button */}
+          {onDownloadPDF && (
+            <div className="relative" data-download-button>
+              <button
+                onClick={() => {
+                  if (formValidationState) {
+                    onDownloadPDF();
+                  } else {
+                    // Trigger existing validation system
+                    if (setValidationErrors) {
+                      // Run the same validation logic as in InvoiceDesigner
+                      const errors: any = {};
+                      
+                      // Business validation
+                      if (!formData.businessName || !formData.businessName.trim()) {
+                        errors.businessName = 'Business name is required';
+                      }
+                      if (!formData.businessAddress || !formData.businessAddress.trim()) {
+                        errors.businessAddress = 'Business address is required';
+                      }
+                      if (!formData.businessCity || !formData.businessCity.trim()) {
+                        errors.businessCity = 'Business city is required';
+                      }
+                      if (!formData.businessState || !formData.businessState.trim()) {
+                        errors.businessState = 'Business state is required';
+                      }
+                      if (!formData.businessZipCode || !formData.businessZipCode.trim()) {
+                        errors.businessZipCode = 'Business postal code is required';
+                      }
+                      
+                      // Customer validation
+                      if (!formData.customerName || !formData.customerName.trim()) {
+                        errors.customerName = 'Customer name is required';
+                      }
+                      if (!formData.customerAddress || !formData.customerAddress.trim()) {
+                        errors.customerAddress = 'Customer address is required';
+                      }
+                      if (!formData.customerCity || !formData.customerCity.trim()) {
+                        errors.customerCity = 'Customer city is required';
+                      }
+                      if (!formData.customerState || !formData.customerState.trim()) {
+                        errors.customerState = 'Customer state is required';
+                      }
+                      if (!formData.customerZipCode || !formData.customerZipCode.trim()) {
+                        errors.customerZipCode = 'Customer postal code is required';
+                      }
+                      
+                      // Due date validation
+                      if (!formData.dueDate || !formData.dueDate.trim()) {
+                        errors.dueDate = 'Due date is required';
+                      }
+                      
+                      // Line items validation
+                      if (formData.lineItems.length === 0) {
+                        errors.lineItems = 'At least one line item is required';
+                      } else {
+                        const emptyItems = formData.lineItems.filter((item: any) => !item.description || !item.description.trim());
+                        if (emptyItems.length > 0) {
+                          errors.lineItems = 'All line items must have descriptions';
+                        }
+                        
+                        const zeroQuantityItems = formData.lineItems.filter((item: any) => item.quantity <= 0);
+                        if (zeroQuantityItems.length > 0) {
+                          errors.lineItems = 'All items must have valid quantities greater than zero';
+                        }
+                        
+                        const zeroRateItems = formData.lineItems.filter((item: any) => item.rate <= 0);
+                        if (zeroRateItems.length > 0) {
+                          errors.lineItems = 'All items must have valid unit prices greater than zero';
+                        }
+                      }
+                      
+                      // Email validation
+                      if (!formData.businessEmail || !formData.businessEmail.trim()) {
+                        errors.businessEmail = 'Business email is required';
+                      } else if (!formData.businessEmail.includes('@')) {
+                        errors.businessEmail = 'Please enter a valid email address';
+                      }
+                      
+                      // Website validation (optional - only validate format if provided)
+                      if (formData.businessWebsite && formData.businessWebsite.trim() && 
+                          !formData.businessWebsite.startsWith('http://') && !formData.businessWebsite.startsWith('https://')) {
+                        errors.businessWebsite = 'Please enter a valid website URL (must start with http:// or https://)';
+                      }
+                      
+                      setValidationErrors(errors);
+                    }
+                  }
+                }}
+                disabled={isGeneratingPDF}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border group focus:outline-none focus:ring-0 ${
+                  formValidationState
+                    ? isDark 
+                      ? 'border-primary/50 text-primary' 
+                      : 'border-[#e5e7eb] text-[#1a1a1a] bg-white'
+                    : isDark
+                      ? 'border-gray-600/30 text-gray-400'
+                      : 'border-gray-300 text-gray-500 invalid'
+                }`}
+                onMouseEnter={(e) => {
+                  if (!isGeneratingPDF) {
+                    if (formValidationState) {
+                      if (isDark) {
+                        e.currentTarget.style.borderColor = 'rgba(237,255,0,0.9)';
+                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.25)';
+                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 0 15px rgba(237,255,0,0.3), inset 0 0 30px rgba(237,255,0,0.1)';
+                      } else {
+                        e.currentTarget.style.borderColor = '#e5e7eb';
+                        e.currentTarget.style.background = '#edff00';
+                        e.currentTarget.style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)';
+                      }
+                    } else {
+                      if (isDark) {
+                        e.currentTarget.style.borderColor = 'rgba(75, 85, 99, 0.6)';
+                        e.currentTarget.style.background = 'rgba(75, 85, 99, 0.15)';
+                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1)';
+                      } else {
+                        e.currentTarget.style.borderColor = '#d1d5db';
+                        e.currentTarget.style.background = '#e5e7eb';
+                        e.currentTarget.style.boxShadow = 'none';
+                      }
+                    }
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!isGeneratingPDF) {
+                    if (isDark) {
+                      e.currentTarget.style.borderColor = 'rgba(237,255,0,0.5)';
+                      e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
+                      e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+                    } else {
+                      e.currentTarget.style.borderColor = '#e5e7eb';
+                      e.currentTarget.style.background = '#ffffff';
+                      e.currentTarget.style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)';
+                    }
+                  } else {
+                    if (isDark) {
+                      e.currentTarget.style.borderColor = 'rgba(75, 85, 99, 0.3)';
+                      e.currentTarget.style.background = 'rgba(75, 85, 99, 0.08)';
+                      e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)';
+                    } else {
+                      e.currentTarget.style.borderColor = '#d1d5db';
+                      e.currentTarget.style.background = '#e5e7eb';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }
+                  }
+                }}
+                style={{
+                  background: formValidationState 
+                    ? (isDark ? 'rgba(167, 238, 67, 0.12)' : 'white')
+                    : (isDark ? 'rgba(75, 85, 99, 0.08)' : '#e5e7eb'),
+                  backdropFilter: isDark ? (formValidationState ? 'blur(20px)' : 'blur(10px)') : 'none',
+                  WebkitBackdropFilter: isDark ? (formValidationState ? 'blur(20px)' : 'blur(10px)') : 'none',
+                  boxShadow: formValidationState 
+                    ? (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' : '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)')
+                    : (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)' : 'none'),
+                  height: '36px',
+                  minWidth: 'fit-content',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
+                  outline: 'none',
+                  cursor: !isGeneratingPDF ? 'pointer' : 'not-allowed'
+                }}
+                title={
+                  isGeneratingPDF 
+                    ? 'Generating PDF...' 
+                    : !formValidationState 
+                      ? 'Complete all required fields to download PDF'
+                      : 'Download PDF'
+                }
+              >
+                <div className="w-5 h-5 rounded-full flex items-center justify-center">
+                  {isGeneratingPDF ? (
+                    <Loader2 className={`w-4 h-4 animate-spin transition-colors ${
+                      formValidationState 
+                        ? (isDark ? 'text-[#edff00]' : 'text-slate-600')
+                        : (isDark ? 'text-gray-500' : 'text-gray-400')
+                    }`} />
+                  ) : (
+                    <Download className={`w-4 h-4 transition-colors ${
+                      formValidationState 
+                        ? (isDark ? 'text-[#edff00]' : 'text-slate-600')
+                        : (isDark ? 'text-gray-500' : 'text-gray-400')
+                    }`} />
+                  )}
                 </div>
-
-
-        {/* Device Preview Controls */}
-        <div className="flex items-center space-x-2 bg-secondary rounded-lg p-1">
-          <button
-            onClick={() => setPreviewMode('desktop')}
-            className={`p-2 rounded transition-colors ${
-              previewMode === 'desktop'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-            title="Desktop Preview"
-          >
-            <Monitor className="w-3 h-3" />
-          </button>
-          <button
-            onClick={() => setPreviewMode('mobile')}
-            className={`p-2 rounded transition-colors ${
-              previewMode === 'mobile'
-                ? 'bg-primary text-primary-foreground'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-            title="Mobile Preview"
-          >
-            <Smartphone className="w-3 h-3" />
-          </button>
+                <span className={`text-sm ${
+                  formValidationState ? '' : (isDark ? 'text-gray-400' : 'text-gray-500')
+                }`}>
+                  {isGeneratingPDF ? 'Generating...' : 'Download PDF'}
+                </span>
+              </button>
+            </div>
+          )}
         </div>
+
       </div>
 
       {/* Editor Toolbar */}

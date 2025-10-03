@@ -481,6 +481,24 @@
     color: #1a1a1a !important; /* Black text on hover */
   }
 
+  /* Light theme download button - force white background for valid state */
+  [data-theme="light"] [data-download-button] button {
+    background-color: #ffffff !important; /* Force white background */
+  }
+
+  /* Light theme download button hover effect for valid state */
+  [data-theme="light"] [data-download-button] button:hover {
+    background-color: #edff00 !important; /* Yellow hover like other buttons */
+    color: #1a1a1a !important; /* Black text on hover */
+  }
+
+  /* Light theme download button hover effect for invalid state - grey */
+  [data-theme="light"] [data-download-button] button:disabled:hover,
+  [data-theme="light"] [data-download-button] button.invalid:hover {
+    background-color: #d1d5db !important; /* Grey hover for invalid state */
+    color: #6b7280 !important; /* Muted text color */
+  }
+
   /* Dark theme currency dropdown button - match font family button styling */
   [data-theme="dark"] [data-currency-dropdown] button {
     background-color: #374151 !important; /* Dark grey background */
