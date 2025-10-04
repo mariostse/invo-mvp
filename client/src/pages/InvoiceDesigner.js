@@ -1560,15 +1560,7 @@ const InvoiceDesignerContent = () => {
             
             {/* Business Information */}
             <motion.div 
-              className={`border rounded-xl ${
-                isDark 
-                  ? 'backdrop-blur-xl border-white/10' 
-                  : 'bg-card border-border'
-              }`}
-              style={isDark ? {
-                background: 'var(--nav-background)',
-                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-              } : {}}
+              className="bg-card border border-border rounded-xl"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.05 }}
@@ -1796,15 +1788,7 @@ const InvoiceDesignerContent = () => {
 
           {/* Client Information */}
             <motion.div 
-              className={`border rounded-xl ${
-                isDark 
-                  ? 'backdrop-blur-xl border-white/10' 
-                  : 'bg-card border-border'
-              }`}
-              style={isDark ? {
-                background: 'var(--nav-background)',
-                boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-              } : {}}
+              className="bg-card border border-border rounded-xl"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
@@ -1966,15 +1950,7 @@ const InvoiceDesignerContent = () => {
 
             {/* Invoice Details */}
             <motion.div 
-              className={`border rounded-xl ${
-                isDark 
-                  ? 'backdrop-blur-xl border-white/10' 
-                  : 'bg-card border-border'
-              }`}
-              style={isDark ? {
-                background: 'var(--nav-background)',
-                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-              } : {}}
+              className="bg-card border border-border rounded-xl"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.2 }}
@@ -2068,15 +2044,7 @@ const InvoiceDesignerContent = () => {
 
             {/* Payment Details */}
             <motion.div 
-              className={`border rounded-xl ${
-                isDark 
-                  ? 'backdrop-blur-xl border-white/10' 
-                  : 'bg-card border-border'
-              }`}
-              style={isDark ? {
-                background: 'var(--nav-background)',
-                boxShadow: '0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-              } : {}}
+              className="bg-card border border-border rounded-xl"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.25 }}
@@ -2193,15 +2161,7 @@ const InvoiceDesignerContent = () => {
 
                          {/* Line Items */}
              <motion.div 
-               className={`border rounded-xl overflow-hidden ${
-                 isDark 
-                   ? 'backdrop-blur-xl border-white/10' 
-                   : 'bg-card border-border'
-               }`}
-               style={isDark ? {
-                 background: 'var(--nav-background)',
-                 boxShadow: '0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-               } : {}}
+               className="bg-card border border-border rounded-xl overflow-hidden"
                initial={{ opacity: 0, y: 20 }}
                animate={{ opacity: 1, y: 0 }}
                transition={{ duration: 0.3, delay: 0.3 }}
@@ -2558,15 +2518,7 @@ const InvoiceDesignerContent = () => {
                   <div className="space-y-4">
                     {/* Business Information */}
                     <motion.div 
-                      className={`border rounded-xl ${
-                        isDark 
-                          ? 'backdrop-blur-xl border-white/10' 
-                          : 'bg-card border-border'
-                      }`}
-                      style={isDark ? {
-                        background: 'var(--nav-background)',
-                        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                      } : {}}
+                      className="bg-card border border-border rounded-xl"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.05 }}
@@ -2772,15 +2724,7 @@ const InvoiceDesignerContent = () => {
 
                     {/* Customer Selection */}
                     <motion.div 
-                      className={`border rounded-xl ${
-                        isDark 
-                          ? 'backdrop-blur-xl border-white/10' 
-                          : 'bg-card border-border'
-                      }`}
-                      style={isDark ? {
-                        background: 'var(--nav-background)',
-                        boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                      } : {}}
+                      className="bg-card border border-border rounded-xl"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.1 }}
@@ -2915,15 +2859,7 @@ const InvoiceDesignerContent = () => {
 
                     {/* Invoice Details */}
                     <motion.div 
-                      className={`border rounded-xl ${
-                        isDark 
-                          ? 'backdrop-blur-xl border-white/10' 
-                          : 'bg-card border-border'
-                      }`}
-                      style={isDark ? {
-                        background: 'var(--nav-background)',
-                        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                      } : {}}
+                      className="bg-card border border-border rounded-xl"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.2 }}
@@ -3011,15 +2947,7 @@ const InvoiceDesignerContent = () => {
 
                     {/* Payment Details */}
                     <motion.div 
-                      className={`border rounded-xl ${
-                        isDark 
-                          ? 'backdrop-blur-xl border-white/10' 
-                          : 'bg-card border-border'
-                      }`}
-                      style={isDark ? {
-                        background: 'var(--nav-background)',
-                        boxShadow: '0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                      } : {}}
+                      className="bg-card border border-border rounded-xl"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.25 }}
@@ -3118,15 +3046,7 @@ const InvoiceDesignerContent = () => {
 
                     {/* Line Items */}
                     <motion.div 
-                      className={`border rounded-xl overflow-hidden ${
-                        isDark 
-                          ? 'backdrop-blur-xl border-white/10' 
-                          : 'bg-card border-border'
-                      }`}
-                      style={isDark ? {
-                        background: 'var(--nav-background)',
-                        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
-                      } : {}}
+                      className="bg-card border border-border rounded-xl overflow-hidden"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.3 }}

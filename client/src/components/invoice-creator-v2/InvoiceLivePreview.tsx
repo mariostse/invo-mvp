@@ -1509,17 +1509,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const A4_HEIGHT = 1123; // 297mm at 96 DPI
 
   return (
-    <div 
-      className={`h-full p-6 overflow-y-auto rounded-t-lg ${
-        isDark 
-          ? 'backdrop-blur-xl border border-white/10' 
-          : 'bg-card'
-      }`}
-      style={isDark ? {
-        background: 'var(--nav-background)',
-        boxShadow: 'var(--nav-shadow)'
-      } : {}}
-    >
+    <div className="h-full bg-card p-6 overflow-y-auto rounded-t-lg">
       {/* Load Google Fonts */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -1836,17 +1826,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
       {/* Editor Toolbar */}
       {customizationStyles && updateCustomStyle && (
-        <div 
-          className={`editor-toolbar flex items-center justify-between rounded-full px-4 py-2 mb-4 ${
-            isDark 
-              ? 'backdrop-blur-xl border border-white/10' 
-              : 'bg-secondary/30 border border-border'
-          }`}
-          style={isDark ? {
-            background: 'var(--nav-background)',
-            boxShadow: 'var(--nav-shadow)'
-          } : {}}
-        >
+        <div className="editor-toolbar flex items-center justify-between bg-secondary/30 border border-border rounded-full px-4 py-2 mb-4">
           {/* Left side - Design tools */}
           <div className="flex items-center space-x-2">
             {/* Primary Color */}
@@ -2100,23 +2080,15 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         layout
         className={`${previewScale} transition-transform duration-300 flex justify-center`}
       >
-         <div 
-           id="invoice-preview"
-           className={`text-black overflow-y-auto max-h-[calc(100vh-200px)] ${templateStyles.shadow} ${
-             isDark 
-               ? 'backdrop-blur-xl border border-white/10' 
-               : 'bg-white'
-           }`}
-           style={{ 
-             fontFamily: customStyles.fontFamily || '"Inter", sans-serif',
-             width: `${A4_WIDTH}px`,
-             maxWidth: '100%',
-             ...(isDark ? {
-               background: 'var(--nav-background)',
-               boxShadow: 'var(--nav-shadow)'
-             } : {})
-           }}
-         >
+        <div 
+          id="invoice-preview"
+          className={`bg-white text-black overflow-y-auto max-h-[calc(100vh-200px)] ${templateStyles.shadow}`}
+            style={{ 
+            fontFamily: customStyles.fontFamily || '"Inter", sans-serif',
+            width: `${A4_WIDTH}px`,
+            maxWidth: '100%'
+          }}
+        >
           {renderInvoiceLayout()}
         </div>
       </motion.div>
