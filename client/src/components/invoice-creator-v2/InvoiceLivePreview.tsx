@@ -18,7 +18,8 @@ import {
   Globe,
   Search,
   Download,
-  Loader2
+  Loader2,
+  X
 } from 'lucide-react';
 import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
@@ -198,6 +199,24 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   useEffect(() => {
     setFormValidationState(isFormValid());
   }, [formData]);
+
+  // Update button styling when theme changes
+  useEffect(() => {
+    const button = document.querySelector('[data-download-button] button');
+    if (button && !formValidationState) {
+      // Reset to default invalid state styling
+      if (isDark) {
+        (button as HTMLElement).style.background = '#1f2937';
+        (button as HTMLElement).style.borderColor = '#374151';
+        (button as HTMLElement).style.boxShadow = 'none';
+        (button as HTMLElement).style.opacity = '0.7';
+      } else {
+        (button as HTMLElement).style.background = '#e5e7eb';
+        (button as HTMLElement).style.borderColor = '#d1d5db';
+        (button as HTMLElement).style.boxShadow = 'none';
+      }
+    }
+  }, [isDark, formValidationState]);
 
   // Track template changes for animation
   useEffect(() => {
@@ -1490,7 +1509,17 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const A4_HEIGHT = 1123; // 297mm at 96 DPI
 
   return (
-    <div className="h-full bg-card p-6 overflow-y-auto rounded-t-lg">
+    <div 
+      className={`h-full p-6 overflow-y-auto rounded-t-lg ${
+        isDark 
+          ? 'backdrop-blur-xl border border-white/10' 
+          : 'bg-card'
+      }`}
+      style={isDark ? {
+        background: 'var(--nav-background)',
+        boxShadow: 'var(--nav-shadow)'
+      } : {}}
+    >
       {/* Load Google Fonts */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -1666,30 +1695,29 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 disabled={isGeneratingPDF}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border group focus:outline-none focus:ring-0 ${
                   formValidationState
-                    ? isDark 
-                      ? 'border-primary/50 text-primary' 
-                      : 'border-[#e5e7eb] text-[#1a1a1a] bg-white'
+                    ? 'border-primary/50 text-primary'
                     : isDark
-                      ? 'border-gray-600/30 text-gray-400'
+                      ? 'border-gray-600/30 text-gray-400 invalid'
                       : 'border-gray-300 text-gray-500 invalid'
                 }`}
                 onMouseEnter={(e) => {
                   if (!isGeneratingPDF) {
                     if (formValidationState) {
                       if (isDark) {
-                        e.currentTarget.style.borderColor = 'rgba(237,255,0,0.9)';
-                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.25)';
-                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 8px rgba(0, 0, 0, 0.2), inset 0 0 15px rgba(237,255,0,0.3), inset 0 0 30px rgba(237,255,0,0.1)';
+                        e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
+                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.2)';
+                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
                       } else {
-                        e.currentTarget.style.borderColor = '#e5e7eb';
-                        e.currentTarget.style.background = '#edff00';
-                        e.currentTarget.style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)';
+                        e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
+                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.2)';
+                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
                       }
                     } else {
                       if (isDark) {
-                        e.currentTarget.style.borderColor = 'rgba(75, 85, 99, 0.6)';
-                        e.currentTarget.style.background = 'rgba(75, 85, 99, 0.15)';
-                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1)';
+                        e.currentTarget.style.borderColor = '#4b5563';
+                        e.currentTarget.style.background = '#374151';
+                        e.currentTarget.style.boxShadow = 'none';
+                        e.currentTarget.style.opacity = '0.8';
                       } else {
                         e.currentTarget.style.borderColor = '#d1d5db';
                         e.currentTarget.style.background = '#e5e7eb';
@@ -1700,31 +1728,34 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 }}
                 onMouseLeave={(e) => {
                   if (!isGeneratingPDF) {
-                    if (isDark) {
-                      e.currentTarget.style.borderColor = 'rgba(237,255,0,0.5)';
-                      e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
-                      e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+                    if (formValidationState) {
+                      if (isDark) {
+                        e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
+                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
+                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+                      } else {
+                        e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
+                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
+                        e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+                      }
                     } else {
-                      e.currentTarget.style.borderColor = '#e5e7eb';
-                      e.currentTarget.style.background = '#ffffff';
-                      e.currentTarget.style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)';
-                    }
-                  } else {
-                    if (isDark) {
-                      e.currentTarget.style.borderColor = 'rgba(75, 85, 99, 0.3)';
-                      e.currentTarget.style.background = 'rgba(75, 85, 99, 0.08)';
-                      e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)';
-                    } else {
-                      e.currentTarget.style.borderColor = '#d1d5db';
-                      e.currentTarget.style.background = '#e5e7eb';
-                      e.currentTarget.style.boxShadow = 'none';
+                      if (isDark) {
+                        e.currentTarget.style.borderColor = '#374151';
+                        e.currentTarget.style.background = '#1f2937';
+                        e.currentTarget.style.boxShadow = 'none';
+                        e.currentTarget.style.opacity = '0.7';
+                      } else {
+                        e.currentTarget.style.borderColor = '#d1d5db';
+                        e.currentTarget.style.background = '#e5e7eb';
+                        e.currentTarget.style.boxShadow = 'none';
+                      }
                     }
                   }
                 }}
                 style={{
                   background: formValidationState 
-                    ? (isDark ? 'rgba(167, 238, 67, 0.12)' : 'white')
-                    : (isDark ? 'rgba(75, 85, 99, 0.08)' : '#e5e7eb'),
+                    ? (isDark ? 'rgba(167, 238, 67, 0.12)' : 'rgba(167, 238, 67, 0.12)')
+                    : (isDark ? '#1f2937' : '#e5e7eb'),
                   backdropFilter: isDark ? (formValidationState ? 'blur(20px)' : 'blur(10px)') : 'none',
                   WebkitBackdropFilter: isDark ? (formValidationState ? 'blur(20px)' : 'blur(10px)') : 'none',
                   boxShadow: formValidationState 
@@ -1746,23 +1777,54 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 }
               >
                 <div className="w-5 h-5 rounded-full flex items-center justify-center">
-                  {isGeneratingPDF ? (
-                    <Loader2 className={`w-4 h-4 animate-spin transition-colors ${
-                      formValidationState 
-                        ? (isDark ? 'text-[#edff00]' : 'text-slate-600')
-                        : (isDark ? 'text-gray-500' : 'text-gray-400')
-                    }`} />
-                  ) : (
-                    <Download className={`w-4 h-4 transition-colors ${
-                      formValidationState 
-                        ? (isDark ? 'text-[#edff00]' : 'text-slate-600')
-                        : (isDark ? 'text-gray-500' : 'text-gray-400')
-                    }`} />
-                  )}
+                  <AnimatePresence mode="wait">
+                    {isGeneratingPDF ? (
+                      <motion.div
+                        key="loading"
+                        initial={{ opacity: 0, rotate: -45 }}
+                        animate={{ opacity: 1, rotate: 0 }}
+                        exit={{ opacity: 0, rotate: 45 }}
+                        transition={{ duration: 0.1 }}
+                      >
+                        <Loader2 
+                          className={`w-4 h-4 animate-spin transition-colors ${formValidationState ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
+                        />
+                      </motion.div>
+                    ) : formValidationState ? (
+                      <motion.div
+                        key="download"
+                        initial={{ opacity: 0, rotate: -45 }}
+                        animate={{ opacity: 1, rotate: 0 }}
+                        exit={{ opacity: 0, rotate: 45 }}
+                        transition={{ duration: 0.1 }}
+                      >
+                        <Download 
+                          className={`w-4 h-4 transition-colors ${formValidationState ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
+                        />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="invalid"
+                        initial={{ opacity: 0, rotate: -45 }}
+                        animate={{ opacity: 1, rotate: 0 }}
+                        exit={{ opacity: 0, rotate: 45 }}
+                        transition={{ duration: 0.1 }}
+                      >
+                        <X 
+                          className={`w-4 h-4 transition-colors ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+                        />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-                <span className={`text-sm ${
-                  formValidationState ? '' : (isDark ? 'text-gray-400' : 'text-gray-500')
-                }`}>
+                <span 
+                  className="text-sm"
+                  style={{
+                    color: formValidationState 
+                      ? (isDark ? '#edff00' : '#1a1a1a')
+                      : (isDark ? '#9ca3af' : '#6b7280')
+                  }}
+                >
                   {isGeneratingPDF ? 'Generating...' : 'Download PDF'}
                 </span>
               </button>
@@ -1774,7 +1836,17 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
       {/* Editor Toolbar */}
       {customizationStyles && updateCustomStyle && (
-        <div className="editor-toolbar flex items-center justify-between bg-secondary/30 border border-border rounded-full px-4 py-2 mb-4">
+        <div 
+          className={`editor-toolbar flex items-center justify-between rounded-full px-4 py-2 mb-4 ${
+            isDark 
+              ? 'backdrop-blur-xl border border-white/10' 
+              : 'bg-secondary/30 border border-border'
+          }`}
+          style={isDark ? {
+            background: 'var(--nav-background)',
+            boxShadow: 'var(--nav-shadow)'
+          } : {}}
+        >
           {/* Left side - Design tools */}
           <div className="flex items-center space-x-2">
             {/* Primary Color */}
@@ -2028,15 +2100,23 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         layout
         className={`${previewScale} transition-transform duration-300 flex justify-center`}
       >
-        <div 
-          id="invoice-preview"
-          className={`bg-white text-black overflow-y-auto max-h-[calc(100vh-200px)] ${templateStyles.shadow}`}
-            style={{ 
-            fontFamily: customStyles.fontFamily || '"Inter", sans-serif',
-            width: `${A4_WIDTH}px`,
-            maxWidth: '100%'
-          }}
-        >
+         <div 
+           id="invoice-preview"
+           className={`text-black overflow-y-auto max-h-[calc(100vh-200px)] ${templateStyles.shadow} ${
+             isDark 
+               ? 'backdrop-blur-xl border border-white/10' 
+               : 'bg-white'
+           }`}
+           style={{ 
+             fontFamily: customStyles.fontFamily || '"Inter", sans-serif',
+             width: `${A4_WIDTH}px`,
+             maxWidth: '100%',
+             ...(isDark ? {
+               background: 'var(--nav-background)',
+               boxShadow: 'var(--nav-shadow)'
+             } : {})
+           }}
+         >
           {renderInvoiceLayout()}
         </div>
       </motion.div>

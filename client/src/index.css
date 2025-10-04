@@ -499,6 +499,53 @@
     color: #6b7280 !important; /* Muted text color */
   }
 
+  /* Dark theme download button - clean greyed-out invalid state */
+  [data-theme="dark"] [data-download-button] button.invalid {
+    background-color: #1f2937 !important; /* Dark grey background */
+    color: #9ca3af !important; /* Muted grey text */
+    border-color: #374151 !important; /* Dark grey border */
+    box-shadow: none !important; /* No shadow for flat appearance */
+    opacity: 0.7 !important; /* Overall muted appearance */
+  }
+
+  /* Dark theme download button - force bright vibrant yellow for valid state only */
+  [data-theme="dark"] [data-download-button] button:not(.invalid) {
+    filter: none !important; /* Remove any filters that might mute colors */
+    opacity: 1 !important; /* Ensure full opacity */
+  }
+
+  [data-theme="dark"] [data-download-button] button:not(.invalid) span {
+    color: #edff00 !important; /* Use actual primary yellow text for valid state */
+    filter: none !important; /* Remove any filters */
+    opacity: 1 !important; /* Ensure full opacity */
+  }
+
+  [data-theme="dark"] [data-download-button] button:not(.invalid) svg {
+    color: #edff00 !important; /* Use actual primary yellow icon for valid state */
+    filter: none !important; /* Remove any filters */
+    opacity: 1 !important; /* Ensure full opacity */
+  }
+
+  /* Light theme download button - force dark text for valid state only */
+  [data-theme="light"] [data-download-button] button:not(.invalid) span {
+    color: #1a1a1a !important; /* Force dark text for valid state */
+  }
+
+  /* Light theme download button - force dark icon for valid state only */
+  [data-theme="light"] [data-download-button] button:not(.invalid) svg {
+    color: #1a1a1a !important; /* Force dark icon for valid state */
+  }
+
+  /* Dark theme download button - force grey X icon for invalid state */
+  [data-theme="dark"] [data-download-button] button.invalid svg {
+    color: #9ca3af !important; /* Grey X icon for invalid state */
+  }
+
+  /* Light theme download button - force grey X icon for invalid state */
+  [data-theme="light"] [data-download-button] button.invalid svg {
+    color: #6b7280 !important; /* Grey X icon for invalid state */
+  }
+
   /* Dark theme currency dropdown button - match font family button styling */
   [data-theme="dark"] [data-currency-dropdown] button {
     background-color: #374151 !important; /* Dark grey background */
