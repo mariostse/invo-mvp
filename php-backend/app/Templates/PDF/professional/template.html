@@ -549,7 +549,12 @@
                         <td class="description">{{description}}</td>
                         <td class="quantity">{{quantity}}</td>
                         <td class="rate">{{currency_symbol}}{{price}}</td>
-                        <td class="amount">{{currency_symbol}}{{total}}</td>
+                        <td class="amount">
+                            {{currency_symbol}}{{total}}
+                            {{#if tax_rate}}
+                            <div style="font-size: 10px; color: #666; margin-top: 2px;">Tax: {{tax_rate}}%</div>
+                            {{/if}}
+                        </td>
                     </tr>
                     {{/each}}
                 </tbody>

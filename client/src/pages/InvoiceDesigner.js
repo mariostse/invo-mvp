@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
 import { 
@@ -27,7 +27,9 @@ import {
   Type,
   MoreHorizontal,
   DollarSign,
-  CreditCard
+  CreditCard,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
@@ -210,12 +212,59 @@ const CalendarPicker = ({ selectedDate, onDateSelect }) => {
   );
 };
 
+// Theme Toggle Component
+const AnimatedThemeToggle = () => {
+  const { toggleTheme, isDark } = useTheme();
+
+  return (
+    <div
+      onClick={toggleTheme}
+      className="relative w-12 h-6 rounded-full cursor-pointer transition-all duration-200 hover:opacity-80"
+      style={{
+        backgroundColor: isDark ? '#6b7280' : '#9ca3af'
+      }}
+    >
+      <div
+        className="absolute top-0.5 w-5 h-5 rounded-full flex items-center justify-center"
+        style={{
+          left: isDark ? '1.625rem' : '0.125rem',
+          backgroundColor: isDark ? '#374151' : '#f9fafb',
+          transition: 'left 0.2s ease'
+        }}
+      >
+        {isDark ? (
+          <Moon className="w-3 h-3" style={{ color: '#fbbf24' }} />
+        ) : (
+          <Sun className="w-3 h-3" style={{ color: '#fbbf24' }} />
+        )}
+      </div>
+    </div>
+  );
+};
+
 const InvoiceDesignerContent = () => {
   const navigate = useNavigate();
-  const { isDark } = useTheme();
+  const location = useLocation();
+  const { isDark, toggleTheme } = useTheme();
   const { updateCurrentInvoice, updateCompanySettings, updateFormattedAddress } = useInvoice();
   const { settings: companySettings, loading: settingsLoading, isComplete: settingsComplete, formattedAddress } = useCompanySettings();
   const { getSupportedCurrencies, getCurrencySymbol, changeCurrency, selectedCurrency } = useCurrency();
+  
+  // Navigation state
+  const [activeTab, setActiveTab] = useState('');
+  
+  // Set active tab based on current path
+  useEffect(() => {
+    const currentPath = location.pathname;
+    if (currentPath === '/') {
+      setActiveTab('/');
+    }
+  }, [location.pathname]);
+
+  // Navigation items - streamlined to invoice creation only
+  const navigationTabs = [
+    // Removed Create Invoice tab as requested
+  ];
   
   // Form state
   const [formData, setFormData] = useState({
@@ -702,6 +751,15 @@ const InvoiceDesignerContent = () => {
       errors.businessZipCode = 'Business postal code is required';
     }
     
+    // Website URL validation (optional but must be valid if provided)
+    if (formData.businessWebsite && formData.businessWebsite.trim()) {
+      const website = formData.businessWebsite.trim();
+      const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
+      if (!urlPattern.test(website)) {
+        errors.businessWebsite = 'Please enter a valid website URL (e.g., https://www.example.com)';
+      }
+    }
+    
     // 2. Customer name and address validation
     if (!formData.customerName || !formData.customerName.trim()) {
       errors.customerName = 'Customer name is required';
@@ -812,6 +870,7 @@ const InvoiceDesignerContent = () => {
           amount: item.amount || 0,
           total: item.amount || 0, // Support both 'amount' and 'total' for backend compatibility
           tax_rate: item.taxRate || 0, // Include individual item tax rate
+          tax_percentage: item.taxRate || 0, // Include tax percentage for PDF templates
           tax_amount: (item.amount || 0) * ((item.taxRate || 0) / 100), // Calculate tax amount for this item
           notes: item.notes || ''
         })),
@@ -830,14 +889,14 @@ const InvoiceDesignerContent = () => {
         email: formData.businessEmail || '',
         phone: formData.businessPhone || '',
         website: formData.businessWebsite || '',
-        address_line1: formData.businessAddress || '',
-        address_line2: '', // Not in form yet
+        address: formData.businessAddress || '', // Changed from address_line1 to address
         city: formData.businessCity || '',
         state: formData.businessState || '',
-        postal_code: formData.businessZipCode || '',
+        zip_code: formData.businessZipCode || '', // Changed from postal_code to zip_code
         country: formData.businessCountry || '',
         currency: formData.currency || 'USD',
-        logo_url: uploadedLogo || companySettings?.logo || null
+        logo_url: uploadedLogo || companySettings?.logo || null,
+        tax_id: formData.businessTaxId || ''
       };
 
       // Prepare customization data
@@ -846,13 +905,13 @@ const InvoiceDesignerContent = () => {
         font_family: customStyles.fontFamily ? `${customStyles.fontFamily}, sans-serif` : 'Arial, sans-serif',
         header_background_color: customStyles.headerBackgroundColor || '#edff00',
         show_logo: customStyles.showLogo !== false,
-        show_tax_number: customStyles.showTaxNumber || false,
-        show_payment_terms: customStyles.showPaymentTerms || false,
+        show_tax_number: customStyles.showTaxNumber !== false,
+        show_payment_terms: customStyles.showPaymentTerms !== false,
         show_notes: customStyles.showNotes !== false,
         show_item_codes: customStyles.showItemCodes || false,
-        show_company_address: customStyles.showCompanyAddress !== false,
+        show_company_address: true, // Always show company address
         show_website: customStyles.showWebsite !== false,
-        show_contact_info: customStyles.showContactInfo !== false
+        show_contact_info: true // Always show contact info
       };
 
       // Debug font family
@@ -1115,29 +1174,36 @@ const InvoiceDesignerContent = () => {
 
   // Helper function to format business address from form data
   const getFormattedBusinessAddress = () => {
-    const firstLineParts = [
-      formData.businessAddress,
-      formData.businessCity
-    ].filter(Boolean);
+    const lines = [];
     
-    const secondLineParts = [
-      formData.businessState,
-      formData.businessZipCode,
-      formData.businessCountry
-    ].filter(Boolean);
-    
-    const firstLine = firstLineParts.join(', ');
-    const secondLine = secondLineParts.join(', ');
-    
-    if (firstLine && secondLine) {
-      return `${firstLine}\n${secondLine}`;
-    } else if (firstLine) {
-      return firstLine;
-    } else if (secondLine) {
-      return secondLine;
+    // First line: Address, State
+    const firstLineParts = [];
+    if (formData.businessAddress?.trim()) {
+      firstLineParts.push(formData.businessAddress.trim());
+    }
+    if (formData.businessState?.trim()) {
+      firstLineParts.push(formData.businessState.trim());
+    }
+    if (firstLineParts.length > 0) {
+      lines.push(firstLineParts.join(', '));
     }
     
-    return '';
+    // Second line: City, Country, Postcode
+    const secondLineParts = [];
+    if (formData.businessCity?.trim()) {
+      secondLineParts.push(formData.businessCity.trim());
+    }
+    if (formData.businessCountry?.trim()) {
+      secondLineParts.push(formData.businessCountry.trim());
+    }
+    if (formData.businessZipCode?.trim()) {
+      secondLineParts.push(formData.businessZipCode.trim());
+    }
+    if (secondLineParts.length > 0) {
+      lines.push(secondLineParts.join(', '));
+    }
+    
+    return lines.join('\n');
   };
 
   // Convert form data to Invoice format for live preview
@@ -1182,7 +1248,8 @@ const InvoiceDesignerContent = () => {
         quantity: item.quantity,
         rate: item.rate,
         amount: item.amount,
-        notes: item.notes || ''
+        notes: item.notes || '',
+        taxRate: item.taxRate || 0
       })),
       totals: {
         subtotal: totals.subtotal,
@@ -1499,23 +1566,115 @@ const InvoiceDesignerContent = () => {
                 <ThemeToggle />
               </div>
               
-              {/* View Mode Toggle - Desktop only */}
-                <button
-                onClick={() => setShowPreview(!showPreview)}
-                className={`hidden md:flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
-                  style={{ outline: 'none', boxShadow: 'none' }}
-                title={showPreview ? "Hide Preview" : "Show Preview"}
-                data-preview-toggle
-              >
-                <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-                  {showPreview ? (
-                    <EyeOff className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                  ) : (
-                    <Eye className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
-                  )}
+              {/* Desktop Navigation Bar */}
+              <div className="hidden md:block">
+                <div className="flex items-center space-x-4">
+                  {/* Main Navigation Bar */}
+                  <motion.div 
+                    className="px-0.5 py-1.5 border border-white/10"
+                    style={{
+                      borderRadius: '9999px',
+                      height: '56px',
+                      minHeight: '56px'
+                    }}
+                  >
+                    <div className="flex items-center space-x-0.5" style={{ height: '100%', alignItems: 'center', paddingRight: '8px' }}>
+                      {/* Logo */}
+                      <div className="flex items-center px-2 py-1.5">
+                        <motion.div 
+                          className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer relative"
+                          style={{
+                            background: 'rgba(167, 238, 67, 0.15)',
+                            border: '1px solid rgba(167, 238, 67, 0.3)'
+                          }}
+                          onClick={() => navigate('/dashboard')}
+                        >
+                          <span 
+                            className="font-medium text-xs"
+                            style={{ 
+                              color: 'var(--primary)'
+                            }}
+                          >
+                            invo
+                          </span>
+                        </motion.div>
+                      </div>
+
+                      {/* Divider */}
+                      <div className="h-6 w-px bg-white/20"></div>
+
+                      {/* Navigation Tabs */}
+                      <div className="flex space-x-1 p-1" style={{ height: '40px', alignItems: 'center' }}>
+                        {navigationTabs.map((tab) => (
+                          <div key={tab.path} className="relative">
+                            <motion.button
+                              onClick={() => navigate(tab.path)}
+                              className={`group flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border ${
+                                activeTab === tab.path
+                                  ? 'border-primary/50 text-primary'
+                                  : 'border-transparent nav-text hover:border-white/30'
+                              }`}
+                              style={{
+                                background: activeTab === tab.path ? 'rgba(167, 238, 67, 0.12)' : 'transparent',
+                                backdropFilter: activeTab === tab.path ? 'blur(20px)' : 'none',
+                                WebkitBackdropFilter: activeTab === tab.path ? 'blur(20px)' : 'none',
+                                boxShadow: activeTab === tab.path 
+                                  ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' 
+                                  : 'none',
+                                height: '36px',
+                                minWidth: 'fit-content',
+                                flexShrink: 0,
+                                whiteSpace: 'nowrap'
+                              }}
+                            >
+                              <tab.icon 
+                                size={16} 
+                                className={activeTab === tab.path ? 'text-primary' : 'nav-text'} 
+                              />
+                              <span className="hidden lg:block" style={{ 
+                                textShadow: 'none',
+                                WebkitTextStroke: 'none',
+                                textStroke: 'none',
+                                whiteSpace: 'nowrap'
+                              }}>{tab.label}</span>
+                            </motion.button>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Theme Toggle - Animated Switch */}
+                      <div className="relative mr-8">
+                        <AnimatedThemeToggle />
+                      </div>
+
+                      {/* Hide/Show Preview Button */}
+                      <div className="relative">
+                        <button
+                          onClick={() => setShowPreview(!showPreview)}
+                          className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30"
+                          style={{
+                            background: 'transparent',
+                            height: '36px',
+                            minWidth: 'fit-content',
+                            flexShrink: 0,
+                            whiteSpace: 'nowrap'
+                          }}
+                          title={showPreview ? "Hide Preview" : "Show Preview"}
+                        >
+                          <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+                            {showPreview ? (
+                              <EyeOff className="w-3 h-3 nav-text" />
+                            ) : (
+                              <Eye className="w-3 h-3 nav-text" />
+                            )}
+                          </div>
+                          <span className="hidden lg:block nav-text">{showPreview ? "Hide" : "Show"}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
               </div>
-                <span className="text-sm">{showPreview ? "Hide" : "Show"}</span>
-              </button>
 
             </div>
           </div>
@@ -2206,7 +2365,7 @@ const InvoiceDesignerContent = () => {
                          <FileText className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
                        </div>
                        <span className="text-sm">{selectedJobCategory}</span>
-                       <ChevronDown className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
+                       <ChevronDown className={`w-4 h-4 transition-colors transition-transform duration-300 ease-out ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showJobCategoryDropdown ? 'rotate-180' : ''}`} />
                      </button>
                      
                      <AnimatePresence>

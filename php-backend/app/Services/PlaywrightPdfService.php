@@ -186,7 +186,7 @@ class PlaywrightPdfService
         $fontFamily = $customization['font_family'] ?? 'Inter, sans-serif';
 
         // Format addresses
-        $companyAddress = $this->formatAddress([
+        $companyAddress = $this->formatAddressTwoLine([
             $companyData['address'] ?? '',
             $companyData['city'] ?? '',
             $companyData['state'] ?? '',
@@ -194,7 +194,7 @@ class PlaywrightPdfService
             $companyData['country'] ?? ''
         ]);
 
-        $customerAddress = $this->formatAddress([
+        $customerAddress = $this->formatAddressTwoLine([
             $invoiceData['customer_address'] ?? '',
             $invoiceData['customer_city'] ?? '',
             $invoiceData['customer_state'] ?? '',
@@ -245,7 +245,9 @@ class PlaywrightPdfService
         Log::info('Playwright Modern template logo processing', [
             'original_logo_url' => $companyData['logo_url'] ?? null,
             'processed_logo_url' => $logoUrl,
-            'show_logo' => $showLogo
+            'show_logo' => $showLogo,
+            'company_data' => $companyData,
+            'customization' => $customization
         ]);
         
         return '<!DOCTYPE html>
@@ -304,7 +306,24 @@ class PlaywrightPdfService
                     <h1 class="text-xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                     </h1>
-                    ' . ($companyAddress ? '<div class="text-sm" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . $companyAddress . '</div>' : '') . '
+                    ' . ($companyAddress ? '<div class="text-sm mb-2" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">' . $companyAddress . '</div>' : '') . '
+                    ' . ($companyData['email'] ? '<div class="text-sm mb-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
+                        <svg style="width: 12px; height: 12px; display: inline-block; margin-right: 4px; vertical-align: middle;" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                        </svg>' . htmlspecialchars($companyData['email']) . '
+                    </div>' : '') . '
+                    ' . ($companyData['phone'] ? '<div class="text-sm mb-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
+                        <svg style="width: 12px; height: 12px; display: inline-block; margin-right: 4px; vertical-align: middle;" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
+                        </svg>' . htmlspecialchars($companyData['phone']) . '
+                    </div>' : '') . '
+                    ' . (($customization['show_website'] ?? true) && $companyData['website'] ? '<div class="text-sm mb-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">
+                        <svg style="width: 12px; height: 12px; display: inline-block; margin-right: 4px; vertical-align: middle;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16 8 8 0 000-16zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.56-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.56.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z"></path>
+                        </svg>' . htmlspecialchars($companyData['website']) . '
+                    </div>' : '') . '
+                    ' . (($customization['show_tax_number'] ?? true) && $companyData['tax_id'] ? '<div class="text-sm mb-1" style="color: ' . $getTextColorForBackground($headerBgColor, true) . '; font-family: ' . $fontFamily . ';">Tax ID: ' . htmlspecialchars($companyData['tax_id']) . '</div>' : '') . '
                 </div>
                 
                 <!-- Right: Invoice Info -->
@@ -329,6 +348,8 @@ class PlaywrightPdfService
                     <div class="text-sm" style="color: #374151; font-family: ' . $fontFamily . ';">
                         <div class="font-medium">' . htmlspecialchars($invoiceData['customer_name'] ?? '') . '</div>
                         ' . ($customerAddress ? '<div class="mt-1">' . $customerAddress . '</div>' : '') . '
+                        ' . ($invoiceData['customer_email'] ? '<div class="mt-1">' . htmlspecialchars($invoiceData['customer_email']) . '</div>' : '') . '
+                        ' . ($invoiceData['customer_phone'] ? '<div class="mt-1">' . htmlspecialchars($invoiceData['customer_phone']) . '</div>' : '') . '
                     </div>
                 </div>
                 
@@ -355,13 +376,16 @@ class PlaywrightPdfService
                     <tbody>
                         ' . implode('', array_map(function($item) use ($fontFamily, $formatCurrency) {
                             return '<tr class="border-b border-gray-100">
-                                <td class="py-3 px-2" style="font-family: ' . $fontFamily . ';">
+                                <td class="py-2 px-2" style="font-family: ' . $fontFamily . ';">
                                     <div class="font-medium text-gray-900">' . htmlspecialchars($item['description'] ?? '') . '</div>
                                     ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1" style="white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%;">' . htmlspecialchars($this->formatNotesWithLineBreaks($item['notes'])) . '</div>' : '') . '
                                 </td>
                                 <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
                                 <td class="py-2 px-2 text-right text-gray-700 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
-                                <td class="py-2 px-2 text-right font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                                <td class="py-2 px-2 text-right font-semibold text-gray-900 text-base" style="font-family: ' . $fontFamily . ';">
+                                    ' . $formatCurrency($item['amount'] ?? 0) . '
+                                    ' . (($item['tax_rate'] ?? 0) > 0 ? '<div style="font-size: 10px; color: #666; margin-top: 2px;">Tax: ' . htmlspecialchars($item['tax_rate']) . '%</div>' : '') . '
+                                </td>
                             </tr>';
                         }, $invoiceData['items'] ?? [])) . '
                     </tbody>
@@ -617,6 +641,50 @@ class PlaywrightPdfService
     }
 
     /**
+     * Format address array into a readable string with specific two-line formatting
+     * Format: "Address, State" on first line, "City, Country, Postcode" on second line
+     */
+    private function formatAddressTwoLine(array $addressParts): string
+    {
+        $address = trim($addressParts[0] ?? '');
+        $city = trim($addressParts[1] ?? '');
+        $state = trim($addressParts[2] ?? '');
+        $zipCode = trim($addressParts[3] ?? '');
+        $country = trim($addressParts[4] ?? '');
+        
+        $lines = [];
+        
+        // First line: Address, State
+        $firstLineParts = [];
+        if (!empty($address)) {
+            $firstLineParts[] = $address;
+        }
+        if (!empty($state)) {
+            $firstLineParts[] = $state;
+        }
+        if (!empty($firstLineParts)) {
+            $lines[] = implode(', ', $firstLineParts);
+        }
+        
+        // Second line: City, Country, Postcode
+        $secondLineParts = [];
+        if (!empty($city)) {
+            $secondLineParts[] = $city;
+        }
+        if (!empty($country)) {
+            $secondLineParts[] = $country;
+        }
+        if (!empty($zipCode)) {
+            $secondLineParts[] = $zipCode;
+        }
+        if (!empty($secondLineParts)) {
+            $lines[] = implode(', ', $secondLineParts);
+        }
+        
+        return implode('<br>', $lines);
+    }
+
+    /**
      * Format address array into a readable string
      */
     private function formatAddress(array $addressParts): string
@@ -701,7 +769,9 @@ class PlaywrightPdfService
         Log::info('Playwright Clean template logo processing', [
             'original_logo_url' => $companyData['logo_url'] ?? null,
             'processed_logo_url' => $logoUrl,
-            'show_logo' => $showLogo
+            'show_logo' => $showLogo,
+            'company_data' => $companyData,
+            'customization' => $customization
         ]);
         
         return '<!DOCTYPE html>
@@ -753,26 +823,28 @@ class PlaywrightPdfService
                             ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                         </div>
                         ' . ($companyAddress ? '<div class="mt-1" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">' . $companyAddress . '</div>' : '') . '
+                        ' . (($customization['show_tax_number'] ?? true) && $companyData['tax_id'] ? '<div class="mt-1" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">Tax ID: ' . htmlspecialchars($companyData['tax_id']) . '</div>' : '') . '
                     </div>
                 </div>
 
                 <!-- Right: Contact Info -->
                 <div class="text-right text-sm space-y-1" style="font-family: ' . $fontFamily . '; color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">
                     ' . ($companyData['email'] ? '<div class="flex items-center justify-end space-x-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
                         </svg>
                         <span>' . htmlspecialchars($companyData['email']) . '</span>
                     </div>' : '') . '
                     ' . ($companyData['phone'] ? '<div class="flex items-center justify-end space-x-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                        <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
                         </svg>
                         <span>' . htmlspecialchars($companyData['phone']) . '</span>
                     </div>' : '') . '
                     ' . ($companyData['website'] ? '<div class="flex items-center justify-end space-x-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                        <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16 8 8 0 000-16zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.56-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.56.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z"></path>
                         </svg>
                         <span>' . htmlspecialchars($companyData['website']) . '</span>
                     </div>' : '') . '
@@ -793,14 +865,15 @@ class PlaywrightPdfService
                         <div class="font-semibold text-xl mb-3">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
                         ' . ($customerAddress ? '<div class="text-sm text-gray-600 space-y-1 mb-3">' . $customerAddress . '</div>' : '') . '
                         ' . ($invoiceData['customer_email'] ? '<div class="flex items-center space-x-2 mt-2 text-sm text-gray-600">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
                             </svg>
                             <span>' . htmlspecialchars($invoiceData['customer_email']) . '</span>
                         </div>' : '') . '
                         ' . ($invoiceData['customer_phone'] ? '<div class="flex items-center space-x-2 mt-1 text-sm text-gray-600">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                            <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
                             </svg>
                             <span>' . htmlspecialchars($invoiceData['customer_phone']) . '</span>
                         </div>' : '') . '
@@ -851,15 +924,18 @@ class PlaywrightPdfService
                     <tbody>
                         ' . implode('', array_map(function($item) use ($fontFamily, $formatCurrency) {
                             return '<tr class="border-b border-gray-100">
-                                <td class="py-4">
+                                <td class="py-3">
                                     <div class="font-medium text-lg text-gray-900" style="font-family: ' . $fontFamily . ';">
                                         ' . htmlspecialchars($item['description'] ?? 'No description') . '
                                     </div>
                                     ' . (!empty($item['notes']) ? '<div class="text-sm text-gray-500 mt-1 italic" style="font-family: ' . $fontFamily . '; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word; max-width: 100%;">' . htmlspecialchars($this->formatNotesWithLineBreaks($item['notes'])) . '</div>' : '') . '
                                 </td>
-                                <td class="py-4 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
-                                <td class="py-4 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
-                                <td class="py-4 text-right font-semibold text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['amount'] ?? 0) . '</td>
+                                <td class="py-3 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . htmlspecialchars($item['quantity'] ?? 1) . '</td>
+                                <td class="py-3 text-center text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">' . $formatCurrency($item['rate'] ?? 0) . '</td>
+                                <td class="py-3 text-right font-semibold text-gray-900 text-lg" style="font-family: ' . $fontFamily . ';">
+                                    ' . $formatCurrency($item['amount'] ?? 0) . '
+                                    ' . (($item['tax_rate'] ?? 0) > 0 ? '<div style="font-size: 10px; color: #666; margin-top: 2px;">Tax: ' . htmlspecialchars($item['tax_rate']) . '%</div>' : '') . '
+                                </td>
                             </tr>';
                         }, $invoiceData['items'] ?? [])) . '
                     </tbody>

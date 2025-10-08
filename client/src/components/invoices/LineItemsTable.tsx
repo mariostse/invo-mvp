@@ -99,7 +99,7 @@ export const LineItemsTable: React.FC<LineItemsTableProps> = ({
       quantity: (item.quantity || 0) > 0,
       unitPrice: (item.unitPrice || 0) >= 0,
       discount: (item.discountPercentage || 0) >= 0 && (item.discountPercentage || 0) <= 100,
-      tax: (item.taxPercentage || 0) >= 0 && (item.taxPercentage || 0) <= 100
+      tax: !item.taxPercentage || (item.taxPercentage >= 0 && item.taxPercentage <= 100)
     };
 
     setValidationErrors(prev => {

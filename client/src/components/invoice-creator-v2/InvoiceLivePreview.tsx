@@ -25,6 +25,47 @@ import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
 import ColorPicker from '../ColorPicker';
 
+// Helper function to format addresses in two-line format
+// Format: "Address, State" on first line, "City, Country, Postcode" on second line
+const formatAddressTwoLine = (address: {
+  street?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+}): string => {
+  const lines: string[] = [];
+  
+  // First line: Address, State
+  const firstLineParts = [];
+  if (address.street?.trim()) {
+    firstLineParts.push(address.street.trim());
+  }
+  if (address.state?.trim()) {
+    firstLineParts.push(address.state.trim());
+  }
+  if (firstLineParts.length > 0) {
+    lines.push(firstLineParts.join(', '));
+  }
+  
+  // Second line: City, Country, Postcode
+  const secondLineParts = [];
+  if (address.city?.trim()) {
+    secondLineParts.push(address.city.trim());
+  }
+  if (address.country?.trim()) {
+    secondLineParts.push(address.country.trim());
+  }
+  if (address.zipCode?.trim()) {
+    secondLineParts.push(address.zipCode.trim());
+  }
+  if (secondLineParts.length > 0) {
+    lines.push(secondLineParts.join(', '));
+  }
+  
+  return lines.join('\n');
+};
+
 // Helper function to format notes with smart line breaks
 const formatNotesWithLineBreaks = (notes: string): string => {
   const maxCharsPerLine = 120;
@@ -55,6 +96,34 @@ const formatNotesWithLineBreaks = (notes: string): string => {
   }
   
   return lines.join('\n');
+};
+
+// Helper function to validate and format URLs
+const formatWebsiteUrl = (url: string): string => {
+  if (!url) return '';
+  
+  // Remove any whitespace
+  url = url.trim();
+  
+  // If it doesn't start with http:// or https://, add https://
+  if (!url.match(/^https?:\/\//i)) {
+    url = 'https://' + url;
+  }
+  
+  return url;
+};
+
+// Helper function to validate if URL is properly formatted
+const isValidUrl = (url: string): boolean => {
+  if (!url) return false;
+  
+  try {
+    const formattedUrl = formatWebsiteUrl(url);
+    new URL(formattedUrl);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 interface InvoiceLivePreviewProps {
@@ -203,17 +272,32 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   // Update button styling when theme changes
   useEffect(() => {
     const button = document.querySelector('[data-download-button] button');
-    if (button && !formValidationState) {
-      // Reset to default invalid state styling
-      if (isDark) {
-        (button as HTMLElement).style.background = '#1f2937';
-        (button as HTMLElement).style.borderColor = '#374151';
-        (button as HTMLElement).style.boxShadow = 'none';
-        (button as HTMLElement).style.opacity = '0.7';
+    if (button) {
+      if (!formValidationState) {
+        // Reset to default invalid state styling
+        if (isDark) {
+          (button as HTMLElement).style.background = '#1f2937';
+          (button as HTMLElement).style.borderColor = '#374151';
+          (button as HTMLElement).style.boxShadow = 'none';
+          (button as HTMLElement).style.opacity = '0.7';
+        } else {
+          (button as HTMLElement).style.background = '#f3f4f6';
+          (button as HTMLElement).style.borderColor = '#d1d5db';
+          (button as HTMLElement).style.boxShadow = 'none';
+        }
       } else {
-        (button as HTMLElement).style.background = '#e5e7eb';
-        (button as HTMLElement).style.borderColor = '#d1d5db';
-        (button as HTMLElement).style.boxShadow = 'none';
+        // Set valid state styling
+        if (isDark) {
+          (button as HTMLElement).style.background = 'rgba(167, 238, 67, 0.12)';
+          (button as HTMLElement).style.borderColor = 'rgba(237, 255, 0, 0.5)';
+          (button as HTMLElement).style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+          (button as HTMLElement).style.opacity = '1';
+        } else {
+          (button as HTMLElement).style.background = '#ffffff';
+          (button as HTMLElement).style.borderColor = 'rgba(237, 255, 0, 0.5)';
+          (button as HTMLElement).style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)';
+          (button as HTMLElement).style.opacity = '1';
+        }
       }
     }
   }, [isDark, formValidationState]);
@@ -542,7 +626,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                 fontFamily: customStyles.fontFamily
               }}>
-                <Phone className="w-2.5 h-2.5 inline mr-1" />
+                <svg style={{width: '12px', height: '12px', display: 'inline-block', marginRight: '4px', verticalAlign: 'middle'}} fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
+                </svg>
                 {companySettings.phone}
               </div>
             )}
@@ -551,7 +637,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                 fontFamily: customStyles.fontFamily
               }}>
-                <Mail className="w-2.5 h-2.5 inline mr-1" />
+                <svg style={{width: '12px', height: '12px', display: 'inline-block', marginRight: '4px', verticalAlign: 'middle'}} fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                  <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                </svg>
                 {companySettings.email}
               </div>
             )}
@@ -560,8 +649,32 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
                 fontFamily: customStyles.fontFamily
               }}>
-                <Globe className="w-2.5 h-2.5 inline mr-1" />
-                {companySettings.website}
+                <svg style={{width: '12px', height: '12px', display: 'inline-block', marginRight: '4px', verticalAlign: 'middle'}} fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16 8 8 0 000-16zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.56-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.56.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z"></path>
+                </svg>
+                {isValidUrl(companySettings.website) ? (
+                  <a 
+                    href={formatWebsiteUrl(companySettings.website)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                    style={{ 
+                      color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true)
+                    }}
+                  >
+                    {companySettings.website}
+                  </a>
+                ) : (
+                  <span>{companySettings.website}</span>
+                )}
+              </div>
+            )}
+            {companySettings.taxId && customization?.showTaxNumber !== false && (
+              <div className={`text-sm mt-1`} style={{ 
+                color: getTextColorForBackground(customization?.headerBackgroundColor || '#f3f4f6', true),
+                fontFamily: customStyles.fontFamily
+              }}>
+                <span className="font-medium">Tax ID:</span> {companySettings.taxId}
               </div>
             )}
           </div>
@@ -594,11 +707,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div className="font-semibold text-xl mb-2">{invoice.client?.name || 'No client name'}</div>
               {invoice.client?.email && <div className="text-sm text-gray-600 mb-2">{invoice.client.email}</div>}
               {invoice.client?.address && (
-                <div className="text-sm text-gray-600">
-                  {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
-                  {invoice.client.address.city && (
-                    <div>{invoice.client.address.city}, {invoice.client.address.state} {invoice.client.address.zipCode}</div>
-                  )}
+                <div className="text-sm text-gray-600 whitespace-pre-line">
+                  {formatAddressTwoLine(invoice.client.address)}
                 </div>
               )}
             </div>
@@ -650,7 +760,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   </td>
                   <td className="py-3 text-right text-gray-700 text-lg">{item.quantity}</td>
                   <td className="py-3 text-right text-gray-700 text-lg">{formatCurrency(item.rate)}</td>
-                  <td className="py-3 text-right font-medium text-gray-900 text-base">{formatCurrency(item.amount)}</td>
+                  <td className="py-3 text-right font-medium text-gray-900 text-base">
+                    {formatCurrency(item.amount)}
+                    {item.taxRate && item.taxRate > 0 && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        Tax: {item.taxRate}%
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -682,7 +799,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         </div>
 
         {/* Notes */}
-        {invoice.notes && (
+        {invoice.notes && customization?.showNotes !== false && (
           <div className="mt-4">
             <h3 className="text-lg font-bold text-gray-900 mb-3" style={{ fontFamily: customStyles.fontFamily }}>Notes</h3>
             <div className="bg-gray-50 p-4 rounded-lg text-gray-700" style={{ fontFamily: customStyles.fontFamily }}>
@@ -812,11 +929,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               <div className="font-semibold text-lg" style={{ fontFamily: customStyles.fontFamily }}>{invoice.client?.name || 'No client name'}</div>
               {invoice.client?.email && <div className="text-sm" style={{ fontFamily: customStyles.fontFamily }}>{invoice.client.email}</div>}
               {invoice.client?.address && (
-                <div className="mt-2 text-sm" style={{ fontFamily: customStyles.fontFamily }}>
-                  {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
-                  {invoice.client.address.city && (
-                    <div>{invoice.client.address.city}, {invoice.client.address.state} {invoice.client.address.zipCode}</div>
-                  )}
+                <div className="mt-2 text-sm whitespace-pre-line" style={{ fontFamily: customStyles.fontFamily }}>
+                  {formatAddressTwoLine(invoice.client.address)}
                 </div>
               )}
             </div>
@@ -869,7 +983,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   </td>
                   <td className="py-4 px-4 text-center text-gray-700 text-base">{item.quantity}</td>
                   <td className="py-4 px-4 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
-                  <td className="py-4 px-4 text-right font-medium text-gray-900 text-sm">{formatCurrency(item.amount)}</td>
+                  <td className="py-4 px-4 text-right font-medium text-gray-900 text-sm">
+                    {formatCurrency(item.amount)}
+                    {item.taxRate && item.taxRate > 0 && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        Tax: {item.taxRate}%
+                      </div>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -1088,15 +1209,11 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             {invoice.client?.address && (
               <div className="flex items-start space-x-2 text-gray-600 text-xs mt-1">
                 <MapPin className="w-3 h-3 mt-0.5" />
-                        <div className="whitespace-pre-line">
-                          {[
-                            invoice.client.address.street,
-                            [invoice.client.address.city, invoice.client.address.state, invoice.client.address.zipCode].filter(Boolean).join(', '),
-                            invoice.client.address.country
-                          ].filter(Boolean).join('\n')}
-                        </div>
-                      </div>
-                )}
+                <div className="whitespace-pre-line">
+                  {formatAddressTwoLine(invoice.client.address)}
+                </div>
+              </div>
+            )}
               </div>
 
           {/* Invoice Dates Content */}
@@ -1183,7 +1300,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       </td>
                   <td className="py-2 px-2 text-right text-gray-700 text-base">{item.quantity}</td>
                   <td className="py-2 px-2 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
-                  <td className="py-2 px-2 text-right font-semibold text-gray-900 text-base">{formatCurrency(item.amount)}</td>
+                  <td className="py-2 px-2 text-right font-semibold text-gray-900 text-base">
+                    {formatCurrency(item.amount)}
+                    {item.taxRate && item.taxRate > 0 && (
+                      <div className="text-xs text-gray-500 mt-1">
+                        Tax: {item.taxRate}%
+                      </div>
+                    )}
+                  </td>
                     </motion.tr>
                   ))}
                 </tbody>
@@ -1280,20 +1404,44 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           }}>
             {companySettings.email && (
               <div className="flex items-center justify-end space-x-2">
-                <Mail className="w-3 h-3" />
+                <svg style={{width: '14px', height: '14px'}} fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                  <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                </svg>
                 <span>{companySettings.email}</span>
               </div>
             )}
             {companySettings.phone && (
               <div className="flex items-center justify-end space-x-2">
-                <Phone className="w-3 h-3" />
+                <svg style={{width: '14px', height: '14px'}} fill="currentColor" viewBox="0 0 20 20">
+                  <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
+                </svg>
                 <span>{companySettings.phone}</span>
               </div>
             )}
             {companySettings.website && customization?.showWebsite !== false && (
               <div className="flex items-center justify-end space-x-2">
-                <Globe className="w-3 h-3" />
-                <span>{companySettings.website}</span>
+                <svg style={{width: '14px', height: '14px'}} fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M4.083 9h1.946c.089-1.546.383-2.97.837-4.118A6.004 6.004 0 004.083 9zM10 2a8 8 0 100 16 8 8 0 000-16zm0 2c-.076 0-.232.032-.465.262-.238.234-.497.623-.737 1.182-.389.907-.673 2.142-.766 3.556h3.936c-.093-1.414-.377-2.649-.766-3.556-.24-.56-.5-.948-.737-1.182C10.232 4.032 10.076 4 10 4zm3.971 5c-.089-1.546-.383-2.97-.837-4.118A6.004 6.004 0 0115.917 9h-1.946zm-2.003 2H8.032c.093 1.414.377 2.649.766 3.556.24.56.5.948.737 1.182.233.23.389.262.465.262.076 0 .232-.032.465-.262.238-.234.498-.623.737-1.182.389-.907.673-2.142.766-3.556zm1.166 4.118c.454-1.147.748-2.572.837-4.118h1.946a6.004 6.004 0 01-2.783 4.118zm-6.268 0C6.412 13.97 6.118 12.546 6.03 11H4.083a6.004 6.004 0 002.783 4.118z"></path>
+                </svg>
+                {isValidUrl(companySettings.website) ? (
+                  <a 
+                    href={formatWebsiteUrl(companySettings.website)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:underline"
+                  >
+                    {companySettings.website}
+                  </a>
+                ) : (
+                  <span>{companySettings.website}</span>
+                )}
+              </div>
+            )}
+            {companySettings.taxId && customization?.showTaxNumber !== false && (
+              <div className="flex items-center justify-end space-x-2">
+                <span className="text-sm font-medium">Tax ID:</span>
+                <span>{companySettings.taxId}</span>
               </div>
             )}
           </div>
@@ -1313,27 +1461,24 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
             <div className="text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>
               <div className="font-semibold text-xl mb-3">{invoice.client?.name || 'No client name'}</div>
               {invoice.client?.address && (
-                <div className="text-sm text-gray-600 space-y-1 mb-3">
-                  {invoice.client.address.street && <div>{invoice.client.address.street}</div>}
-                  {invoice.client.address.city && (
-                    <div>
-                      {invoice.client.address.city}
-                      {invoice.client.address.state && `, ${invoice.client.address.state}`}
-                      {invoice.client.address.zipCode && ` ${invoice.client.address.zipCode}`}
-                  </div>
-                  )}
-                  {invoice.client.address.country && <div>{invoice.client.address.country}</div>}
+                <div className="text-sm text-gray-600 space-y-1 mb-3 whitespace-pre-line">
+                  {formatAddressTwoLine(invoice.client.address)}
                 </div>
               )}
               {invoice.client?.email && (
                 <div className="flex items-center space-x-2 mt-2 text-sm text-gray-600">
-                  <Mail className="w-3 h-3" />
+                  <svg style={{width: '14px', height: '14px'}} fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                  </svg>
                   <span>{invoice.client.email}</span>
                 </div>
               )}
               {invoice.client?.phone && (
                 <div className="flex items-center space-x-2 mt-1 text-sm text-gray-600">
-                  <Phone className="w-3 h-3" />
+                  <svg style={{width: '14px', height: '14px'}} fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path>
+                  </svg>
                   <span>{invoice.client.phone}</span>
                 </div>
               )}
@@ -1408,6 +1553,11 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   </td>
                   <td className="py-4 text-right font-semibold text-gray-900 text-lg" style={{ fontFamily: customStyles.fontFamily }}>
                     {formatCurrency(item.amount)}
+                    {item.taxRate && item.taxRate > 0 && (
+                      <div className="text-xs text-gray-500 mt-1" style={{ fontFamily: customStyles.fontFamily }}>
+                        Tax: {item.taxRate}%
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -1438,7 +1588,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
         </div>
 
         {/* Notes */}
-        {invoice.notes && (
+        {invoice.notes && customization?.showNotes !== false && (
           <div className="mt-4">
             <h3 className="text-sm font-semibold text-gray-700 mb-2" style={{ fontFamily: customStyles.fontFamily }}>Notes</h3>
             <div className="text-sm text-gray-600" style={{ fontFamily: customStyles.fontFamily }}>
@@ -1685,7 +1835,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 disabled={isGeneratingPDF}
                 className={`flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border group focus:outline-none focus:ring-0 ${
                   formValidationState
-                    ? 'border-primary/50 text-primary'
+                    ? (isDark ? 'border-primary/50 text-primary' : 'border-primary/50')
                     : isDark
                       ? 'border-gray-600/30 text-gray-400 invalid'
                       : 'border-gray-300 text-gray-500 invalid'
@@ -1699,7 +1849,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                         e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
                       } else {
                         e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
-                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.2)';
+                        e.currentTarget.style.background = '#edff00';
+                        e.currentTarget.style.color = '#1a1a1a';
                         e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
                       }
                     } else {
@@ -1710,7 +1861,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                         e.currentTarget.style.opacity = '0.8';
                       } else {
                         e.currentTarget.style.borderColor = '#d1d5db';
-                        e.currentTarget.style.background = '#e5e7eb';
+                        e.currentTarget.style.background = '#f3f4f6';
                         e.currentTarget.style.boxShadow = 'none';
                       }
                     }
@@ -1725,7 +1876,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                         e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
                       } else {
                         e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
-                        e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
+                        e.currentTarget.style.background = '#ffffff';
+                        e.currentTarget.style.color = '#1a1a1a';
                         e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
                       }
                     } else {
@@ -1736,7 +1888,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                         e.currentTarget.style.opacity = '0.7';
                       } else {
                         e.currentTarget.style.borderColor = '#d1d5db';
-                        e.currentTarget.style.background = '#e5e7eb';
+                        e.currentTarget.style.background = '#f3f4f6';
                         e.currentTarget.style.boxShadow = 'none';
                       }
                     }
@@ -1744,8 +1896,11 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 }}
                 style={{
                   background: formValidationState 
-                    ? (isDark ? 'rgba(167, 238, 67, 0.12)' : 'rgba(167, 238, 67, 0.12)')
-                    : (isDark ? '#1f2937' : '#e5e7eb'),
+                    ? (isDark ? 'rgba(167, 238, 67, 0.12)' : '#ffffff')
+                    : (isDark ? '#1f2937' : '#f3f4f6'),
+                  color: formValidationState 
+                    ? (isDark ? '#edff00' : '#1a1a1a')
+                    : (isDark ? '#9ca3af' : '#6b7280'),
                   backdropFilter: isDark ? (formValidationState ? 'blur(20px)' : 'blur(10px)') : 'none',
                   WebkitBackdropFilter: isDark ? (formValidationState ? 'blur(20px)' : 'blur(10px)') : 'none',
                   boxShadow: formValidationState 
@@ -1858,7 +2013,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     <span className="text-sm font-bold text-primary">{getCurrencySymbol(currency)}</span>
                   </div>
                   <span className="text-sm">{currency}</span>
-                  <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showCurrencyDropdown ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-4 h-4 transition-colors transition-transform duration-300 ease-out ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showCurrencyDropdown ? 'rotate-180' : ''}`} />
                 </button>
                 
                 <AnimatePresence>
@@ -1932,7 +2087,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   <span className="text-sm font-bold text-primary">Aa</span>
                 </div>
                 <span className="text-sm">{customizationStyles.fontFamily || 'Inter'}</span>
-                <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showFontDropdown ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-colors transition-transform duration-300 ease-out ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showFontDropdown ? 'rotate-180' : ''}`} />
               </button>
               
               <AnimatePresence>
@@ -1980,7 +2135,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 <MoreHorizontal className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`} />
               </div>
               <span className="text-sm">Options</span>
-              <ChevronDown className={`w-4 h-4 transition-colors transition-transform ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-4 h-4 transition-colors transition-transform duration-300 ease-out ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'} ${showDisplayOptionsDropdown ? 'rotate-180' : ''}`} />
             </button>
 
             {/* Display Options Dropdown */}
@@ -2011,17 +2166,6 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                         <span className="text-xs text-muted-foreground ml-1">(No logo uploaded)</span>
                       )}
                     </span>
-                  </label>
-                  
-                  <label className="flex items-center space-x-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={customizationStyles.showCompanyAddress !== false}
-                      onChange={(e) => updateCustomStyle('showCompanyAddress', e.target.checked)}
-                      className="w-4 h-4 text-lime-500 border-border rounded focus:ring-lime-500 focus:ring-2"
-                      style={{ accentColor: '#edff00' }}
-                    />
-                    <span className="text-sm text-foreground">Show Company Address</span>
                   </label>
                   
                   <label className="flex items-center space-x-3 cursor-pointer">

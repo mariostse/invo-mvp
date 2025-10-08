@@ -14,6 +14,7 @@ export interface CompanySettings {
   phone?: string;
   email?: string;
   website?: string;
+  taxId?: string;
   defaultCurrency: string;
   defaultTaxRate?: number;
   defaultPaymentTerms?: number; // days

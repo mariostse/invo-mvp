@@ -383,7 +383,12 @@
                     <td class="description-col">{{description}}</td>
                     <td class="quantity-col">{{quantity}}</td>
                     <td class="price-col">{{../invoice.currency_symbol}}{{price}}</td>
-                    <td class="total-col">{{../invoice.currency_symbol}}{{total}}</td>
+                    <td class="total-col">
+                        {{../invoice.currency_symbol}}{{total}}
+                        {{#if tax_rate}}
+                        <div style="font-size: 10px; color: #666; margin-top: 2px;">Tax: {{tax_rate}}%</div>
+                        {{/if}}
+                    </td>
                 </tr>
                 {{/each}}
             </tbody>
