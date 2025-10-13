@@ -217,28 +217,27 @@ const AnimatedThemeToggle = () => {
   const { toggleTheme, isDark } = useTheme();
 
   return (
-    <div
+    <button
       onClick={toggleTheme}
-      className="relative w-12 h-6 rounded-full cursor-pointer transition-all duration-200 hover:opacity-80"
+      className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30"
       style={{
-        backgroundColor: isDark ? '#6b7280' : '#9ca3af'
+        background: 'transparent',
+        height: '36px',
+        minWidth: 'fit-content',
+        flexShrink: 0,
+        whiteSpace: 'nowrap'
       }}
+      title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
     >
-      <div
-        className="absolute top-0.5 w-5 h-5 rounded-full flex items-center justify-center"
-        style={{
-          left: isDark ? '1.625rem' : '0.125rem',
-          backgroundColor: isDark ? '#374151' : '#f9fafb',
-          transition: 'left 0.2s ease'
-        }}
-      >
+      <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
         {isDark ? (
-          <Moon className="w-3 h-3" style={{ color: '#fbbf24' }} />
+          <Sun className="w-3 h-3 nav-text" />
         ) : (
-          <Sun className="w-3 h-3" style={{ color: '#fbbf24' }} />
+          <Moon className="w-3 h-3 nav-text" />
         )}
       </div>
-    </div>
+      <span className="hidden lg:block nav-text">{isDark ? "Light" : "Dark"}</span>
+    </button>
   );
 };
 
@@ -954,7 +953,7 @@ const InvoiceDesignerContent = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `invoice-${formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled'}-${new Date().toISOString().split('T')[0]}.pdf`;
+      a.download = 'invoice-' + (formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled') + '-' + new Date().toISOString().split('T')[0] + '.pdf';
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -1552,9 +1551,26 @@ const InvoiceDesignerContent = () => {
                 </div>
                 
                 {/* Desktop: Original layout */}
-                <div className="hidden md:flex items-center">
-                <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
-                <p className="text-sm text-muted-foreground ml-4">{previewInvoiceTag}</p>
+                <div className="hidden md:flex items-center space-x-3">
+                  <div 
+                    className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer relative"
+                    style={{
+                      background: 'rgba(167, 238, 67, 0.15)',
+                      border: '1px solid rgba(167, 238, 67, 0.3)'
+                    }}
+                    onClick={() => navigate('/dashboard')}
+                  >
+                    <span 
+                      className="font-medium text-xs"
+                      style={{ 
+                        color: 'var(--primary)'
+                      }}
+                    >
+                      invo
+                    </span>
+                  </div>
+                  <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
+                  <p className="text-sm text-muted-foreground ml-4">{previewInvoiceTag}</p>
                 </div>
               </div>
             </div>
@@ -1571,37 +1587,14 @@ const InvoiceDesignerContent = () => {
                 <div className="flex items-center space-x-4">
                   {/* Main Navigation Bar */}
                   <motion.div 
-                    className="px-0.5 py-1.5 border border-white/10"
+                    className="px-0.5 py-1.5"
                     style={{
                       borderRadius: '9999px',
                       height: '56px',
                       minHeight: '56px'
                     }}
                   >
-                    <div className="flex items-center space-x-0.5" style={{ height: '100%', alignItems: 'center', paddingRight: '8px' }}>
-                      {/* Logo */}
-                      <div className="flex items-center px-2 py-1.5">
-                        <motion.div 
-                          className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer relative"
-                          style={{
-                            background: 'rgba(167, 238, 67, 0.15)',
-                            border: '1px solid rgba(167, 238, 67, 0.3)'
-                          }}
-                          onClick={() => navigate('/dashboard')}
-                        >
-                          <span 
-                            className="font-medium text-xs"
-                            style={{ 
-                              color: 'var(--primary)'
-                            }}
-                          >
-                            invo
-                          </span>
-                        </motion.div>
-                      </div>
-
-                      {/* Divider */}
-                      <div className="h-6 w-px bg-white/20"></div>
+                    <div className="flex items-center space-x-4" style={{ height: '100%', alignItems: 'center', paddingRight: '8px' }}>
 
                       {/* Navigation Tabs */}
                       <div className="flex space-x-1 p-1" style={{ height: '40px', alignItems: 'center' }}>
@@ -1643,7 +1636,7 @@ const InvoiceDesignerContent = () => {
                       </div>
 
                       {/* Theme Toggle - Animated Switch */}
-                      <div className="relative mr-8">
+                      <div className="relative">
                         <AnimatedThemeToggle />
                       </div>
 

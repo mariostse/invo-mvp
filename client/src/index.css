@@ -584,9 +584,7 @@
     color: #edff00 !important; /* Yellow icons by default */
   }
   
-  [data-theme="dark"] [data-currency-dropdown] button span {
-    color: #f9fafb !important; /* White text by default */
-  }
+
 
   /* Dark theme currency dropdown hover effect - yellow fill */
   [data-theme="dark"] [data-currency-dropdown] button:hover {
@@ -602,6 +600,7 @@
   [data-theme="dark"] [data-currency-dropdown] button:hover span {
     color: #1a1a1a !important; /* Dark icon/text for contrast */
   }
+
 
   /* Dark theme currency dropdown - return to original state when unhovered (if dropdown closed) */
   [data-theme="dark"] [data-currency-dropdown] button:not(:hover):not(:focus) {
@@ -620,6 +619,9 @@
   [data-theme="dark"] [data-currency-dropdown] button:not(:hover):not(:focus) span {
     color: #f9fafb !important; /* White text by default */
   }
+  
+
+
 
   /* Dark theme font dropdown button - match add item button styling */
   [data-theme="dark"] .font-dropdown button {
@@ -642,6 +644,7 @@
     color: #f9fafb !important; /* White text by default */
   }
 
+
   /* Dark theme font dropdown hover effect - yellow fill */
   [data-theme="dark"] .font-dropdown button:hover {
     background-color: #edff00 !important; /* Yellow fill on hover */
@@ -656,6 +659,7 @@
   [data-theme="dark"] .font-dropdown button:hover span {
     color: #1a1a1a !important; /* Dark icon/text for contrast */
   }
+
 
   /* Dark theme font dropdown - return to original state when unhovered (if dropdown closed) */
   [data-theme="dark"] .font-dropdown button:not(:hover):not(:focus) {
@@ -674,6 +678,7 @@
   [data-theme="dark"] .font-dropdown button:not(:hover):not(:focus) span {
     color: #f9fafb !important; /* White text by default */
   }
+
 
   /* Dark theme display options dropdown button - match add item button styling */
   [data-theme="dark"] .display-options-dropdown button {
