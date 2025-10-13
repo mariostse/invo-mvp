@@ -734,6 +734,77 @@
     color: #f9fafb !important; /* White text by default */
   }
 
+  /* Dark theme navigation buttons - theme and hide buttons styling */
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none {
+    background-color: #374151 !important; /* Dark grey background like other buttons */
+    color: #f9fafb !important; /* Light text */
+    border-color: #4b5563 !important; /* Dark border */
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15) !important; /* Dark theme shadow */
+    transition: background-color 0.2s ease, border-color 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+    animation: none !important; /* Remove any animations */
+  }
+
+  /* Dark theme navigation buttons hover effect - yellow fill */
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover {
+    background-color: #edff00 !important; /* Yellow fill on hover */
+    color: #1a1a1a !important; /* Dark text for contrast */
+    border-color: #edff00 !important; /* Yellow border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Dark theme navigation buttons - yellow icons by default */
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none svg,
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none .w-4 {
+    color: #edff00 !important; /* Yellow icons by default */
+  }
+
+  /* Dark theme navigation buttons hover effect - icon color change */
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover svg,
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover .w-4 {
+    color: #1a1a1a !important; /* Dark icons for contrast on hover */
+  }
+
+  /* Dark theme navigation buttons hover effect - text color change */
+  [data-theme="dark"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover span {
+    color: #1a1a1a !important; /* Dark text for contrast on hover */
+  }
+
+  /* Light theme navigation buttons - theme and hide buttons styling */
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none {
+    background-color: #ffffff !important; /* White background like other buttons */
+    color: #1a1a1a !important; /* Dark text */
+    border-color: #e5e7eb !important; /* Light border */
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important; /* Subtle shadow */
+    transition: all 0.2s ease !important;
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Light theme navigation buttons hover effect - yellow fill */
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover {
+    background-color: #edff00 !important; /* Yellow fill on hover */
+    color: #1a1a1a !important; /* Keep dark text for contrast */
+    border-color: #edff00 !important; /* Yellow border on hover */
+    transform: none !important; /* Prevent any scale/transform effects */
+  }
+
+  /* Light theme navigation buttons - dark icons by default */
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none svg,
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none .w-4 {
+    color: #1a1a1a !important; /* Dark icons by default */
+  }
+
+  /* Light theme navigation buttons hover effect - keep dark icons */
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover svg,
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover .w-4 {
+    color: #1a1a1a !important; /* Keep dark icons on hover */
+  }
+
+  /* Light theme navigation buttons hover effect - keep dark text */
+  [data-theme="light"] .group.flex.items-center.space-x-2.px-3.py-2.rounded-\[20px\].text-sm.font-medium.transition-all.duration-200.border.border-transparent.nav-text.hover\:border-white\/30.focus\:outline-none:hover span {
+    color: #1a1a1a !important; /* Keep dark text on hover */
+  }
+
   /* Dark theme job category dropdown button - match other dropdown styling */
   [data-theme="dark"] [data-job-category-dropdown] button {
     background-color: #374151 !important; /* Dark grey background */

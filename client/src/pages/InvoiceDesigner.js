@@ -219,7 +219,7 @@ const AnimatedThemeToggle = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30"
+      className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30 focus:outline-none"
       style={{
         background: 'transparent',
         height: '36px',
@@ -1644,7 +1644,7 @@ const InvoiceDesignerContent = () => {
                       <div className="relative">
                         <button
                           onClick={() => setShowPreview(!showPreview)}
-                          className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30"
+                          className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30 focus:outline-none"
                           style={{
                             background: 'transparent',
                             height: '36px',
