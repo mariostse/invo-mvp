@@ -38,11 +38,13 @@
     "autoprefixer": "^10.4.16",
     "identity-obj-proxy": "^3.0.0",
     "postcss": "^8.4.32",
+    "staticrypt": "^3.5.4",
     "tailwindcss": "^3.3.6"
   },
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "build:protected": "react-scripts build && npx staticrypt build/index.html --password invo2024Secure! --directory build --short",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
