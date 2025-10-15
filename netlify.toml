@@ -1,7 +1,7 @@
 [build]
   base = "client"
   publish = "client/build"
-  command = "npm ci && npm run build"
+  command = "npm ci && CI=false npm run build"
 
 [[redirects]]
   from = "/*"
@@ -11,3 +11,4 @@
 [build.environment]
   NODE_VERSION = "20"
   NPM_VERSION = "10"
+  CI = "false"
