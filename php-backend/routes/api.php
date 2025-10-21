@@ -68,18 +68,24 @@ Route::get('/customers/{customer}', [CustomerController::class, 'show']);
 Route::put('/customers/{customer}', [CustomerController::class, 'update']);
 Route::delete('/customers/{customer}', [CustomerController::class, 'destroy']);
 
-// PDF Generation only - no invoice storage
-Route::get('/invoices/{invoice}/pdf', [InvoiceController::class, 'generatePDF']);
+// PDF Generation only - no invoice storage (with rate limiting)
+Route::middleware(['throttle:10,1'])->get('/invoices/{invoice}/pdf', [InvoiceController::class, 'generatePDF']);
 
-// PDF Generation Routes
-Route::post('/pdf/invoice', [PdfController::class, 'generateInvoicePdf']);
-Route::post('/pdf/draft', [PdfController::class, 'generateDraftPdf']);
+// PDF Generation Routes with rate limiting (10 per minute per IP)
+Route::middleware(['throttle:10,1'])->group(function () {
+    Route::post('/pdf/invoice', [PdfController::class, 'generateInvoicePdf']);
+    Route::post('/pdf/draft', [PdfController::class, 'generateDraftPdf']);
+    Route::post('/pdf/test', [PdfController::class, 'testPdfGeneration']);
+});
+
+// PDF utility routes (no rate limiting needed)
 Route::get('/pdf/download', [PdfController::class, 'downloadPdf']);
 Route::get('/pdf/preview', [PdfController::class, 'getPdfPreview']);
 Route::get('/pdf/health', [PdfController::class, 'getHealthStatus']);
 Route::post('/pdf/cleanup', [PdfController::class, 'cleanupBrowserInstances']);
-Route::post('/pdf/test', [PdfController::class, 'testPdfGeneration']);
 
-// Template Management Routes
-Route::get('/pdf/templates', [PdfController::class, 'getTemplates']);
-Route::get('/pdf/template/config', [PdfController::class, 'getTemplateConfig']);
+// Template Management Routes (with lighter rate limiting)
+Route::middleware(['throttle:30,1'])->group(function () {
+    Route::get('/pdf/templates', [PdfController::class, 'getTemplates']);
+    Route::get('/pdf/template/config', [PdfController::class, 'getTemplateConfig']);
+});

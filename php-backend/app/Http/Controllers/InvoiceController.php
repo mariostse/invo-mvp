@@ -6,7 +6,7 @@ use App\Models\Invoice;
 use App\Models\Customer;
 use App\Models\User;
 use App\Models\LineItem;
-use App\Services\PdfService;
+use App\Services\PlaywrightPdfService;
 use App\Services\EmailService;
 use App\Services\TemplateService;
 use Illuminate\Http\Request;
@@ -21,7 +21,7 @@ class InvoiceController extends Controller
     protected $templateService;
 
     public function __construct(
-        PdfService $pdfService,
+        PlaywrightPdfService $pdfService,
         TemplateService $templateService
     ) {
         $this->pdfService = $pdfService;
@@ -302,7 +302,52 @@ class InvoiceController extends Controller
         $this->authorize('view', $invoice);
         
         try {
-            $pdfPath = $this->pdfService->generateInvoicePdf($invoice);
+            // Prepare invoice data for PlaywrightPdfService
+            $invoiceData = [
+                'invoice_number' => $invoice->invoice_number,
+                'issue_date' => $invoice->issue_date,
+                'due_date' => $invoice->due_date,
+                'status' => $invoice->status,
+                'notes' => $invoice->notes,
+                'tax_rate' => $invoice->tax_rate,
+                'customer_name' => $invoice->customer->name ?? 'N/A',
+                'customer_email' => $invoice->customer->email ?? 'N/A',
+                'customer_phone' => $invoice->customer->phone ?? 'N/A',
+                'customer_address' => $invoice->customer->address ?? 'N/A',
+                'customer_city' => $invoice->customer->city ?? 'N/A',
+                'customer_state' => $invoice->customer->state ?? 'N/A',
+                'customer_zip_code' => $invoice->customer->zip_code ?? 'N/A',
+                'customer_country' => $invoice->customer->country ?? 'N/A',
+                'items' => $invoice->lineItems->map(function ($item) {
+                    return [
+                        'description' => $item->description,
+                        'quantity' => $item->quantity,
+                        'price' => $item->price,
+                        'total' => $item->total
+                    ];
+                })->toArray()
+            ];
+
+            // Prepare company data (you may need to adjust this based on your company model)
+            $companyData = [
+                'name' => 'Your Company Name', // Replace with actual company data
+                'email' => 'company@example.com',
+                'phone' => '555-0123',
+                'website' => 'www.example.com',
+                'address_line1' => '123 Company Street',
+                'city' => 'Company City',
+                'state' => 'CS',
+                'postal_code' => '12345',
+                'country' => 'Company Country',
+                'currency' => 'USD',
+                'logo_url' => null
+            ];
+
+            // Get customization data
+            $customization = $invoice->customization_data ?? [];
+
+            // Generate PDF using PlaywrightPdfService
+            $pdfPath = $this->pdfService->generateInvoicePdf($invoiceData, $companyData, $customization);
             
             return response()->json([
                 'pdf_url' => url('storage/' . $pdfPath),

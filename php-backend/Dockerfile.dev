@@ -4,7 +4,7 @@ FROM php:8.1-apache
 # Set working directory
 WORKDIR /var/www/html
 
-# Install system dependencies
+# Install system dependencies including Node.js requirements
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -16,7 +16,36 @@ RUN apt-get update && apt-get install -y \
     unzip \
     postgresql-client \
     libpq-dev \
+    wget \
+    gnupg \
+    ca-certificates \
+    fonts-liberation \
+    libasound2 \
+    libatk-bridge2.0-0 \
+    libatk1.0-0 \
+    libatspi2.0-0 \
+    libcups2 \
+    libdbus-1-3 \
+    libdrm2 \
+    libgtk-3-0 \
+    libnspr4 \
+    libnss3 \
+    libx11-xcb1 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxrandr2 \
+    libxss1 \
+    libxtst6 \
+    xdg-utils \
     && docker-php-ext-install pdo pdo_pgsql mbstring exif pcntl bcmath gd zip
+
+# Install Node.js 18.x
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs
+
+# Verify Node.js installation
+RUN node --version && npm --version
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -29,20 +58,41 @@ RUN echo '<Directory /var/www/html/public>' >> /etc/apache2/apache2.conf \
     && echo '    AllowOverride All' >> /etc/apache2/apache2.conf \
     && echo '</Directory>' >> /etc/apache2/apache2.conf
 
-# Copy composer files
-COPY composer.json ./
-COPY composer.lock* ./
-
 # Copy application code first
 COPY . .
+
+# Install Node.js dependencies including Playwright
+RUN npm install
+
+# Install Playwright browsers (Chromium)
+RUN npx playwright install chromium
+
+# Verify Playwright installation
+RUN npx playwright --version
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
 
-# Set permissions
+# Set permissions for web server and PDF generation
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html \
-    && chmod -R 775 storage bootstrap/cache
+    && chmod -R 775 storage bootstrap/cache \
+    && chmod -R 755 node_modules \
+    && chmod -R 755 /root/.cache
+
+# Create directory for PDF storage with proper permissions
+RUN mkdir -p storage/app/public/invoices \
+    && chown -R www-data:www-data storage/app/public/invoices \
+    && chmod -R 775 storage/app/public/invoices
+
+# Make test script executable
+RUN chmod +x test-pdf-generation.js
+
+# Create a startup script to verify PDF generation
+RUN echo '#!/bin/bash' > /usr/local/bin/verify-pdf-generation.sh \
+    && echo 'echo "🧪 Verifying PDF generation setup..."' >> /usr/local/bin/verify-pdf-generation.sh \
+    && echo 'node /var/www/html/test-pdf-generation.js' >> /usr/local/bin/verify-pdf-generation.sh \
+    && chmod +x /usr/local/bin/verify-pdf-generation.sh
 
 # Expose port 80
 EXPOSE 80

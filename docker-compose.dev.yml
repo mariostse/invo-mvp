@@ -61,6 +61,10 @@ services:
       
       # Development Configuration
       LOG_LEVEL: debug
+      
+      # PDF Generation Configuration
+      PDF_GENERATION_TIMEOUT: 120000
+      PDF_STORAGE_PATH: storage/app/public/invoices
     volumes:
       - ./php-backend:/var/www/html
       - php_vendor:/var/www/html/vendor

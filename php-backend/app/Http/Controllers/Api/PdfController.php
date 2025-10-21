@@ -329,6 +329,7 @@ class PdfController extends Controller
                 'tax_rate' => 10,
                 'customer_name' => 'Test Customer',
                 'customer_email' => 'test@example.com',
+                'customer_phone' => '555-0123',
                 'customer_address' => '123 Test Street',
                 'customer_city' => 'Test City',
                 'customer_state' => 'TS',

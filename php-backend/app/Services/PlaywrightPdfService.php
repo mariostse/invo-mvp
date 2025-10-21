@@ -19,7 +19,7 @@ class PlaywrightPdfService
     public function __construct()
     {
         $this->storageDisk = Storage::disk('public');
-        $this->executablePath = '/root/.cache/ms-playwright/chromium-1193/chrome-linux/chrome';
+        $this->executablePath = $this->detectChromeExecutable();
         $this->timeout = env('PDF_GENERATION_TIMEOUT', 120000); // 2 minutes default
         
         // Validate Chrome executable
@@ -80,12 +80,55 @@ class PlaywrightPdfService
     }
 
     /**
+     * Detect Chrome executable path for different environments
+     */
+    private function detectChromeExecutable(): string
+    {
+        // Possible Chrome executable paths
+        $possiblePaths = [
+            // Docker/Linux paths
+            '/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome',
+            '/usr/bin/chromium-browser',
+            '/usr/bin/chromium',
+            '/usr/bin/google-chrome',
+            '/usr/bin/google-chrome-stable',
+            // System paths
+            '/usr/local/bin/chromium',
+            '/opt/google/chrome/chrome',
+            // Windows paths (for development)
+            'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+            'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+        ];
+
+        // Check for Playwright-specific Chrome installation
+        $playwrightPaths = glob('/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome');
+        if (!empty($playwrightPaths)) {
+            return $playwrightPaths[0];
+        }
+
+        // Check other possible paths
+        foreach ($possiblePaths as $path) {
+            if (file_exists($path)) {
+                return $path;
+            }
+        }
+
+        // Fallback to Playwright's default path
+        return '/root/.cache/ms-playwright/chromium-1193/chrome-linux/chrome';
+    }
+
+    /**
      * Validate Chrome executable exists and is accessible
      */
     private function validateChromeExecutable(): void
     {
         if (!file_exists($this->executablePath)) {
             Log::warning('Playwright Chrome executable not found', [
+                'path' => $this->executablePath,
+                'message' => 'PDF generation may fail. Please ensure Playwright browsers are installed.'
+            ]);
+        } else {
+            Log::info('Chrome executable found', [
                 'path' => $this->executablePath
             ]);
         }
@@ -494,9 +537,9 @@ class PlaywrightPdfService
             (async () => {
                 let browser = null;
                 try {
-                    browser = await chromium.launch({
+                    // Launch browser with detected executable path
+                    const launchOptions = {
                         headless: true,
-                        executablePath: '{$this->executablePath}',
                         args: [
                             '--no-sandbox',
                             '--disable-setuid-sandbox',
@@ -508,7 +551,14 @@ class PlaywrightPdfService
                             '--disable-web-security',
                             '--disable-features=VizDisplayCompositor'
                         ]
-                    });
+                    };
+                    
+                    // Add executable path if it exists
+                    if ('{$this->executablePath}' && '{$this->executablePath}' !== '') {
+                        launchOptions.executablePath = '{$this->executablePath}';
+                    }
+                    
+                    browser = await chromium.launch(launchOptions);
                     
                     const context = await browser.newContext({
                         viewport: { width: 1200, height: 800 },
