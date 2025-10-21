@@ -10,6 +10,28 @@ Route::get('/health', function () {
     return response()->json(['status' => 'ok']);
 });
 
+// Debug route to check environment and configuration
+Route::get('/debug', function () {
+    $debug = [
+        'app_name' => config('app.name'),
+        'app_env' => config('app.env'),
+        'app_debug' => config('app.debug'),
+        'app_key_set' => !empty(config('app.key')),
+        'database_connection' => config('database.default'),
+        'db_host' => config('database.connections.pgsql.host'),
+        'db_database' => config('database.connections.pgsql.database'),
+        'db_username' => config('database.connections.pgsql.username'),
+        'db_password_set' => !empty(config('database.connections.pgsql.password')),
+        'cache_driver' => config('cache.default'),
+        'session_driver' => config('session.driver'),
+        'php_version' => PHP_VERSION,
+        'laravel_version' => app()->version(),
+        'timestamp' => now()->toISOString()
+    ];
+    
+    return response()->json($debug);
+});
+
 // PDF Preview Route - serves invoice HTML for Puppeteer capture (no CSRF protection)
 Route::get('/pdf-preview/{template}', function ($template) {
     // Simple test version first

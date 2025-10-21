@@ -72,6 +72,13 @@ RUN chown -R www-data:www-data /var/www/html \
 # Create startup script for Railway
 RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo 'echo "🚀 Starting Invo Backend..."' >> /usr/local/bin/start.sh \
+    && echo 'echo "🔑 Checking APP_KEY..."' >> /usr/local/bin/start.sh \
+    && echo 'if [ -z "$APP_KEY" ]; then' >> /usr/local/bin/start.sh \
+    && echo '  echo "⚠️  APP_KEY not set, generating one..."' >> /usr/local/bin/start.sh \
+    && echo '  php artisan key:generate --force' >> /usr/local/bin/start.sh \
+    && echo 'else' >> /usr/local/bin/start.sh \
+    && echo '  echo "✅ APP_KEY is set"' >> /usr/local/bin/start.sh \
+    && echo 'fi' >> /usr/local/bin/start.sh \
     && echo 'echo "📦 Running migrations..."' >> /usr/local/bin/start.sh \
     && echo 'php artisan migrate --force' >> /usr/local/bin/start.sh \
     && echo 'echo "🔧 Optimizing for production..."' >> /usr/local/bin/start.sh \
