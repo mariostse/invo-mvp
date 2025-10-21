@@ -81,17 +81,23 @@ RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo '  echo "APP_DEBUG=${APP_DEBUG:-false}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "APP_URL=${APP_URL:-http://localhost}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "DB_CONNECTION=${DB_CONNECTION:-pgsql}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_HOST=${DB_HOST:-127.0.0.1}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_PORT=${DB_PORT:-5432}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_DATABASE=${DB_DATABASE:-forge}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_USERNAME=${DB_USERNAME:-forge}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_PASSWORD=${DB_PASSWORD:-}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  echo "DB_HOST=${PGHOST:-127.0.0.1}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  echo "DB_PORT=${PGPORT:-5432}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  echo "DB_DATABASE=${PGDATABASE:-forge}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  echo "DB_USERNAME=${PGUSER:-forge}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  echo "DB_PASSWORD=${PGPASSWORD:-}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "CACHE_DRIVER=${CACHE_DRIVER:-file}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "SESSION_DRIVER=${SESSION_DRIVER:-file}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "SESSION_LIFETIME=${SESSION_LIFETIME:-120}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "LOG_CHANNEL=${LOG_CHANNEL:-stack}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "LOG_LEVEL=${LOG_LEVEL:-info}" >> .env' >> /usr/local/bin/start.sh \
     && echo 'fi' >> /usr/local/bin/start.sh \
+    && echo 'echo "🔍 Debug: Database connection details..."' >> /usr/local/bin/start.sh \
+    && echo 'echo "PGHOST: $PGHOST"' >> /usr/local/bin/start.sh \
+    && echo 'echo "PGPORT: $PGPORT"' >> /usr/local/bin/start.sh \
+    && echo 'echo "PGDATABASE: $PGDATABASE"' >> /usr/local/bin/start.sh \
+    && echo 'echo "PGUSER: $PGUSER"' >> /usr/local/bin/start.sh \
+    && echo 'echo "PGPASSWORD: [REDACTED]"' >> /usr/local/bin/start.sh \
     && echo 'echo "🔑 Checking APP_KEY..."' >> /usr/local/bin/start.sh \
     && echo 'if [ -z "$APP_KEY" ]; then' >> /usr/local/bin/start.sh \
     && echo '  echo "⚠️  APP_KEY not set, generating one..."' >> /usr/local/bin/start.sh \
