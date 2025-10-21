@@ -58,17 +58,21 @@ RUN echo '<Directory /var/www/html/public>' >> /etc/apache2/apache2.conf \
 # Copy PHP backend code
 COPY php-backend/ .
 
+# Create necessary directories and set permissions BEFORE installing dependencies
+RUN mkdir -p bootstrap/cache storage/app/public/invoices \
+    && chown -R www-data:www-data /var/www/html \
+    && chmod -R 755 /var/www/html \
+    && chmod -R 775 storage bootstrap/cache
+
 # Install dependencies
 RUN npm ci --only=production \
     && npx playwright install chromium --with-deps \
     && composer install --no-dev --optimize-autoloader --no-interaction --ignore-platform-reqs
 
-# Set permissions
+# Set final permissions
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html \
     && chmod -R 775 storage bootstrap/cache \
-    && mkdir -p storage/app/public/invoices \
-    && chown -R www-data:www-data storage/app/public/invoices \
     && chmod -R 775 storage/app/public/invoices
 
 # Create startup script for Railway
