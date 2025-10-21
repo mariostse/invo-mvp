@@ -81,6 +81,10 @@ RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo 'fi' >> /usr/local/bin/start.sh \
     && echo 'echo "📦 Running migrations..."' >> /usr/local/bin/start.sh \
     && echo 'php artisan migrate --force' >> /usr/local/bin/start.sh \
+    && echo 'echo "🔧 Clearing caches first..."' >> /usr/local/bin/start.sh \
+    && echo 'php artisan config:clear' >> /usr/local/bin/start.sh \
+    && echo 'php artisan route:clear' >> /usr/local/bin/start.sh \
+    && echo 'php artisan view:clear' >> /usr/local/bin/start.sh \
     && echo 'echo "🔧 Optimizing for production..."' >> /usr/local/bin/start.sh \
     && echo 'php artisan config:cache' >> /usr/local/bin/start.sh \
     && echo 'php artisan route:cache' >> /usr/local/bin/start.sh \

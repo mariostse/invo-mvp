@@ -10,6 +10,15 @@ Route::get('/health', function () {
     return response()->json(['status' => 'ok']);
 });
 
+// Ultra-simple test endpoint (no Laravel features)
+Route::get('/simple', function () {
+    return response()->json([
+        'message' => 'Simple endpoint working',
+        'php_version' => PHP_VERSION,
+        'timestamp' => date('Y-m-d H:i:s')
+    ]);
+});
+
 // Debug route to check environment and configuration
 Route::get('/debug', function () {
     $debug = [
