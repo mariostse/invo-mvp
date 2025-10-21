@@ -87,6 +87,7 @@ RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo 'DB_DATABASE="${PGDATABASE:-forge}"' >> /usr/local/bin/start.sh \
     && echo 'DB_USERNAME="${PGUSER:-forge}"' >> /usr/local/bin/start.sh \
     && echo 'DB_PASSWORD="${PGPASSWORD:-}"' >> /usr/local/bin/start.sh \
+    && echo 'DATABASE_URL="${DATABASE_PRIVATE_URL:-}"' >> /usr/local/bin/start.sh \
     && echo 'CACHE_DRIVER="${CACHE_DRIVER:-file}"' >> /usr/local/bin/start.sh \
     && echo 'SESSION_DRIVER="${SESSION_DRIVER:-file}"' >> /usr/local/bin/start.sh \
     && echo 'SESSION_LIFETIME="${SESSION_LIFETIME:-120}"' >> /usr/local/bin/start.sh \
