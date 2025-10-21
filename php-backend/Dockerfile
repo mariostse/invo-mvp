@@ -51,7 +51,8 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 RUN a2enmod rewrite
 
 # Configure Apache for production
-RUN echo '<Directory /var/www/html/public>' >> /etc/apache2/apache2.conf \
+RUN echo 'ServerName localhost' >> /etc/apache2/apache2.conf \
+    && echo '<Directory /var/www/html/public>' >> /etc/apache2/apache2.conf \
     && echo '    AllowOverride All' >> /etc/apache2/apache2.conf \
     && echo '</Directory>' >> /etc/apache2/apache2.conf
 
