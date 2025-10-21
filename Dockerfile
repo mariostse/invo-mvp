@@ -50,10 +50,14 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Enable Apache mod_rewrite
 RUN a2enmod rewrite
 
-# Configure Apache for production
-RUN echo '<Directory /var/www/html/public>' >> /etc/apache2/apache2.conf \
-    && echo '    AllowOverride All' >> /etc/apache2/apache2.conf \
-    && echo '</Directory>' >> /etc/apache2/apache2.conf
+# Configure Apache for Laravel
+RUN echo '<VirtualHost *:80>' >> /etc/apache2/sites-available/000-default.conf \
+    && echo '    DocumentRoot /var/www/html/public' >> /etc/apache2/sites-available/000-default.conf \
+    && echo '    <Directory /var/www/html/public>' >> /etc/apache2/sites-available/000-default.conf \
+    && echo '        AllowOverride All' >> /etc/apache2/sites-available/000-default.conf \
+    && echo '        Require all granted' >> /etc/apache2/sites-available/000-default.conf \
+    && echo '    </Directory>' >> /etc/apache2/sites-available/000-default.conf \
+    && echo '</VirtualHost>' >> /etc/apache2/sites-available/000-default.conf
 
 # Copy PHP backend code
 COPY php-backend/ .
@@ -94,8 +98,9 @@ EXPOSE 80
 # Use Railway's PORT environment variable
 RUN echo '#!/bin/bash' > /usr/local/bin/railway-start.sh \
     && echo 'PORT=${PORT:-80}' >> /usr/local/bin/railway-start.sh \
+    && echo 'echo "🚀 Starting on port $PORT"' >> /usr/local/bin/railway-start.sh \
     && echo 'sed -i "s/Listen 80/Listen $PORT/" /etc/apache2/ports.conf' >> /usr/local/bin/railway-start.sh \
-    && echo 'sed -i "s/:80/:$PORT/" /etc/apache2/sites-enabled/000-default.conf' >> /usr/local/bin/railway-start.sh \
+    && echo 'sed -i "s/*:80/*:$PORT/" /etc/apache2/sites-available/000-default.conf' >> /usr/local/bin/railway-start.sh \
     && echo '/usr/local/bin/start.sh' >> /usr/local/bin/railway-start.sh \
     && chmod +x /usr/local/bin/railway-start.sh
 
