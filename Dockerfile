@@ -79,7 +79,7 @@ RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo '  echo "APP_ENV=${APP_ENV:-production}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "APP_KEY=${APP_KEY:-}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "APP_DEBUG=${APP_DEBUG:-false}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "APP_URL=${APP_URL:-http://localhost}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  echo "APP_URL=${APP_URL:-https://${{RAILWAY_PUBLIC_DOMAIN}}}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "DB_CONNECTION=${DB_CONNECTION:-pgsql}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "DB_HOST=${PGHOST:-127.0.0.1}" >> .env' >> /usr/local/bin/start.sh \
     && echo '  echo "DB_PORT=${PGPORT:-5432}" >> .env' >> /usr/local/bin/start.sh \
