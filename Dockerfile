@@ -75,22 +75,24 @@ RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo 'echo "📝 Creating .env file..."' >> /usr/local/bin/start.sh \
     && echo 'if [ ! -f .env ]; then' >> /usr/local/bin/start.sh \
     && echo '  echo "Creating .env from environment variables..."' >> /usr/local/bin/start.sh \
-    && echo '  echo "APP_NAME=${APP_NAME:-Laravel}" > .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "APP_ENV=${APP_ENV:-production}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "APP_KEY=${APP_KEY:-}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "APP_DEBUG=${APP_DEBUG:-false}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "APP_URL=${APP_URL:-https://${{RAILWAY_PUBLIC_DOMAIN}}}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_CONNECTION=${DB_CONNECTION:-pgsql}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_HOST=${PGHOST:-127.0.0.1}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_PORT=${PGPORT:-5432}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_DATABASE=${PGDATABASE:-forge}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_USERNAME=${PGUSER:-forge}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "DB_PASSWORD=${PGPASSWORD:-}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "CACHE_DRIVER=${CACHE_DRIVER:-file}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "SESSION_DRIVER=${SESSION_DRIVER:-file}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "SESSION_LIFETIME=${SESSION_LIFETIME:-120}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "LOG_CHANNEL=${LOG_CHANNEL:-stack}" >> .env' >> /usr/local/bin/start.sh \
-    && echo '  echo "LOG_LEVEL=${LOG_LEVEL:-info}" >> .env' >> /usr/local/bin/start.sh \
+    && echo '  cat > .env << EOF' >> /usr/local/bin/start.sh \
+    && echo 'APP_NAME="${APP_NAME:-Laravel}"' >> /usr/local/bin/start.sh \
+    && echo 'APP_ENV="${APP_ENV:-production}"' >> /usr/local/bin/start.sh \
+    && echo 'APP_KEY="${APP_KEY:-}"' >> /usr/local/bin/start.sh \
+    && echo 'APP_DEBUG="${APP_DEBUG:-false}"' >> /usr/local/bin/start.sh \
+    && echo 'APP_URL="${APP_URL:-https://${{RAILWAY_PRIVATE_DOMAIN}}}"' >> /usr/local/bin/start.sh \
+    && echo 'DB_CONNECTION="${DB_CONNECTION:-pgsql}"' >> /usr/local/bin/start.sh \
+    && echo 'DB_HOST="${PGHOST:-127.0.0.1}"' >> /usr/local/bin/start.sh \
+    && echo 'DB_PORT="${PGPORT:-5432}"' >> /usr/local/bin/start.sh \
+    && echo 'DB_DATABASE="${PGDATABASE:-forge}"' >> /usr/local/bin/start.sh \
+    && echo 'DB_USERNAME="${PGUSER:-forge}"' >> /usr/local/bin/start.sh \
+    && echo 'DB_PASSWORD="${PGPASSWORD:-}"' >> /usr/local/bin/start.sh \
+    && echo 'CACHE_DRIVER="${CACHE_DRIVER:-file}"' >> /usr/local/bin/start.sh \
+    && echo 'SESSION_DRIVER="${SESSION_DRIVER:-file}"' >> /usr/local/bin/start.sh \
+    && echo 'SESSION_LIFETIME="${SESSION_LIFETIME:-120}"' >> /usr/local/bin/start.sh \
+    && echo 'LOG_CHANNEL="${LOG_CHANNEL:-stack}"' >> /usr/local/bin/start.sh \
+    && echo 'LOG_LEVEL="${LOG_LEVEL:-info}"' >> /usr/local/bin/start.sh \
+    && echo 'EOF' >> /usr/local/bin/start.sh \
     && echo 'fi' >> /usr/local/bin/start.sh \
     && echo 'echo "🔍 Debug: Database connection details..."' >> /usr/local/bin/start.sh \
     && echo 'echo "PGHOST: $PGHOST"' >> /usr/local/bin/start.sh \
@@ -98,6 +100,13 @@ RUN echo '#!/bin/bash' > /usr/local/bin/start.sh \
     && echo 'echo "PGDATABASE: $PGDATABASE"' >> /usr/local/bin/start.sh \
     && echo 'echo "PGUSER: $PGUSER"' >> /usr/local/bin/start.sh \
     && echo 'echo "PGPASSWORD: [REDACTED]"' >> /usr/local/bin/start.sh \
+    && echo 'echo "🔍 Debug: Checking if PostgreSQL service is connected..."' >> /usr/local/bin/start.sh \
+    && echo 'if [ -z "$PGHOST" ]; then' >> /usr/local/bin/start.sh \
+    && echo '  echo "⚠️  WARNING: PostgreSQL variables are empty!"' >> /usr/local/bin/start.sh \
+    && echo '  echo "Make sure PostgreSQL service is connected to this app in Railway"' >> /usr/local/bin/start.sh \
+    && echo 'else' >> /usr/local/bin/start.sh \
+    && echo '  echo "✅ PostgreSQL variables are set"' >> /usr/local/bin/start.sh \
+    && echo 'fi' >> /usr/local/bin/start.sh \
     && echo 'echo "🔑 Checking APP_KEY..."' >> /usr/local/bin/start.sh \
     && echo 'if [ -z "$APP_KEY" ]; then' >> /usr/local/bin/start.sh \
     && echo '  echo "⚠️  APP_KEY not set, generating one..."' >> /usr/local/bin/start.sh \
