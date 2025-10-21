@@ -55,8 +55,8 @@ RUN echo '<Directory /var/www/html/public>' >> /etc/apache2/apache2.conf \
     && echo '    AllowOverride All' >> /etc/apache2/apache2.conf \
     && echo '</Directory>' >> /etc/apache2/apache2.conf
 
-# Copy application code
-COPY . .
+# Copy application code from php-backend directory
+COPY php-backend/ .
 
 # Install dependencies
 RUN npm ci --only=production \
