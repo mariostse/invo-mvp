@@ -1,0 +1,23 @@
+[build]
+  base = "client/"
+  publish = "build"
+  command = "CI=false npm run build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_VERSION = "10"
+  CI = "false"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  REACT_APP_API_URL = "https://your-app-name.koyeb.app/api"
+
+[context.deploy-preview.environment]
+  REACT_APP_API_URL = "https://your-app-name.koyeb.app/api"
+
+[context.branch-deploy.environment]
+  REACT_APP_API_URL = "https://your-app-name.koyeb.app/api"
