@@ -427,7 +427,8 @@ const InvoiceDesignerContent = () => {
   useEffect(() => {
     const fetchTemplates = async () => {
       try {
-        const response = await fetch('http://localhost:8000/api/pdf/templates');
+        const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+        const response = await fetch(`${API_BASE}/api/pdf/templates`);
         if (response.ok) {
           const data = await response.json();
           if (data.success) {
@@ -462,7 +463,8 @@ const InvoiceDesignerContent = () => {
   useEffect(() => {
     const fetchTemplateConfig = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/pdf/template/config?template=${selectedTemplate}`);
+        const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+        const response = await fetch(`${API_BASE}/api/pdf/template/config?template=${selectedTemplate}`);
         if (response.ok) {
           const data = await response.json();
           if (data.success) {
@@ -921,7 +923,8 @@ const InvoiceDesignerContent = () => {
       });
 
       // Call backend PDF generation service
-      const response = await fetch('http://localhost:8000/api/pdf/draft', {
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+      const response = await fetch(`${API_BASE}/api/pdf/draft`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -943,7 +946,7 @@ const InvoiceDesignerContent = () => {
       const result = await response.json();
       
       // Download the PDF
-      const downloadResponse = await fetch(`http://localhost:8000/api/pdf/download?pdf_path=${encodeURIComponent(result.pdf_path)}`);
+      const downloadResponse = await fetch(`${API_BASE}/api/pdf/download?pdf_path=${encodeURIComponent(result.pdf_path)}`);
       
       if (!downloadResponse.ok) {
         throw new Error('Failed to download PDF');

@@ -1,0 +1,73 @@
+=====================================================
+KOYEB ENVIRONMENT VARIABLES - READY TO COPY/PASTE
+=====================================================
+
+Copy each line below and add as environment variables in Koyeb.
+Go to: Koyeb Dashboard → invo-mvp service → Settings → Environment Variables
+
+For each variable below:
+- Click "Add variable"
+- Name: [the part before the =]
+- Value: [the part after the =]
+
+=====================================================
+
+APP_NAME=Invo Backend
+
+APP_ENV=production
+
+APP_DEBUG=false
+
+APP_URL=https://ancient-rosaline-involabs-1af4e2a8.koyeb.app
+
+APP_KEY=base64:o6bTdOxgi209FjwTlw5O3ZOjPA4W1qp1yq01Iv0IC1I=
+
+DB_CONNECTION=pgsql
+
+DB_HOST=ep-delicate-water-a2o7phqn.eu-central-1.pg.koyeb.app
+
+DB_PORT=5432
+
+DB_DATABASE=koyebdb
+
+DB_USERNAME=koyeb-adm
+
+DB_PASSWORD=npg_lFcXnehs01rS
+
+CORS_ALLOWED_ORIGINS=https://invo-mvp.netlify.app,http://localhost:3000
+
+JWT_SECRET=SQYnGbA8yZfsEujT7LRdm4gFqzkX6H1D
+
+JWT_TTL=60
+
+JWT_REFRESH_TTL=20160
+
+PORT=8000
+
+CACHE_DRIVER=file
+
+SESSION_DRIVER=file
+
+SESSION_LIFETIME=120
+
+QUEUE_CONNECTION=sync
+
+LOG_CHANNEL=stack
+
+LOG_LEVEL=error
+
+=====================================================
+TOTAL: 24 environment variables
+=====================================================
+
+NEXT STEPS:
+1. ✅ Copy each variable above to Koyeb (you're doing this now!)
+2. ⬜ Click "Save" in Koyeb
+3. ⬜ Click "Redeploy" in Koyeb
+4. ⬜ Wait for deployment (~5-10 minutes)
+5. ⬜ Test: curl https://ancient-rosaline-involabs-1af4e2a8.koyeb.app/api/health
+6. ⬜ Deploy Netlify frontend
+7. ⬜ Test from browser
+
+=====================================================
+

@@ -14,10 +14,10 @@
   status = 200
 
 [context.production.environment]
-  REACT_APP_API_URL = "https://your-app-name.koyeb.app/api"
+  REACT_APP_API_URL = "https://ancient-rosaline-involabs-1af4e2a8.koyeb.app"
 
 [context.deploy-preview.environment]
-  REACT_APP_API_URL = "https://your-app-name.koyeb.app/api"
+  REACT_APP_API_URL = "https://ancient-rosaline-involabs-1af4e2a8.koyeb.app"
 
 [context.branch-deploy.environment]
-  REACT_APP_API_URL = "https://your-app-name.koyeb.app/api"
+  REACT_APP_API_URL = "https://ancient-rosaline-involabs-1af4e2a8.koyeb.app"

@@ -7,7 +7,24 @@ use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\PdfController;
 
 Route::get('/health', function () {
-    return response()->json(['status' => 'ok']);
+    try {
+        // Check database connection
+        \DB::connection()->getPdo();
+        return response()->json([
+            'status' => 'healthy',
+            'database' => 'connected',
+            'timestamp' => now()->toISOString(),
+            'service' => 'invo-backend'
+        ], 200);
+    } catch (\Exception $e) {
+        return response()->json([
+            'status' => 'unhealthy',
+            'database' => 'disconnected',
+            'error' => $e->getMessage(),
+            'timestamp' => now()->toISOString(),
+            'service' => 'invo-backend'
+        ], 503);
+    }
 });
 
 // Ultra-simple test endpoint (no Laravel features)
