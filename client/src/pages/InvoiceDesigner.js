@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import { pdf } from '@react-pdf/renderer';
+import InvoicePDFDocument from '../components/pdf/InvoicePDFDocument';
 import { 
   Eye, 
   EyeOff, 
@@ -846,51 +846,86 @@ const InvoiceDesignerContent = () => {
 
     setGeneratingPDF(true);
     try {
-      console.log('🎨 Starting client-side PDF generation...');
+      console.log('🎨 Starting react-pdf PDF generation...');
       
-      // Get the invoice preview element
-      const invoiceElement = document.getElementById('invoice-preview');
-      if (!invoiceElement) {
-        throw new Error('Invoice preview element not found');
-      }
-
-      // Temporarily hide scrollbars for clean PDF
-      const originalOverflow = invoiceElement.style.overflow;
-      invoiceElement.style.overflow = 'visible';
-
-      // Generate canvas from HTML with high quality
-      const canvas = await html2canvas(invoiceElement, {
-        scale: 2, // High resolution
-        useCORS: true, // Allow cross-origin images
-        logging: false,
-        backgroundColor: '#ffffff',
-        windowWidth: invoiceElement.scrollWidth,
-        windowHeight: invoiceElement.scrollHeight
-      });
-
-      // Restore original overflow
-      invoiceElement.style.overflow = originalOverflow;
-
-      // Calculate PDF dimensions (A4 size)
-      const imgWidth = 210; // A4 width in mm
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      // Calculate totals for PDF generation
+      const totals = calculateTotals();
       
-      // Create PDF
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      
-      // Add image to PDF
-      pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-      
+      // Prepare invoice data for PDF generation
+      const invoiceData = {
+        invoice_number: previewInvoiceTag,
+        issue_date: formData.issueDate || new Date().toISOString().split('T')[0],
+        due_date: formData.dueDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        status: 'Draft',
+        notes: formData.notes || '',
+        tax_rate: totals.taxAmount > 0 ? ((totals.taxAmount / totals.subtotal) * 100) : 0,
+        customer_name: formData.customerName || '',
+        customer_email: formData.customerEmail || '',
+        customer_phone: formData.customerPhone || '',
+        customer_address: formData.customerAddress || '',
+        customer_city: formData.customerCity || '',
+        customer_state: formData.customerState || '',
+        customer_zip_code: formData.customerZipCode || '',
+        customer_country: formData.customerCountry || '',
+        items: formData.lineItems.map(item => ({
+          description: item.description || '',
+          quantity: item.quantity || 1,
+          rate: item.rate || 0,
+        })),
+      };
+
+      // Prepare company data
+      const companyData = {
+        name: formData.businessName || 'Your Company',
+        email: formData.businessEmail || '',
+        phone: formData.businessPhone || '',
+        website: formData.businessWebsite || '',
+        address: formData.businessAddress || '',
+        city: formData.businessCity || '',
+        state: formData.businessState || '',
+        zip_code: formData.businessZipCode || '',
+        country: formData.businessCountry || '',
+        logo_url: uploadedLogo || companySettings?.logo || null,
+      };
+
+      // Prepare customization data
+      const customizationData = {
+        primary_color: customStyles.primaryColor || '#edff00',
+        show_logo: customStyles.showLogo !== false,
+        show_notes: customStyles.showNotes !== false,
+        show_company_address: true,
+        show_website: customStyles.showWebsite !== false,
+        show_contact_info: true,
+      };
+
+      // Generate PDF using react-pdf
+      const doc = <InvoicePDFDocument 
+        invoiceData={invoiceData}
+        companyData={companyData}
+        customization={customizationData}
+        currency={formData.currency || 'USD'}
+      />;
+
+      // Convert to blob
+      const asPdf = pdf(doc);
+      const blob = await asPdf.toBlob();
+
       // Generate filename
       const filename = 'invoice-' + 
         (formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled') + 
         '-' + new Date().toISOString().split('T')[0] + '.pdf';
       
       // Download PDF
-      pdf.save(filename);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
 
-      console.log('✅ Client-side PDF generated successfully');
+      console.log('✅ react-pdf PDF generated successfully');
     } catch (error) {
       console.error('❌ Error generating PDF:', error);
       alert('Failed to generate PDF: ' + error.message);
