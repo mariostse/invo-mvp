@@ -546,15 +546,17 @@ class PlaywrightPdfService
                             '--disable-dev-shm-usage',
                             '--disable-accelerated-2d-canvas',
                             '--no-first-run',
-                            '--no-zygote',
-                            '--single-process',
                             '--disable-gpu',
                             '--disable-web-security',
-                            '--disable-features=VizDisplayCompositor,AudioServiceOutOfProcess',
+                            '--disable-features=VizDisplayCompositor',
                             '--disable-software-rasterizer',
                             '--disable-extensions',
                             '--disable-default-apps',
-                            '--disable-sync'
+                            '--disable-sync',
+                            '--disable-breakpad',
+                            '--disable-component-update',
+                            '--disable-domain-reliability',
+                            '--disable-background-networking'
                         ]
                     };
                     
