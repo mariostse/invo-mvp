@@ -20,7 +20,7 @@ class PlaywrightPdfService
     {
         $this->storageDisk = Storage::disk('public');
         $this->executablePath = $this->detectChromeExecutable();
-        $this->timeout = env('PDF_GENERATION_TIMEOUT', 30000); // Optimized: 30 seconds default
+        $this->timeout = env('PDF_GENERATION_TIMEOUT', 20000); // Ultra-optimized: 20 seconds
         
         // Validate Chrome executable
         $this->validateChromeExecutable();
@@ -299,42 +299,71 @@ class PlaywrightPdfService
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
-    <!-- Include Tailwind CSS for exact frontend matching -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Google Fonts for font family support -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Ensure print styles match screen styles exactly */
-        @media print {
-            body { 
-                -webkit-print-color-adjust: exact; 
-                color-adjust: exact; 
-                print-color-adjust: exact;
-            }
-        }
+        /* Reset and base styles */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { margin: 0; padding: 0; min-height: 100vh; background: white; font-family: ' . $fontFamily . '; }
         
-        /* Explicit styles for total box to ensure PDF accuracy */
+        /* Utility classes to replace Tailwind */
+        .bg-white { background-color: white; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .font-medium { font-weight: 500; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mt-8 { margin-top: 2rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .pb-8 { padding-bottom: 2rem; }
+        .border-l-4 { border-left-width: 4px; border-left-style: solid; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .h-16 { height: 4rem; }
+        .w-auto { width: auto; }
+        .w-full { width: 100%; }
+        .flex { display: flex; }
+        .flex-1 { flex: 1 1 0%; }
+        .justify-between { justify-content: space-between; }
+        .items-start { align-items: flex-start; }
+        .items-center { align-items: center; }
+        
+        /* Table styles */
+        table { width: 100%; border-collapse: collapse; }
+        th { background-color: #f9fafb; padding: 0.75rem; text-align: left; font-weight: 600; font-size: 0.875rem; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 0.75rem; font-size: 0.875rem; border-bottom: 1px solid #e5e7eb; }
+        
+        /* Total box */
         .total-amount-box {
-            background-color: #f3f4f6 !important;
-            border-left: 4px solid ' . $primaryColor . ' !important;
-            padding: 0.5rem 1rem !important;
-            border-radius: 0.25rem !important;
-            display: inline-block !important;
+            background-color: #f3f4f6;
+            border-left: 4px solid ' . $primaryColor . ';
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            display: inline-block;
         }
         
-        /* Page margins and spacing */
-        body {
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-        }
-        
+        /* Container */
         .main-container {
             padding: 0.5rem 1rem;
-            padding-bottom: 1.5rem; /* Bottom margin to prevent content from reaching page edge */
+            padding-bottom: 1.5rem;
             min-height: calc(100vh - 1.5rem);
+        }
+        
+        /* Print styles */
+        @media print {
+            body { -webkit-print-color-adjust: exact; color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -569,7 +598,7 @@ class PlaywrightPdfService
                     
                     const context = await browser.newContext({
                         viewport: { width: 1200, height: 800 },
-                        deviceScaleFactor: 1.5
+                        deviceScaleFactor: 1.0
                     });
                     
                     const page = await context.newPage();
@@ -577,25 +606,14 @@ class PlaywrightPdfService
                     // Load HTML content
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     await page.setContent(htmlContent, { 
-                        waitUntil: 'domcontentloaded',
+                        waitUntil: 'load',
                         timeout: {$this->timeout}
                     });
                     
-                    // Optimized: Wait for fonts and styles to load (reduced time)
-                    await page.evaluate(() => {
-                        return new Promise((resolve) => {
-                            if (document.fonts && document.fonts.ready) {
-                                document.fonts.ready.then(resolve);
-                            } else {
-                                setTimeout(resolve, 500);
-                            }
-                        });
-                    });
+                    // Ultra-fast: Minimal wait for rendering
+                    await page.waitForTimeout(100);
                     
-                    // Optimized: Reduced CSS application wait
-                    await page.waitForTimeout(300);
-                    
-                    // Generate PDF with optimized options for speed
+                    // Ultra-optimized PDF generation
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
@@ -606,9 +624,9 @@ class PlaywrightPdfService
                             left: '5mm'
                         },
                         displayHeaderFooter: false,
-                        preferCSSPageSize: true,
+                        preferCSSPageSize: false,
                         scale: 1.0,
-                        timeout: 20000
+                        timeout: 15000
                     });
                     
                     // Save PDF
@@ -633,7 +651,7 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(45); // Optimized: 45 seconds timeout (faster failure)
+            $process->setTimeout(30); // Ultra-optimized: 30 seconds max
             $process->run();
             
             if (!$process->isSuccessful()) {
@@ -837,12 +855,6 @@ class PlaywrightPdfService
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
-    <!-- Include Tailwind CSS for exact frontend matching -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Google Fonts for font family support -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Open+Sans:wght@400;500;600;700&family=Lato:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Ensure print styles match screen styles exactly */
         @media print {
