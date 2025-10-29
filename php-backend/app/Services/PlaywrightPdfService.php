@@ -20,7 +20,7 @@ class PlaywrightPdfService
     {
         $this->storageDisk = Storage::disk('public');
         $this->executablePath = $this->detectChromeExecutable();
-        $this->timeout = env('PDF_GENERATION_TIMEOUT', 120000); // 2 minutes default
+        $this->timeout = env('PDF_GENERATION_TIMEOUT', 30000); // Optimized: 30 seconds default
         
         // Validate Chrome executable
         $this->validateChromeExecutable();
@@ -547,9 +547,14 @@ class PlaywrightPdfService
                             '--disable-accelerated-2d-canvas',
                             '--no-first-run',
                             '--no-zygote',
+                            '--single-process',
                             '--disable-gpu',
                             '--disable-web-security',
-                            '--disable-features=VizDisplayCompositor'
+                            '--disable-features=VizDisplayCompositor,AudioServiceOutOfProcess',
+                            '--disable-software-rasterizer',
+                            '--disable-extensions',
+                            '--disable-default-apps',
+                            '--disable-sync'
                         ]
                     };
                     
@@ -562,7 +567,7 @@ class PlaywrightPdfService
                     
                     const context = await browser.newContext({
                         viewport: { width: 1200, height: 800 },
-                        deviceScaleFactor: 2
+                        deviceScaleFactor: 1.5
                     });
                     
                     const page = await context.newPage();
@@ -570,25 +575,25 @@ class PlaywrightPdfService
                     // Load HTML content
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     await page.setContent(htmlContent, { 
-                        waitUntil: 'networkidle',
+                        waitUntil: 'domcontentloaded',
                         timeout: {$this->timeout}
                     });
                     
-                    // Wait for fonts and styles to load
+                    // Optimized: Wait for fonts and styles to load (reduced time)
                     await page.evaluate(() => {
                         return new Promise((resolve) => {
                             if (document.fonts && document.fonts.ready) {
                                 document.fonts.ready.then(resolve);
                             } else {
-                                setTimeout(resolve, 2000);
+                                setTimeout(resolve, 500);
                             }
                         });
                     });
                     
-                    // Additional wait for CSS to fully apply
-                    await page.waitForTimeout(1000);
+                    // Optimized: Reduced CSS application wait
+                    await page.waitForTimeout(300);
                     
-                    // Generate PDF with Playwright's superior options
+                    // Generate PDF with optimized options for speed
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
@@ -601,7 +606,7 @@ class PlaywrightPdfService
                         displayHeaderFooter: false,
                         preferCSSPageSize: true,
                         scale: 1.0,
-                        timeout: 30000
+                        timeout: 20000
                     });
                     
                     // Save PDF
@@ -626,7 +631,7 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(180); // 3 minutes timeout
+            $process->setTimeout(45); // Optimized: 45 seconds timeout (faster failure)
             $process->run();
             
             if (!$process->isSuccessful()) {
