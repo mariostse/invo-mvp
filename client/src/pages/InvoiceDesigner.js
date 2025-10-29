@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
-import { pdf } from '@react-pdf/renderer';
-import InvoicePDFDocument from '../components/pdf/InvoicePDFDocument';
 import { 
   Eye, 
   EyeOff, 
@@ -846,12 +844,10 @@ const InvoiceDesignerContent = () => {
 
     setGeneratingPDF(true);
     try {
-      console.log('🎨 Starting react-pdf PDF generation...');
-      
       // Calculate totals for PDF generation
       const totals = calculateTotals();
       
-      // Prepare invoice data for PDF generation
+      // Prepare invoice data for backend PDF generation
       const invoiceData = {
         invoice_number: previewInvoiceTag,
         issue_date: formData.issueDate || new Date().toISOString().split('T')[0],
@@ -871,63 +867,104 @@ const InvoiceDesignerContent = () => {
           description: item.description || '',
           quantity: item.quantity || 1,
           rate: item.rate || 0,
+          price: item.rate || 0, // Support both 'rate' and 'price' for backend compatibility
+          amount: item.amount || 0,
+          total: item.amount || 0, // Support both 'amount' and 'total' for backend compatibility
+          tax_rate: item.taxRate || 0, // Include individual item tax rate
+          tax_percentage: item.taxRate || 0, // Include tax percentage for PDF templates
+          tax_amount: (item.amount || 0) * ((item.taxRate || 0) / 100), // Calculate tax amount for this item
+          notes: item.notes || ''
         })),
+        payment_details: {
+          iban: formData.iban || '',
+          bic: formData.bic || '',
+          sort_code: formData.sortCode || '',
+          account_number: formData.accountNumber || '',
+          payment_link: formData.paymentLink || ''
+        }
       };
 
-      // Prepare company data
+      // Prepare company data from form
       const companyData = {
         name: formData.businessName || 'Your Company',
         email: formData.businessEmail || '',
         phone: formData.businessPhone || '',
         website: formData.businessWebsite || '',
-        address: formData.businessAddress || '',
+        address: formData.businessAddress || '', // Changed from address_line1 to address
         city: formData.businessCity || '',
         state: formData.businessState || '',
-        zip_code: formData.businessZipCode || '',
+        zip_code: formData.businessZipCode || '', // Changed from postal_code to zip_code
         country: formData.businessCountry || '',
+        currency: formData.currency || 'USD',
         logo_url: uploadedLogo || companySettings?.logo || null,
+        tax_id: formData.businessTaxId || ''
       };
 
       // Prepare customization data
       const customizationData = {
         primary_color: customStyles.primaryColor || '#edff00',
+        font_family: customStyles.fontFamily ? `${customStyles.fontFamily}, sans-serif` : 'Arial, sans-serif',
+        header_background_color: customStyles.headerBackgroundColor || '#edff00',
         show_logo: customStyles.showLogo !== false,
+        show_tax_number: customStyles.showTaxNumber !== false,
+        show_payment_terms: customStyles.showPaymentTerms !== false,
         show_notes: customStyles.showNotes !== false,
-        show_company_address: true,
+        show_item_codes: customStyles.showItemCodes || false,
+        show_company_address: true, // Always show company address
         show_website: customStyles.showWebsite !== false,
-        show_contact_info: true,
+        show_contact_info: true // Always show contact info
       };
 
-      // Generate PDF using react-pdf
-      const doc = <InvoicePDFDocument 
-        invoiceData={invoiceData}
-        companyData={companyData}
-        customization={customizationData}
-        currency={formData.currency || 'USD'}
-      />;
+      // Debug font family
+      console.log('🔤 Font Family Debug:', {
+        customStylesFontFamily: customStyles.fontFamily,
+        customizationDataFontFamily: customizationData.font_family,
+        selectedTemplate: selectedTemplate
+      });
 
-      // Convert to blob
-      const asPdf = pdf(doc);
-      const blob = await asPdf.toBlob();
+      // Call backend PDF generation service
+      const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
+      const response = await fetch(`${API_BASE}/api/pdf/draft`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          invoice_data: invoiceData,
+          company_data: companyData,
+          customization: customizationData,
+          template: selectedTemplate
+        })
+      });
 
-      // Generate filename
-      const filename = 'invoice-' + 
-        (formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled') + 
-        '-' + new Date().toISOString().split('T')[0] + '.pdf';
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to generate PDF');
+      }
+
+      const result = await response.json();
       
-      // Download PDF
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
+      // Download the PDF
+      const downloadResponse = await fetch(`${API_BASE}/api/pdf/download?pdf_path=${encodeURIComponent(result.pdf_path)}`);
+      
+      if (!downloadResponse.ok) {
+        throw new Error('Failed to download PDF');
+      }
 
-      console.log('✅ react-pdf PDF generated successfully');
+      const blob = await downloadResponse.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'invoice-' + (formData.customerName?.replace(/[^a-zA-Z0-9]/g, '-') || 'untitled') + '-' + new Date().toISOString().split('T')[0] + '.pdf';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      console.log('PDF downloaded successfully');
     } catch (error) {
-      console.error('❌ Error generating PDF:', error);
+      console.error('Error generating PDF:', error);
       alert('Failed to generate PDF: ' + error.message);
     } finally {
       setGeneratingPDF(false);
