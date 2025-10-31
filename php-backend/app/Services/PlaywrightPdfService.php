@@ -15,15 +15,65 @@ class PlaywrightPdfService
     protected $executablePath;
     protected $timeout;
     protected $tempFiles = [];
+    protected static $browserEndpoint = null; // WebSocket endpoint for browser reuse
+    protected static $browserPidFile = '/tmp/playwright_browser.pid';
 
     public function __construct()
     {
         $this->storageDisk = Storage::disk('public');
         $this->executablePath = $this->detectChromeExecutable();
-        $this->timeout = env('PDF_GENERATION_TIMEOUT', 20000); // Ultra-optimized: 20 seconds
+        $this->timeout = env('PDF_GENERATION_TIMEOUT', 15000); // Aggressive: 15 seconds
         
         // Validate Chrome executable
         $this->validateChromeExecutable();
+        
+        // Initialize browser pooling
+        $this->initializeBrowserPool();
+    }
+    
+    /**
+     * Initialize browser pool - check if browser is already running
+     */
+    private function initializeBrowserPool(): void
+    {
+        // Check if we have a running browser
+        if (file_exists(self::$browserPidFile)) {
+            $wsEndpoint = file_get_contents(self::$browserPidFile);
+            if ($wsEndpoint && $this->isBrowserAlive($wsEndpoint)) {
+                self::$browserEndpoint = $wsEndpoint;
+                Log::info('Reusing existing browser instance', ['endpoint' => $wsEndpoint]);
+            } else {
+                // Clean up stale file
+                @unlink(self::$browserPidFile);
+                self::$browserEndpoint = null;
+            }
+        }
+    }
+    
+    /**
+     * Check if browser is still alive
+     */
+    private function isBrowserAlive($wsEndpoint): bool
+    {
+        // Quick check - if file is older than 5 minutes, consider it stale
+        if (!file_exists(self::$browserPidFile)) {
+            return false;
+        }
+        
+        $fileAge = time() - filemtime(self::$browserPidFile);
+        if ($fileAge > 300) { // 5 minutes
+            return false;
+        }
+        
+        return true;
+    }
+    
+    /**
+     * Get browser PID file path
+     */
+    private function getBrowserPidFile(): string
+    {
+        return self::$browserPidFile;
     }
 
     /**
@@ -84,15 +134,21 @@ class PlaywrightPdfService
      */
     private function detectChromeExecutable(): string
     {
-        // Possible Chrome executable paths
+        // PRIORITY 1: Check for Playwright-specific Chrome installation (dynamic version detection)
+        $playwrightPaths = glob('/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome');
+        if (!empty($playwrightPaths)) {
+            sort($playwrightPaths); // Get latest version
+            $path = end($playwrightPaths);
+            Log::info('Chromium found via Playwright', ['path' => $path]);
+            return $path;
+        }
+
+        // PRIORITY 2: Check common system paths
         $possiblePaths = [
-            // Docker/Linux paths
-            '/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome',
             '/usr/bin/chromium-browser',
             '/usr/bin/chromium',
             '/usr/bin/google-chrome',
             '/usr/bin/google-chrome-stable',
-            // System paths
             '/usr/local/bin/chromium',
             '/opt/google/chrome/chrome',
             // Windows paths (for development)
@@ -100,21 +156,16 @@ class PlaywrightPdfService
             'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
         ];
 
-        // Check for Playwright-specific Chrome installation
-        $playwrightPaths = glob('/root/.cache/ms-playwright/chromium-*/chrome-linux/chrome');
-        if (!empty($playwrightPaths)) {
-            return $playwrightPaths[0];
-        }
-
-        // Check other possible paths
         foreach ($possiblePaths as $path) {
             if (file_exists($path)) {
+                Log::info('Chromium found in system path', ['path' => $path]);
                 return $path;
             }
         }
 
-        // Fallback to Playwright's default path
-        return '/root/.cache/ms-playwright/chromium-1193/chrome-linux/chrome';
+        // FALLBACK: Return empty string to let Playwright use its default
+        Log::warning('Chromium executable not found, letting Playwright use default');
+        return '';
     }
 
     /**
@@ -300,71 +351,36 @@ class PlaywrightPdfService
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <style>
-        /* Reset and base styles */
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { margin: 0; padding: 0; min-height: 100vh; background: white; font-family: ' . $fontFamily . '; }
-        
-        /* Utility classes to replace Tailwind */
-        .bg-white { background-color: white; }
-        .text-left { text-align: left; }
-        .text-right { text-align: right; }
-        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
-        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
-        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #fff; }
+        .text-sm { font-size: 14px; }
+        .text-lg { font-size: 18px; }
+        .text-xl { font-size: 20px; }
+        .text-2xl { font-size: 24px; }
         .font-bold { font-weight: 700; }
         .font-semibold { font-weight: 600; }
-        .font-medium { font-weight: 500; }
-        .mb-1 { margin-bottom: 0.25rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .mb-4 { margin-bottom: 1rem; }
-        .mb-6 { margin-bottom: 1.5rem; }
-        .mt-1 { margin-top: 0.25rem; }
-        .mt-2 { margin-top: 0.5rem; }
-        .mt-4 { margin-top: 1rem; }
-        .mt-6 { margin-top: 1.5rem; }
-        .mt-8 { margin-top: 2rem; }
-        .p-4 { padding: 1rem; }
-        .p-6 { padding: 1.5rem; }
-        .pb-8 { padding-bottom: 2rem; }
-        .border-l-4 { border-left-width: 4px; border-left-style: solid; }
-        .rounded-lg { border-radius: 0.5rem; }
-        .rounded-md { border-radius: 0.375rem; }
-        .h-16 { height: 4rem; }
-        .w-auto { width: auto; }
-        .w-full { width: 100%; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .p-4 { padding: 16px; }
+        .p-6 { padding: 24px; }
+        .text-right { text-align: right; }
+        .border-l-4 { border-left: 4px solid; }
+        .rounded-lg { border-radius: 8px; }
         .flex { display: flex; }
-        .flex-1 { flex: 1 1 0%; }
+        .flex-1 { flex: 1; }
         .justify-between { justify-content: space-between; }
-        .items-start { align-items: flex-start; }
-        .items-center { align-items: center; }
-        
-        /* Table styles */
+        .w-full { width: 100%; }
         table { width: 100%; border-collapse: collapse; }
-        th { background-color: #f9fafb; padding: 0.75rem; text-align: left; font-weight: 600; font-size: 0.875rem; border-bottom: 2px solid #e5e7eb; }
-        td { padding: 0.75rem; font-size: 0.875rem; border-bottom: 1px solid #e5e7eb; }
-        
-        /* Total box */
-        .total-amount-box {
-            background-color: #f3f4f6;
-            border-left: 4px solid ' . $primaryColor . ';
-            padding: 0.5rem 1rem;
-            border-radius: 0.25rem;
-            display: inline-block;
-        }
-        
-        /* Container */
-        .main-container {
-            padding: 0.5rem 1rem;
-            padding-bottom: 1.5rem;
-            min-height: calc(100vh - 1.5rem);
-        }
-        
-        /* Print styles */
-        @media print {
-            body { -webkit-print-color-adjust: exact; color-adjust: exact; print-color-adjust: exact; }
-        }
+        th { background: #f9fafb; padding: 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
+        .total-amount-box { background: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding: 8px 16px; border-radius: 4px; display: inline-block; }
+        .main-container { padding: 8px 16px 24px; }
+        @media print { body { -webkit-print-color-adjust: exact; } }
     </style>
 </head>
 <body class="bg-white" style="font-family: ' . $fontFamily . ';">
@@ -558,43 +574,79 @@ class PlaywrightPdfService
             $tempPdfFile = tempnam(sys_get_temp_dir(), 'playwright_pdf_') . '.pdf';
             $this->tempFiles[] = $tempPdfFile;
             
-            // Enhanced Playwright script with superior PDF generation
+            // Browser pooling script with reuse support
+            $browserEndpoint = self::$browserEndpoint ? "'" . self::$browserEndpoint . "'" : 'null';
             $playwrightScript = "
             const { chromium } = require('/var/www/html/node_modules/playwright');
             const fs = require('fs');
             
             (async () => {
                 let browser = null;
+                let shouldCloseBrowser = false;
+                
                 try {
-                    // Launch browser with detected executable path
-                    const launchOptions = {
-                        headless: true,
-                        args: [
+                    // Try to reuse existing browser first
+                    const existingEndpoint = {$browserEndpoint};
+                    
+                    if (existingEndpoint) {
+                        try {
+                            console.log('Attempting to reuse browser:', existingEndpoint);
+                            browser = await chromium.connect(existingEndpoint);
+                            console.log('Successfully reused browser!');
+                        } catch (e) {
+                            console.log('Failed to reuse browser:', e.message);
+                            browser = null;
+                        }
+                    }
+                    
+                    // Launch new browser if reuse failed
+                    if (!browser) {
+                        console.log('Launching new browser instance...');
+                        shouldCloseBrowser = false; // Keep it alive for reuse
+                        
+                        const launchOptions = {
+                            headless: true,
+                            args: [
                             '--no-sandbox',
                             '--disable-setuid-sandbox',
                             '--disable-dev-shm-usage',
-                            '--disable-accelerated-2d-canvas',
-                            '--no-first-run',
                             '--disable-gpu',
-                            '--disable-web-security',
-                            '--disable-features=VizDisplayCompositor',
                             '--disable-software-rasterizer',
                             '--disable-extensions',
+                            '--disable-background-networking',
+                            '--disable-background-timer-throttling',
+                            '--disable-backgrounding-occluded-windows',
+                            '--disable-renderer-backgrounding',
+                            '--disable-features=TranslateUI,BlinkGenPropertyTrees',
+                            '--disable-ipc-flooding-protection',
+                            '--disable-client-side-phishing-detection',
                             '--disable-default-apps',
+                            '--disable-hang-monitor',
+                            '--disable-popup-blocking',
+                            '--disable-prompt-on-repost',
                             '--disable-sync',
                             '--disable-breakpad',
-                            '--disable-component-update',
-                            '--disable-domain-reliability',
-                            '--disable-background-networking'
+                            '--metrics-recording-only',
+                            '--no-first-run',
+                            '--safebrowsing-disable-auto-update',
+                            '--password-store=basic',
+                            '--use-mock-keychain',
+                            '--mute-audio'
                         ]
                     };
                     
-                    // Add executable path if it exists
-                    if ('{$this->executablePath}' && '{$this->executablePath}' !== '') {
-                        launchOptions.executablePath = '{$this->executablePath}';
+                        // Add executable path if it exists
+                        if ('{$this->executablePath}' && '{$this->executablePath}' !== '') {
+                            launchOptions.executablePath = '{$this->executablePath}';
+                        }
+                        
+                        browser = await chromium.launch(launchOptions);
+                        
+                        // Save WebSocket endpoint for reuse
+                        const wsEndpoint = browser.wsEndpoint();
+                        fs.writeFileSync('{$this->getBrowserPidFile()}', wsEndpoint);
+                        console.log('Browser launched, endpoint saved:', wsEndpoint);
                     }
-                    
-                    browser = await chromium.launch(launchOptions);
                     
                     const context = await browser.newContext({
                         viewport: { width: 1200, height: 800 },
@@ -603,17 +655,16 @@ class PlaywrightPdfService
                     
                     const page = await context.newPage();
                     
-                    // Load HTML content
+                    // Load HTML content - NO WAITING
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     await page.setContent(htmlContent, { 
-                        waitUntil: 'load',
+                        waitUntil: 'commit',
                         timeout: {$this->timeout}
                     });
                     
-                    // Ultra-fast: Minimal wait for rendering
-                    await page.waitForTimeout(100);
+                    // ZERO wait - generate immediately
                     
-                    // Ultra-optimized PDF generation
+                    // EXTREME SPEED PDF generation
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
@@ -625,8 +676,8 @@ class PlaywrightPdfService
                         },
                         displayHeaderFooter: false,
                         preferCSSPageSize: false,
-                        scale: 1.0,
-                        timeout: 15000
+                        scale: 0.95,
+                        timeout: 10000
                     });
                     
                     // Save PDF
@@ -636,9 +687,13 @@ class PlaywrightPdfService
                     
                 } catch (error) {
                     console.error('Playwright error:', error.message);
+                    // Clean up endpoint file on error
+                    try { fs.unlinkSync('{$this->getBrowserPidFile()}'); } catch(e) {}
                     process.exit(1);
                 } finally {
-                    if (browser) {
+                    // DON'T close browser - keep it alive for reuse!
+                    // Only close if we explicitly need to
+                    if (browser && shouldCloseBrowser) {
                         await browser.close();
                     }
                 }
@@ -651,7 +706,7 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(30); // Ultra-optimized: 30 seconds max
+            $process->setTimeout(20); // EXTREME: 20 seconds max
             $process->run();
             
             if (!$process->isSuccessful()) {
