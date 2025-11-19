@@ -583,16 +583,21 @@ class PlaywrightPdfService
             (async () => {
                 let browser = null;
                 let shouldCloseBrowser = false;
+                const startTime = Date.now();
                 
                 try {
+                    console.log('=== PDF GENERATION START ===');
+                    console.log('Timestamp:', new Date().toISOString());
+                    
                     // Try to reuse existing browser first
                     const existingEndpoint = {$browserEndpoint};
                     
                     if (existingEndpoint) {
                         try {
+                            const connectStart = Date.now();
                             console.log('Attempting to reuse browser:', existingEndpoint);
                             browser = await chromium.connect(existingEndpoint);
-                            console.log('Successfully reused browser!');
+                            console.log('Successfully reused browser! Took:', Date.now() - connectStart, 'ms');
                         } catch (e) {
                             console.log('Failed to reuse browser:', e.message);
                             browser = null;
@@ -601,6 +606,7 @@ class PlaywrightPdfService
                     
                     // Launch new browser if reuse failed
                     if (!browser) {
+                        const launchStart = Date.now();
                         console.log('Launching new browser instance...');
                         shouldCloseBrowser = false; // Keep it alive for reuse
                         
@@ -641,35 +647,43 @@ class PlaywrightPdfService
                         }
                         
                         browser = await chromium.launch(launchOptions);
+                        console.log('Browser launched! Took:', Date.now() - launchStart, 'ms');
                         
                         // ONLY save endpoint when launching (not when connecting)
                         if (browser && typeof browser.wsEndpoint === 'function') {
                             const wsEndpoint = browser.wsEndpoint();
                             fs.writeFileSync('{$this->getBrowserPidFile()}', wsEndpoint);
-                            console.log('Browser launched, endpoint saved:', wsEndpoint);
+                            console.log('Endpoint saved:', wsEndpoint);
                         } else {
-                            console.log('Browser launched successfully (endpoint not available)');
+                            console.log('Endpoint not available');
                         }
                     }
                     
+                    const contextStart = Date.now();
                     const context = await browser.newContext({
                         viewport: { width: 800, height: 600 },
                         deviceScaleFactor: 1.0
                     });
+                    console.log('Context created! Took:', Date.now() - contextStart, 'ms');
                     
+                    const pageStart = Date.now();
                     const page = await context.newPage();
+                    console.log('Page created! Took:', Date.now() - pageStart, 'ms');
                     
                     // Load HTML content - ULTRA FAST MODE
+                    const loadStart = Date.now();
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     await page.setContent(htmlContent, { 
                         waitUntil: 'domcontentloaded',
                         timeout: {$this->timeout}
                     });
+                    console.log('HTML loaded! Took:', Date.now() - loadStart, 'ms');
                     
                     // Tiny wait for DOM to settle
                     await page.waitForTimeout(50);
                     
                     // ULTRA-AGGRESSIVE SPEED PDF generation
+                    const pdfStart = Date.now();
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
@@ -685,13 +699,20 @@ class PlaywrightPdfService
                         timeout: 12000
                     });
                     
+                    console.log('PDF generated! Took:', Date.now() - pdfStart, 'ms');
+                    
                     // Save PDF
                     fs.writeFileSync('{$tempPdfFile}', pdf);
                     
-                    console.log('Playwright PDF generated successfully');
+                    console.log('=== PDF GENERATION COMPLETE ===');
+                    console.log('Total time:', Date.now() - startTime, 'ms');
+                    console.log('PDF size:', pdf.length, 'bytes');
                     
                 } catch (error) {
-                    console.error('Playwright error:', error.message);
+                    console.error('=== PDF GENERATION FAILED ===');
+                    console.error('Error:', error.message);
+                    console.error('Time before failure:', Date.now() - startTime, 'ms');
+                    console.error('Stack:', error.stack);
                     // Clean up endpoint file on error
                     try { fs.unlinkSync('{$this->getBrowserPidFile()}'); } catch(e) {}
                     process.exit(1);
@@ -699,7 +720,12 @@ class PlaywrightPdfService
                     // DON'T close browser - keep it alive for reuse!
                     // Only close if we explicitly need to
                     if (browser && shouldCloseBrowser) {
-                        await browser.close();
+                        try {
+                            await browser.close();
+                            console.log('Browser closed');
+                        } catch (e) {
+                            console.error('Error closing browser:', e.message);
+                        }
                     }
                 }
             })();
@@ -711,7 +737,7 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(25); // ULTRA-AGGRESSIVE: 25 seconds max
+            $process->setTimeout(30); // Diagnostic: 30 seconds to see full logs
             $process->run();
             
             if (!$process->isSuccessful()) {
