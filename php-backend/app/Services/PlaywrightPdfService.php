@@ -344,6 +344,17 @@ class PlaywrightPdfService
             'customization' => $customization
         ]);
         
+        // Extract font name for Google Fonts import
+        $fontName = explode(',', $fontFamily)[0];
+        $fontName = trim(str_replace(['"', "'"], '', $fontName));
+        $googleFontsUrl = '';
+        
+        // Only load Google Fonts for common custom fonts
+        $customFonts = ['Inter', 'Playfair Display', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Poppins', 'Merriweather'];
+        if (in_array($fontName, $customFonts)) {
+            $googleFontsUrl = '@import url(\'https://fonts.googleapis.com/css2?family=' . str_replace(' ', '+', $fontName) . ':wght@400;500;600;700&display=swap\');';
+        }
+        
         return '<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -351,6 +362,7 @@ class PlaywrightPdfService
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <style>
+        ' . $googleFontsUrl . '
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: ' . $fontFamily . '; background: #fff; }
         .text-sm { font-size: 14px; }
@@ -374,11 +386,22 @@ class PlaywrightPdfService
         .flex { display: flex; }
         .flex-1 { flex: 1; }
         .justify-between { justify-content: space-between; }
+        .justify-end { justify-content: flex-end; }
+        .items-center { align-items: center; }
         .w-full { width: 100%; }
+        .w-80 { width: 320px; }
+        .space-y-2 > * + * { margin-top: 8px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .border-t-2 { border-top: 2px solid; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-900 { color: #111827; }
         table { width: 100%; border-collapse: collapse; }
         th { background: #f9fafb; padding: 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
         td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
-        .total-amount-box { background: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding: 8px 16px; border-radius: 4px; display: inline-block; }
+        .total-amount-box { background: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding: 12px 20px; border-radius: 4px; display: inline-block; }
         .main-container { padding: 8px 16px 24px; }
         @media print { body { -webkit-print-color-adjust: exact; } }
     </style>
@@ -493,10 +516,10 @@ class PlaywrightPdfService
                             <span class="font-semibold text-gray-900 text-sm">' . $formatCurrency($taxAmount) . '</span>
                         </div>' : '') . '
                         
-                        <div class="flex justify-between py-3 border-t-2 border-gray-200">
+                        <div class="flex justify-between items-center py-3 border-t-2 border-gray-200">
                             <span class="text-xl font-bold text-gray-900" style="font-family: ' . $fontFamily . ';">Total:</span>
-                            <div class="total-amount-box" style="background-color: #f3f4f6; border-left: 4px solid ' . $primaryColor . '; padding: 0.5rem 1rem; border-radius: 0.25rem; display: inline-block;">
-                                <span class="text-2xl font-bold text-black" style="font-family: ' . $fontFamily . ';">
+                            <div class="total-amount-box">
+                                <span class="text-2xl font-bold" style="color: #000; font-family: ' . $fontFamily . ';">
                                     ' . $formatCurrency($total) . '
                                 </span>
                             </div>
@@ -679,15 +702,15 @@ class PlaywrightPdfService
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     console.log('[' + (Date.now() - scriptStart) + 'ms] HTML file size:', htmlContent.length, 'bytes');
                     await page.setContent(htmlContent, { 
-                        waitUntil: 'domcontentloaded',
+                        waitUntil: 'load',
                         timeout: {$this->timeout}
                     });
                     console.log('[' + (Date.now() - scriptStart) + 'ms] ✓ HTML loaded! (took ' + (Date.now() - loadStart) + 'ms)');
                     
-                    // Tiny wait for DOM to settle
-                    console.log('[' + (Date.now() - scriptStart) + 'ms] Waiting 50ms for DOM to settle...');
-                    await page.waitForTimeout(50);
-                    console.log('[' + (Date.now() - scriptStart) + 'ms] ✓ DOM settled');
+                    // Wait for fonts to load (Google Fonts needs time)
+                    console.log('[' + (Date.now() - scriptStart) + 'ms] Waiting 200ms for fonts to load...');
+                    await page.waitForTimeout(200);
+                    console.log('[' + (Date.now() - scriptStart) + 'ms] ✓ Fonts loaded');
                     
                     // Professional PDF generation with proper margins and scale
                     const pdfStart = Date.now();
