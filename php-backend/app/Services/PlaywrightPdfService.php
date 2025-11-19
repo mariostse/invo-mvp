@@ -653,35 +653,36 @@ class PlaywrightPdfService
                     }
                     
                     const context = await browser.newContext({
-                        viewport: { width: 1200, height: 800 },
+                        viewport: { width: 800, height: 600 },
                         deviceScaleFactor: 1.0
                     });
                     
                     const page = await context.newPage();
                     
-                    // Load HTML content - NO WAITING
+                    // Load HTML content - ULTRA FAST MODE
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     await page.setContent(htmlContent, { 
-                        waitUntil: 'commit',
+                        waitUntil: 'domcontentloaded',
                         timeout: {$this->timeout}
                     });
                     
-                    // ZERO wait - generate immediately
+                    // Tiny wait for DOM to settle
+                    await page.waitForTimeout(50);
                     
-                    // EXTREME SPEED PDF generation
+                    // ULTRA-AGGRESSIVE SPEED PDF generation
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
                         margin: {
-                            top: '5mm',
-                            right: '5mm',
-                            bottom: '10mm',
-                            left: '5mm'
+                            top: '2mm',
+                            right: '2mm',
+                            bottom: '2mm',
+                            left: '2mm'
                         },
                         displayHeaderFooter: false,
                         preferCSSPageSize: false,
-                        scale: 0.95,
-                        timeout: 10000
+                        scale: 0.75,
+                        timeout: 12000
                     });
                     
                     // Save PDF
@@ -710,7 +711,7 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(20); // EXTREME: 20 seconds max
+            $process->setTimeout(25); // ULTRA-AGGRESSIVE: 25 seconds max
             $process->run();
             
             if (!$process->isSuccessful()) {
