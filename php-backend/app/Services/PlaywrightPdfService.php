@@ -749,33 +749,68 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $processStartTime = microtime(true);
-            Log::info('Starting Playwright process', ['timeout' => 25]);
+            
+            // Log detailed info about what we're about to run
+            Log::info('=== STARTING PLAYWRIGHT PROCESS ===', [
+                'script_file' => $scriptFile,
+                'script_exists' => file_exists($scriptFile),
+                'script_size' => file_exists($scriptFile) ? filesize($scriptFile) : 0,
+                'temp_html' => $tempHtmlFile,
+                'html_exists' => file_exists($tempHtmlFile),
+                'html_size' => file_exists($tempHtmlFile) ? filesize($tempHtmlFile) : 0,
+                'node_path' => '/usr/bin/node',
+                'timeout' => 25
+            ]);
             
             $process = new Process(['node', $scriptFile]);
             $process->setTimeout(25); // ULTRA-AGGRESSIVE: 25 seconds max
-            $process->run();
+            
+            // Run and capture ALL output in real-time
+            $processOutput = '';
+            $processError = '';
+            $process->run(function ($type, $buffer) use (&$processOutput, &$processError) {
+                if ($type === Process::ERR) {
+                    $processError .= $buffer;
+                    error_log('[PLAYWRIGHT ERROR] ' . $buffer);
+                } else {
+                    $processOutput .= $buffer;
+                    error_log('[PLAYWRIGHT OUTPUT] ' . $buffer);
+                }
+            });
             
             $processDuration = microtime(true) - $processStartTime;
-            Log::info('Playwright process completed', [
+            
+            Log::info('=== PLAYWRIGHT PROCESS FINISHED ===', [
                 'duration' => round($processDuration, 2) . 's',
                 'success' => $process->isSuccessful(),
-                'exit_code' => $process->getExitCode()
+                'exit_code' => $process->getExitCode(),
+                'timed_out' => !$process->isSuccessful() && $process->getExitCode() === null,
+                'output_length' => strlen($processOutput),
+                'error_length' => strlen($processError)
             ]);
             
-            if (!$process->isSuccessful()) {
-                $errorOutput = $process->getErrorOutput();
-                $output = $process->getOutput();
-                Log::error('Playwright process failed', [
-                    'duration' => round($processDuration, 2) . 's',
-                    'exit_code' => $process->getExitCode(),
-                    'output' => $output,
-                    'error' => $errorOutput
-                ]);
-                throw new Exception("Playwright execution failed: {$errorOutput} {$output}");
+            // Always log the full output for debugging
+            if ($processOutput) {
+                error_log('=== FULL PLAYWRIGHT OUTPUT ===');
+                error_log($processOutput);
+                error_log('=== END PLAYWRIGHT OUTPUT ===');
             }
             
-            // Log the Playwright output for debugging
-            Log::info('Playwright output', ['output' => $process->getOutput()]);
+            if ($processError) {
+                error_log('=== FULL PLAYWRIGHT ERROR ===');
+                error_log($processError);
+                error_log('=== END PLAYWRIGHT ERROR ===');
+            }
+            
+            if (!$process->isSuccessful()) {
+                Log::error('=== PLAYWRIGHT PROCESS FAILED ===', [
+                    'duration' => round($processDuration, 2) . 's',
+                    'exit_code' => $process->getExitCode(),
+                    'output' => $processOutput,
+                    'error' => $processError
+                ]);
+                throw new Exception("Playwright execution failed (exit code: {$process->getExitCode()}): {$processError} {$processOutput}");
+            }
             
             if (!file_exists($tempPdfFile) || filesize($tempPdfFile) === 0) {
                 throw new Exception("PDF file not generated or is empty");
@@ -801,11 +836,22 @@ class PlaywrightPdfService
             return $relativePath;
             
         } catch (Exception $e) {
-            Log::error('Playwright PDF generation failed', [
+            Log::error('=== PLAYWRIGHT PDF GENERATION FAILED ===', [
                 'error' => $e->getMessage(),
+                'error_class' => get_class($e),
                 'temp_html' => $tempHtmlFile,
-                'temp_pdf' => $tempPdfFile
+                'temp_html_exists' => $tempHtmlFile && file_exists($tempHtmlFile),
+                'temp_pdf' => $tempPdfFile,
+                'temp_pdf_exists' => $tempPdfFile && file_exists($tempPdfFile),
+                'trace' => $e->getTraceAsString()
             ]);
+            
+            // Also output to stderr so it appears in Koyeb logs
+            error_log('=== PDF GENERATION ERROR ===');
+            error_log('Error: ' . $e->getMessage());
+            error_log('Class: ' . get_class($e));
+            error_log('========================');
+            
             throw $e;
         }
     }
