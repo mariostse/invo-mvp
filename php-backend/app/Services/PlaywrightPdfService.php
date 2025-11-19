@@ -661,8 +661,8 @@ class PlaywrightPdfService
                     
                     const contextStart = Date.now();
                     const context = await browser.newContext({
-                        viewport: { width: 800, height: 600 },
-                        deviceScaleFactor: 1.0
+                        viewport: { width: 600, height: 400 },
+                        deviceScaleFactor: 0.8
                     });
                     console.log('Context created! Took:', Date.now() - contextStart, 'ms');
                     
@@ -670,33 +670,48 @@ class PlaywrightPdfService
                     const page = await context.newPage();
                     console.log('Page created! Took:', Date.now() - pageStart, 'ms');
                     
-                    // Load HTML content - ULTRA FAST MODE
+                    // Block ALL external requests (images, fonts, stylesheets, etc.)
+                    await page.route('**/*', (route) => {
+                        const resourceType = route.request().resourceType();
+                        const url = route.request().url();
+                        
+                        // Only allow the HTML document itself
+                        if (resourceType === 'document') {
+                            route.continue();
+                        } else {
+                            // Block everything else
+                            route.abort();
+                        }
+                    });
+                    console.log('Request blocking enabled');
+                    
+                    // Load HTML content - EXTREME FAST MODE
                     const loadStart = Date.now();
                     const htmlContent = fs.readFileSync('{$tempHtmlFile}', 'utf8');
                     await page.setContent(htmlContent, { 
                         waitUntil: 'domcontentloaded',
-                        timeout: {$this->timeout}
+                        timeout: 10000
                     });
                     console.log('HTML loaded! Took:', Date.now() - loadStart, 'ms');
                     
-                    // Tiny wait for DOM to settle
-                    await page.waitForTimeout(50);
+                    // Minimal wait
+                    await page.waitForTimeout(30);
                     
-                    // ULTRA-AGGRESSIVE SPEED PDF generation
+                    // EXTREME MINIMAL QUALITY - MAXIMUM SPEED
                     const pdfStart = Date.now();
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
                         margin: {
-                            top: '2mm',
-                            right: '2mm',
-                            bottom: '2mm',
-                            left: '2mm'
+                            top: '0mm',
+                            right: '0mm',
+                            bottom: '0mm',
+                            left: '0mm'
                         },
                         displayHeaderFooter: false,
                         preferCSSPageSize: false,
-                        scale: 0.75,
-                        timeout: 12000
+                        scale: 0.6,
+                        timeout: 15000
                     });
                     
                     console.log('PDF generated! Took:', Date.now() - pdfStart, 'ms');
@@ -737,7 +752,7 @@ class PlaywrightPdfService
             file_put_contents($scriptFile, $playwrightScript);
             
             $process = new Process(['node', $scriptFile]);
-            $process->setTimeout(30); // Diagnostic: 30 seconds to see full logs
+            $process->setTimeout(35); // EXTREME: 35 seconds - final attempt
             $process->run();
             
             if (!$process->isSuccessful()) {
