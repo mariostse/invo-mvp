@@ -607,33 +607,33 @@ class PlaywrightPdfService
                         const launchOptions = {
                             headless: true,
                             args: [
-                            '--no-sandbox',
-                            '--disable-setuid-sandbox',
-                            '--disable-dev-shm-usage',
-                            '--disable-gpu',
-                            '--disable-software-rasterizer',
-                            '--disable-extensions',
-                            '--disable-background-networking',
-                            '--disable-background-timer-throttling',
-                            '--disable-backgrounding-occluded-windows',
-                            '--disable-renderer-backgrounding',
-                            '--disable-features=TranslateUI,BlinkGenPropertyTrees',
-                            '--disable-ipc-flooding-protection',
-                            '--disable-client-side-phishing-detection',
-                            '--disable-default-apps',
-                            '--disable-hang-monitor',
-                            '--disable-popup-blocking',
-                            '--disable-prompt-on-repost',
-                            '--disable-sync',
-                            '--disable-breakpad',
-                            '--metrics-recording-only',
-                            '--no-first-run',
-                            '--safebrowsing-disable-auto-update',
-                            '--password-store=basic',
-                            '--use-mock-keychain',
-                            '--mute-audio'
-                        ]
-                    };
+                                '--no-sandbox',
+                                '--disable-setuid-sandbox',
+                                '--disable-dev-shm-usage',
+                                '--disable-gpu',
+                                '--disable-software-rasterizer',
+                                '--disable-extensions',
+                                '--disable-background-networking',
+                                '--disable-background-timer-throttling',
+                                '--disable-backgrounding-occluded-windows',
+                                '--disable-renderer-backgrounding',
+                                '--disable-features=TranslateUI,BlinkGenPropertyTrees',
+                                '--disable-ipc-flooding-protection',
+                                '--disable-client-side-phishing-detection',
+                                '--disable-default-apps',
+                                '--disable-hang-monitor',
+                                '--disable-popup-blocking',
+                                '--disable-prompt-on-repost',
+                                '--disable-sync',
+                                '--disable-breakpad',
+                                '--metrics-recording-only',
+                                '--no-first-run',
+                                '--safebrowsing-disable-auto-update',
+                                '--password-store=basic',
+                                '--use-mock-keychain',
+                                '--mute-audio'
+                            ]
+                        };
                     
                         // Add executable path if it exists
                         if ('{$this->executablePath}' && '{$this->executablePath}' !== '') {
@@ -642,10 +642,14 @@ class PlaywrightPdfService
                         
                         browser = await chromium.launch(launchOptions);
                         
-                        // Save WebSocket endpoint for reuse
-                        const wsEndpoint = browser.wsEndpoint();
-                        fs.writeFileSync('{$this->getBrowserPidFile()}', wsEndpoint);
-                        console.log('Browser launched, endpoint saved:', wsEndpoint);
+                        // ONLY save endpoint when launching (not when connecting)
+                        if (browser && typeof browser.wsEndpoint === 'function') {
+                            const wsEndpoint = browser.wsEndpoint();
+                            fs.writeFileSync('{$this->getBrowserPidFile()}', wsEndpoint);
+                            console.log('Browser launched, endpoint saved:', wsEndpoint);
+                        } else {
+                            console.log('Browser launched successfully (endpoint not available)');
+                        }
                     }
                     
                     const context = await browser.newContext({
