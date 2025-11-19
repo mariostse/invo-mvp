@@ -383,13 +383,28 @@ class PlaywrightPdfService
         .text-right { text-align: right; }
         .border-l-4 { border-left: 4px solid; }
         .rounded-lg { border-radius: 8px; }
+        .rounded-md { border-radius: 6px; }
         .flex { display: flex; }
         .flex-1 { flex: 1; }
         .justify-between { justify-content: space-between; }
         .justify-end { justify-content: flex-end; }
         .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
         .w-full { width: 100%; }
         .w-80 { width: 320px; }
+        .w-auto { width: auto; }
+        .h-12 { height: 48px; }
+        .h-16 { height: 64px; }
+        /* Logo constraints - prevent giant logos */
+        .company-logo { 
+            max-width: 180px !important; 
+            max-height: 80px !important; 
+            width: auto !important; 
+            height: auto !important; 
+            object-fit: contain !important;
+            display: block;
+        }
+        .space-x-4 > * + * { margin-left: 16px; }
         .space-y-2 > * + * { margin-top: 8px; }
         .py-1 { padding-top: 4px; padding-bottom: 4px; }
         .py-2 { padding-top: 8px; padding-bottom: 8px; }
@@ -413,7 +428,7 @@ class PlaywrightPdfService
             <div class="flex justify-between items-start">
                 <!-- Left: Company Info -->
                 <div class="' . ($showLogo === false ? 'text-left' : 'flex-1') . '">
-                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-16 w-auto mb-4 rounded-md">' : '') . '
+                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="company-logo mb-4">' : '') . '
                     <h1 class="text-xl font-bold mb-2" style="color: ' . $getTextColorForBackground($headerBgColor) . '; font-family: ' . $fontFamily . ';">
                         ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                     </h1>
@@ -1075,7 +1090,7 @@ class PlaywrightPdfService
             <div class="flex justify-between items-center">
                 <!-- Left: Logo and Company Info -->
                 <div class="flex items-center space-x-4">
-                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="h-12 w-auto rounded-md">' : '') . '
+                    ' . ($showLogo && $logoUrl ? '<img src="' . $logoUrl . '" alt="Company Logo" class="company-logo">' : '') . '
                     <div class="text-sm" style="font-family: ' . $fontFamily . ';">
                         <div class="font-semibold" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb') : '#111827') . ';">
                             ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
