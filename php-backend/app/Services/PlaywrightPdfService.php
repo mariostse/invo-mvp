@@ -1070,16 +1070,75 @@ class PlaywrightPdfService
         }
         
         /* Page margins and spacing */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             margin: 0;
             padding: 0;
             min-height: 100vh;
+            background: #fff;
         }
         
         .main-container {
             padding: 0.5rem 1rem;
             padding-bottom: 1.5rem; /* Bottom margin to prevent content from reaching page edge */
             min-height: calc(100vh - 1.5rem);
+        }
+        
+        /* Layout utilities */
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .space-x-4 > * + * { margin-left: 16px; }
+        .space-y-2 > * + * { margin-top: 8px; }
+        
+        /* Spacing utilities */
+        .mt-1 { margin-top: 4px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .px-8 { padding-left: 32px; padding-right: 32px; }
+        
+        /* Text utilities */
+        .text-xs { font-size: 12px; }
+        .text-sm { font-size: 14px; }
+        .text-base { font-size: 16px; }
+        .text-lg { font-size: 18px; }
+        .text-xl { font-size: 20px; }
+        .text-2xl { font-size: 24px; }
+        .text-3xl { font-size: 30px; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-900 { color: #111827; }
+        .text-right { text-align: right; }
+        
+        /* Border utilities */
+        .border-t { border-top: 1px solid #e5e7eb; }
+        .border-t-2 { border-top: 2px solid; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .rounded-lg { border-radius: 8px; }
+        
+        /* Table styling */
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f9fafb; padding: 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
+        td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
+        
+        /* Logo constraints - CRITICAL for preventing giant logos */
+        .company-logo { 
+            max-width: 180px !important; 
+            max-height: 80px !important; 
+            width: auto !important; 
+            height: auto !important; 
+            object-fit: contain !important;
+            display: block;
         }
     </style>
 </head>
