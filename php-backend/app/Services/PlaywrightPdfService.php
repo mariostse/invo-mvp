@@ -352,7 +352,7 @@ class PlaywrightPdfService
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; background: #fff; }
+        body { font-family: ' . $fontFamily . '; background: #fff; }
         .text-sm { font-size: 14px; }
         .text-lg { font-size: 18px; }
         .text-xl { font-size: 20px; }
