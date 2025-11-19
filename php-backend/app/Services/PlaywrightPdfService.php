@@ -663,7 +663,7 @@ class PlaywrightPdfService
                     const contextStart = Date.now();
                     console.log('[' + (Date.now() - scriptStart) + 'ms] Creating browser context...');
                     const context = await browser.newContext({
-                        viewport: { width: 800, height: 600 },
+                        viewport: { width: 1200, height: 1600 },
                         deviceScaleFactor: 1.0
                     });
                     console.log('[' + (Date.now() - scriptStart) + 'ms] ✓ Context created! (took ' + (Date.now() - contextStart) + 'ms)');
@@ -689,22 +689,22 @@ class PlaywrightPdfService
                     await page.waitForTimeout(50);
                     console.log('[' + (Date.now() - scriptStart) + 'ms] ✓ DOM settled');
                     
-                    // ULTRA-AGGRESSIVE SPEED PDF generation
+                    // Professional PDF generation with proper margins and scale
                     const pdfStart = Date.now();
                     console.log('[' + (Date.now() - scriptStart) + 'ms] Generating PDF...');
                     const pdf = await page.pdf({
                         format: 'A4',
                         printBackground: true,
                         margin: {
-                            top: '2mm',
-                            right: '2mm',
-                            bottom: '2mm',
-                            left: '2mm'
+                            top: '10mm',
+                            right: '10mm',
+                            bottom: '10mm',
+                            left: '10mm'
                         },
                         displayHeaderFooter: false,
                         preferCSSPageSize: false,
-                        scale: 0.75,
-                        timeout: 12000
+                        scale: 1.0,
+                        timeout: 15000
                     });
                     
                     console.log('[' + (Date.now() - scriptStart) + 'ms] ✓ PDF generated! (took ' + (Date.now() - pdfStart) + 'ms)');
