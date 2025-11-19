@@ -720,6 +720,9 @@ class PlaywrightPdfService
                     console.log('Total time:', (Date.now() - scriptStart) + 'ms');
                     console.log('========================================');
                     
+                    // Exit successfully - browser will stay alive but process must exit
+                    process.exit(0);
+                    
                 } catch (error) {
                     console.log('========================================');
                     console.error('✗ PDF GENERATION FAILED');
@@ -732,7 +735,7 @@ class PlaywrightPdfService
                     process.exit(1);
                 } finally {
                     // DON'T close browser - keep it alive for reuse!
-                    // Only close if we explicitly need to
+                    // Browser process will continue running independently
                     if (browser && shouldCloseBrowser) {
                         await browser.close();
                         console.log('Browser closed');
