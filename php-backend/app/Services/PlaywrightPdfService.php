@@ -364,7 +364,19 @@ class PlaywrightPdfService
     <style>
         ' . $googleFontsUrl . '
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: ' . $fontFamily . '; background: #fff; }
+        body { 
+            font-family: ' . $fontFamily . '; 
+            background: #fff; 
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        /* Text wrapping for all elements */
+        h1, h2, h3, h4, h5, h6, p, div, span, td, th, li, label {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            max-width: 100%;
+        }
         .text-sm { font-size: 14px; }
         .text-lg { font-size: 18px; }
         .text-xl { font-size: 20px; }
@@ -1076,6 +1088,16 @@ class PlaywrightPdfService
             padding: 0;
             min-height: 100vh;
             background: #fff;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        
+        /* Text wrapping for all elements */
+        h1, h2, h3, h4, h5, h6, p, div, span, td, th, li, label {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            max-width: 100%;
         }
         
         .main-container {

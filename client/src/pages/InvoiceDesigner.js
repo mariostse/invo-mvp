@@ -1802,6 +1802,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="business@example.com"
                             value={formData.businessEmail}
                             onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
+                            maxLength={100}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessEmail ? 'border-red-500' : 'border-border'
                             }`}
@@ -1819,6 +1820,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="+1 (555) 123-4567"
                             value={formData.businessPhone}
                             onChange={(e) => updateBusinessField('businessPhone', e.target.value)}
+                            maxLength={30}
                             className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                             style={{ backgroundColor: 'var(--input)' }}
                           />
@@ -1831,6 +1833,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="https://www.example.com"
                             value={formData.businessWebsite}
                             onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
+                            maxLength={200}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessWebsite ? 'border-red-500' : 'border-border'
                             }`}
@@ -1848,6 +1851,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="123 Business Street"
                             value={formData.businessAddress}
                             onChange={(e) => updateBusinessField('businessAddress', e.target.value)}
+                            maxLength={150}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessAddress ? 'border-red-500' : 'border-border'
                             }`}
@@ -1865,6 +1869,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="12-3456789"
                             value={formData.businessTaxId}
                             onChange={(e) => updateBusinessField('businessTaxId', e.target.value)}
+                            maxLength={50}
                             className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                             style={{ backgroundColor: 'var(--input)' }}
                           />
@@ -1877,6 +1882,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="City"
                             value={formData.businessCity}
                             onChange={(e) => updateBusinessField('businessCity', e.target.value)}
+                            maxLength={50}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessCity ? 'border-red-500' : 'border-border'
                             }`}
@@ -1894,6 +1900,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="State"
                             value={formData.businessState}
                             onChange={(e) => updateBusinessField('businessState', e.target.value)}
+                            maxLength={50}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessState ? 'border-red-500' : 'border-border'
                             }`}
@@ -1911,6 +1918,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="12345"
                             value={formData.businessZipCode}
                             onChange={(e) => updateBusinessField('businessZipCode', e.target.value)}
+                            maxLength={20}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessZipCode ? 'border-red-500' : 'border-border'
                             }`}
@@ -1928,6 +1936,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="Country"
                             value={formData.businessCountry}
                             onChange={(e) => updateBusinessField('businessCountry', e.target.value)}
+                            maxLength={50}
                             className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                             style={{ backgroundColor: 'var(--input)' }}
                           />
@@ -1981,6 +1990,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="Enter client name"
                       value={formData.customerName}
                       onChange={(e) => updateCustomerField('customerName', e.target.value)}
+                      maxLength={100}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerName ? 'border-red-500' : 'border-border'
                       }`}
@@ -1998,6 +2008,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="client@example.com"
                       value={formData.customerEmail}
                       onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
+                      maxLength={100}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                       style={{ backgroundColor: 'var(--input)' }}
                     />
@@ -2010,6 +2021,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="+1 (555) 123-4567"
                       value={formData.customerPhone}
                       onChange={(e) => updateCustomerField('customerPhone', e.target.value)}
+                      maxLength={30}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                       style={{ backgroundColor: 'var(--input)' }}
                     />
@@ -2022,6 +2034,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="123 Main Street"
                       value={formData.customerAddress}
                       onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
+                      maxLength={150}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerAddress ? 'border-red-500' : 'border-border'
                       }`}
@@ -2039,6 +2052,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="City"
                       value={formData.customerCity}
                       onChange={(e) => updateCustomerField('customerCity', e.target.value)}
+                      maxLength={50}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerCity ? 'border-red-500' : 'border-border'
                       }`}
@@ -2056,6 +2070,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="State"
                       value={formData.customerState}
                       onChange={(e) => updateCustomerField('customerState', e.target.value)}
+                      maxLength={50}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerState ? 'border-red-500' : 'border-border'
                       }`}
@@ -2071,6 +2086,7 @@ const InvoiceDesignerContent = () => {
                     <input
                       type="text"
                       placeholder="12345"
+                      maxLength={20}
                       value={formData.customerZipCode}
                       onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
@@ -2088,6 +2104,7 @@ const InvoiceDesignerContent = () => {
                     <input
                       type="text"
                       placeholder="Country"
+                      maxLength={50}
                       value={formData.customerCountry}
                       onChange={(e) => updateCustomerField('customerCountry', e.target.value)}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
@@ -2449,14 +2466,15 @@ const InvoiceDesignerContent = () => {
                      >
                      {/* Description */}
                      <div className="col-span-5">
-                       <input
-                         type="text"
-                         placeholder="What work was completed?"
-                         value={item.description}
-                         onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
-                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                         style={{ backgroundColor: 'var(--input)' }}
-                       />
+                      <input
+                        type="text"
+                        placeholder="What work was completed?"
+                        value={item.description}
+                        onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                        maxLength={200}
+                        className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                        style={{ backgroundColor: 'var(--input)' }}
+                      />
                        
 
                      </div>
@@ -2535,13 +2553,14 @@ const InvoiceDesignerContent = () => {
                            <div>
                              <label className="text-xs text-muted-foreground mb-1 block">Notes (optional)</label>
                              <textarea
-                               placeholder="Add any additional notes for this item..."
-                               value={item.notes || ''}
-                               onChange={(e) => updateLineItem(item.id, 'notes', e.target.value)}
-                               className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
-                               style={{ backgroundColor: 'var(--input)' }}
-                               rows={2}
-                             />
+                              placeholder="Add any additional notes for this item..."
+                              value={item.notes || ''}
+                              onChange={(e) => updateLineItem(item.id, 'notes', e.target.value)}
+                              maxLength={300}
+                              className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
+                              style={{ backgroundColor: 'var(--input)' }}
+                              rows={2}
+                            />
                            </div>
                            
                            <div className="flex items-center justify-between">
@@ -2743,6 +2762,7 @@ const InvoiceDesignerContent = () => {
                                     placeholder="Enter business name"
                                     value={formData.businessName}
                                     onChange={(e) => updateBusinessField('businessName', e.target.value)}
+                                    maxLength={100}
                                     className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                                       validationErrors.businessName ? 'border-red-500' : 'border-border'
                                     }`}
@@ -3331,14 +3351,15 @@ const InvoiceDesignerContent = () => {
                               >
                                 {/* Description */}
                                 <div className="col-span-5">
-                                  <input
-                                    type="text"
-                                    placeholder="What work was completed?"
-                                    value={item.description}
-                                    onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
-                                    style={{ backgroundColor: 'var(--input)' }}
-                                  />
+                      <input
+                        type="text"
+                        placeholder="What work was completed?"
+                        value={item.description}
+                        onChange={(e) => updateLineItem(item.id, 'description', e.target.value)}
+                        maxLength={200}
+                        className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                        style={{ backgroundColor: 'var(--input)' }}
+                      />
               </div>
 
                                 {/* Hours */}
@@ -3415,14 +3436,15 @@ const InvoiceDesignerContent = () => {
                                         {/* Notes field */}
                                         <div>
                                           <label className="text-xs text-muted-foreground mb-1 block">Notes (optional)</label>
-                                          <textarea
-                                            placeholder="Add any additional notes for this item..."
-                                            value={item.notes || ''}
-                                            onChange={(e) => updateLineItem(item.id, 'notes', e.target.value)}
-                                            className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
-                                            style={{ backgroundColor: 'var(--input)' }}
-                                            rows={2}
-                                          />
+                             <textarea
+                              placeholder="Add any additional notes for this item..."
+                              value={item.notes || ''}
+                              onChange={(e) => updateLineItem(item.id, 'notes', e.target.value)}
+                              maxLength={300}
+                              className="w-full border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary resize-none"
+                              style={{ backgroundColor: 'var(--input)' }}
+                              rows={2}
+                            />
                                         </div>
                                         
                                         <div className="flex items-center justify-between">
