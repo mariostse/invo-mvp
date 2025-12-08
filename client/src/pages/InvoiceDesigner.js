@@ -666,9 +666,29 @@ const InvoiceDesignerContent = () => {
     }
   };
 
+  const MAX_TEXT_FIELD_LENGTH = 45;
+  const LIMITED_TEXT_FIELDS = [
+    'businessName',
+    'businessEmail',
+    'businessWebsite',
+    'businessTaxId',
+    'businessAddress',
+    'customerName',
+    'customerEmail',
+    'customerAddress'
+  ];
+
+  const sanitizeFieldValue = (field, value) => {
+    if (LIMITED_TEXT_FIELDS.includes(field) && typeof value === 'string') {
+      return value.slice(0, MAX_TEXT_FIELD_LENGTH);
+    }
+    return value;
+  };
+
   // Business handlers
   const updateBusinessField = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    const nextValue = sanitizeFieldValue(field, value);
+    setFormData(prev => ({ ...prev, [field]: nextValue }));
     
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
@@ -686,7 +706,8 @@ const InvoiceDesignerContent = () => {
 
   // Customer handlers
   const updateCustomerField = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    const nextValue = sanitizeFieldValue(field, value);
+    setFormData(prev => ({ ...prev, [field]: nextValue }));
     
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
@@ -1785,6 +1806,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="Enter business name"
                             value={formData.businessName}
                             onChange={(e) => updateBusinessField('businessName', e.target.value)}
+                            maxLength={45}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessName ? 'border-red-500' : 'border-border'
                             }`}
@@ -1802,7 +1824,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="business@example.com"
                             value={formData.businessEmail}
                             onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
-                            maxLength={100}
+                            maxLength={45}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessEmail ? 'border-red-500' : 'border-border'
                             }`}
@@ -1833,7 +1855,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="https://www.example.com"
                             value={formData.businessWebsite}
                             onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
-                            maxLength={200}
+                            maxLength={45}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessWebsite ? 'border-red-500' : 'border-border'
                             }`}
@@ -1851,7 +1873,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="123 Business Street"
                             value={formData.businessAddress}
                             onChange={(e) => updateBusinessField('businessAddress', e.target.value)}
-                            maxLength={150}
+                            maxLength={45}
                             className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                               validationErrors.businessAddress ? 'border-red-500' : 'border-border'
                             }`}
@@ -1869,7 +1891,7 @@ const InvoiceDesignerContent = () => {
                             placeholder="12-3456789"
                             value={formData.businessTaxId}
                             onChange={(e) => updateBusinessField('businessTaxId', e.target.value)}
-                            maxLength={50}
+                            maxLength={45}
                             className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                             style={{ backgroundColor: 'var(--input)' }}
                           />
@@ -1990,7 +2012,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="Enter client name"
                       value={formData.customerName}
                       onChange={(e) => updateCustomerField('customerName', e.target.value)}
-                      maxLength={100}
+                      maxLength={45}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerName ? 'border-red-500' : 'border-border'
                       }`}
@@ -2008,7 +2030,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="client@example.com"
                       value={formData.customerEmail}
                       onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
-                      maxLength={100}
+                      maxLength={45}
                       className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                       style={{ backgroundColor: 'var(--input)' }}
                     />
@@ -2034,7 +2056,7 @@ const InvoiceDesignerContent = () => {
                       placeholder="123 Main Street"
                       value={formData.customerAddress}
                       onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
-                      maxLength={150}
+                      maxLength={45}
                       className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                         validationErrors.customerAddress ? 'border-red-500' : 'border-border'
                       }`}
@@ -2762,7 +2784,7 @@ const InvoiceDesignerContent = () => {
                                     placeholder="Enter business name"
                                     value={formData.businessName}
                                     onChange={(e) => updateBusinessField('businessName', e.target.value)}
-                                    maxLength={100}
+                                    maxLength={45}
                                     className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                                       validationErrors.businessName ? 'border-red-500' : 'border-border'
                                     }`}
@@ -2780,6 +2802,7 @@ const InvoiceDesignerContent = () => {
                                     placeholder="business@example.com"
                                     value={formData.businessEmail}
                                     onChange={(e) => updateBusinessField('businessEmail', e.target.value)}
+                                    maxLength={45}
                                     className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                                       validationErrors.businessEmail ? 'border-red-500' : 'border-border'
                                     }`}
@@ -2809,6 +2832,7 @@ const InvoiceDesignerContent = () => {
                                     placeholder="https://www.example.com"
                                     value={formData.businessWebsite}
                                     onChange={(e) => updateBusinessField('businessWebsite', e.target.value)}
+                                    maxLength={45}
                                     className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
                                       validationErrors.businessWebsite ? 'border-red-500' : 'border-border'
                                     }`}
@@ -2826,6 +2850,7 @@ const InvoiceDesignerContent = () => {
                                     placeholder="123 Business Street"
                                     value={formData.businessAddress}
                                     onChange={(e) => updateBusinessField('businessAddress', e.target.value)}
+                                    maxLength={45}
                                     className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
@@ -2838,6 +2863,7 @@ const InvoiceDesignerContent = () => {
                                     placeholder="12-3456789"
                                     value={formData.businessTaxId}
                                     onChange={(e) => updateBusinessField('businessTaxId', e.target.value)}
+                                    maxLength={45}
                                     className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
@@ -2937,6 +2963,7 @@ const InvoiceDesignerContent = () => {
                               placeholder="Enter client name"
                               value={formData.customerName}
                               onChange={(e) => updateCustomerField('customerName', e.target.value)}
+                              maxLength={45}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                               style={{ backgroundColor: 'var(--input)' }}
                             />
@@ -2949,6 +2976,7 @@ const InvoiceDesignerContent = () => {
                               placeholder="client@example.com"
                               value={formData.customerEmail}
                               onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
+                              maxLength={45}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                               style={{ backgroundColor: 'var(--input)' }}
                             />
@@ -2973,6 +3001,7 @@ const InvoiceDesignerContent = () => {
                               placeholder="123 Main Street"
                               value={formData.customerAddress}
                               onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
+                              maxLength={45}
                               className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                               style={{ backgroundColor: 'var(--input)' }}
                             />
