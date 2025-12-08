@@ -820,25 +820,25 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               {invoice.paymentDetails.iban && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">IBAN</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.iban}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.iban}</div>
                 </div>
               )}
               {invoice.paymentDetails.bic && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">BIC</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.bic}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.bic}</div>
                 </div>
               )}
               {invoice.paymentDetails.sortCode && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Sort Code</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.sortCode}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.sortCode}</div>
                 </div>
               )}
               {invoice.paymentDetails.accountNumber && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Account Number</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.accountNumber}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.accountNumber}</div>
                 </div>
               )}
               {invoice.paymentDetails.paymentLink && (
@@ -848,7 +848,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     href={invoice.paymentDetails.paymentLink} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-800 underline font-semibold"
+                    className="text-blue-600 hover:text-blue-800 underline font-semibold break-all"
                     style={{ fontFamily: customStyles.fontFamily }}
                   >
                     {invoice.paymentDetails.paymentLink}
@@ -1029,25 +1029,25 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               {invoice.paymentDetails.iban && (
                 <div>
                   <span className="font-medium text-gray-700">IBAN:</span>
-                  <span className="ml-2 text-gray-900">{invoice.paymentDetails.iban}</span>
+                  <span className="ml-2 text-gray-900 break-all">{invoice.paymentDetails.iban}</span>
                 </div>
               )}
               {invoice.paymentDetails.bic && (
                 <div>
                   <span className="font-medium text-gray-700">BIC:</span>
-                  <span className="ml-2 text-gray-900">{invoice.paymentDetails.bic}</span>
+                  <span className="ml-2 text-gray-900 break-all">{invoice.paymentDetails.bic}</span>
                 </div>
               )}
               {invoice.paymentDetails.sortCode && (
                 <div>
                   <span className="font-medium text-gray-700">Sort Code:</span>
-                  <span className="ml-2 text-gray-900">{invoice.paymentDetails.sortCode}</span>
+                  <span className="ml-2 text-gray-900 break-all">{invoice.paymentDetails.sortCode}</span>
                 </div>
               )}
               {invoice.paymentDetails.accountNumber && (
                 <div>
                   <span className="font-medium text-gray-700">Account Number:</span>
-                  <span className="ml-2 text-gray-900">{invoice.paymentDetails.accountNumber}</span>
+                  <span className="ml-2 text-gray-900 break-all">{invoice.paymentDetails.accountNumber}</span>
                 </div>
               )}
               {invoice.paymentDetails.paymentLink && (
@@ -1057,7 +1057,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     href={invoice.paymentDetails.paymentLink} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="ml-2 text-blue-600 hover:text-blue-800 underline"
+                    className="ml-2 text-blue-600 hover:text-blue-800 underline break-all"
                   >
                     {invoice.paymentDetails.paymentLink}
                   </a>
@@ -1609,25 +1609,25 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               {invoice.paymentDetails.iban && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">IBAN</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.iban}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.iban}</div>
                 </div>
               )}
               {invoice.paymentDetails.bic && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">BIC</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.bic}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.bic}</div>
                 </div>
               )}
               {invoice.paymentDetails.sortCode && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Sort Code</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.sortCode}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.sortCode}</div>
                 </div>
               )}
               {invoice.paymentDetails.accountNumber && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wide mb-1 font-medium">Account Number</div>
-                  <div className="font-semibold text-gray-900" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.accountNumber}</div>
+                  <div className="font-semibold text-gray-900 break-all" style={{ fontFamily: customStyles.fontFamily }}>{invoice.paymentDetails.accountNumber}</div>
                 </div>
               )}
               {invoice.paymentDetails.paymentLink && (
@@ -1637,7 +1637,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     href={invoice.paymentDetails.paymentLink} 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-800 underline font-semibold"
+                    className="text-blue-600 hover:text-blue-800 underline font-semibold break-all"
                     style={{ fontFamily: customStyles.fontFamily }}
                   >
                     {invoice.paymentDetails.paymentLink}
