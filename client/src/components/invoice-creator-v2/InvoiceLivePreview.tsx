@@ -446,13 +446,21 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   }, [uploadedLogo, companySettings.logo]);
 
   const formatCurrency = (amount: number) => {
+    // Preview requirement: always show 2 decimals (PDF/export formatting is handled separately)
+    const numericAmount = Number(amount) || 0;
+    const rounded = Math.round((numericAmount + Number.EPSILON) * 100) / 100;
+
+    // Prefer app-provided currency symbol when available (ensures consistent preview output)
+    if (getCurrencySymbol && invoice.currency) {
+      return `${getCurrencySymbol(invoice.currency)}${rounded.toFixed(2)}`;
+    }
+
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: invoice.currency,
-      // Preview requirement: always show 2 decimals (PDF/export formatting is handled separately)
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(amount);
+    }).format(rounded);
   };
 
   const getTextColorForBackground = (backgroundColor: string, isSecondary = false) => {
