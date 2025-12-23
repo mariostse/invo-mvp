@@ -448,7 +448,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: invoice.currency
+      currency: invoice.currency,
+      // Preview requirement: always show 2 decimals (PDF/export formatting is handled separately)
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(amount);
   };
 
