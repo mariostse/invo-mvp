@@ -1,0 +1,25 @@
+[build]
+  # Build the React app in /client for the Netlify deploy
+  command = "cd client && CI=false npm run build && echo $COMMIT_REF > build/commit.txt"
+  publish = "client/build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_VERSION = "10"
+  CI = "false"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[context.production.environment]
+  REACT_APP_API_URL = "https://ancient-rosaline-involabs-1af4e2a8.koyeb.app"
+
+[context.deploy-preview.environment]
+  REACT_APP_API_URL = "https://ancient-rosaline-involabs-1af4e2a8.koyeb.app"
+
+[context.branch-deploy.environment]
+  REACT_APP_API_URL = "https://ancient-rosaline-involabs-1af4e2a8.koyeb.app"
+
+
