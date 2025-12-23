@@ -1,7 +1,8 @@
 [build]
   base = "client/"
   publish = "build"
-  command = "CI=false npm run build"
+  # Also write the deployed git commit for easy verification at /commit.txt
+  command = "CI=false npm run build && echo $COMMIT_REF > build/commit.txt && echo \"Deployed commit: $COMMIT_REF\""
 
 [build.environment]
   NODE_VERSION = "20"
