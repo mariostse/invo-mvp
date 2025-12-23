@@ -1065,6 +1065,17 @@ class PlaywrightPdfService
             'customization' => $customization
         ]);
         
+        // Extract font name for Google Fonts import (same approach as Modern template)
+        $fontName = explode(',', $fontFamily)[0];
+        $fontName = trim(str_replace(['"', "'"], '', $fontName));
+        $googleFontsUrl = '';
+        
+        // Only load Google Fonts for common custom fonts
+        $customFonts = ['Inter', 'Playfair Display', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Poppins', 'Merriweather'];
+        if (in_array($fontName, $customFonts)) {
+            $googleFontsUrl = '@import url(\'https://fonts.googleapis.com/css2?family=' . str_replace(' ', '+', $fontName) . ':wght@300;400;500;600;700&display=swap\');';
+        }
+        
         return '<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1072,6 +1083,7 @@ class PlaywrightPdfService
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice ' . htmlspecialchars($invoiceData['invoice_number'] ?? '') . '</title>
     <style>
+        ' . $googleFontsUrl . '
         /* Ensure print styles match screen styles exactly */
         @media print {
             body { 
@@ -1090,6 +1102,10 @@ class PlaywrightPdfService
             background: #fff;
             word-wrap: break-word;
             overflow-wrap: break-word;
+            font-family: ' . $fontFamily . ';
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
         
         /* Text wrapping for all elements */
@@ -1108,11 +1124,23 @@ class PlaywrightPdfService
         
         /* Layout utilities */
         .flex { display: flex; }
+        .grid { display: grid; }
         .items-center { align-items: center; }
         .items-start { align-items: flex-start; }
         .justify-between { justify-content: space-between; }
+        .justify-end { justify-content: flex-end; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .md\:col-span-2 { grid-column: span 2 / span 2; }
+        .gap-4 { gap: 16px; }
         .space-x-4 > * + * { margin-left: 16px; }
+        .space-x-2 > * + * { margin-left: 8px; }
         .space-y-2 > * + * { margin-top: 8px; }
+        .space-y-1 > * + * { margin-top: 4px; }
+        .w-full { width: 100%; }
+        .w-24 { width: 96px; }
+        .w-32 { width: 128px; }
+        .w-80 { width: 320px; }
         
         /* Spacing utilities */
         .mt-1 { margin-top: 4px; }
@@ -1120,12 +1148,17 @@ class PlaywrightPdfService
         .mt-4 { margin-top: 16px; }
         .mt-6 { margin-top: 24px; }
         .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-0\.5 { margin-bottom: 2px; }
         .mb-4 { margin-bottom: 16px; }
         .mb-6 { margin-bottom: 24px; }
+        .mb-12 { margin-bottom: 48px; }
         .py-1 { padding-top: 4px; padding-bottom: 4px; }
         .py-2 { padding-top: 8px; padding-bottom: 8px; }
         .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .py-4 { padding-top: 16px; padding-bottom: 16px; }
         .px-8 { padding-left: 32px; padding-right: 32px; }
+        .p-6 { padding: 24px; }
         
         /* Text utilities */
         .text-xs { font-size: 12px; }
@@ -1135,23 +1168,42 @@ class PlaywrightPdfService
         .text-xl { font-size: 20px; }
         .text-2xl { font-size: 24px; }
         .text-3xl { font-size: 30px; }
+        .text-4xl { font-size: 36px; line-height: 40px; }
         .font-semibold { font-weight: 600; }
+        .font-medium { font-weight: 500; }
         .font-bold { font-weight: 700; }
+        .font-light { font-weight: 300; }
         .text-gray-500 { color: #6b7280; }
         .text-gray-600 { color: #4b5563; }
+        .text-gray-700 { color: #374151; }
         .text-gray-900 { color: #111827; }
         .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .text-blue-600 { color: #2563eb; }
+        .text-blue-800 { color: #1e40af; }
+        .underline { text-decoration: underline; }
+        .uppercase { text-transform: uppercase; }
+        .tracking-wide { letter-spacing: 0.025em; }
+        .italic { font-style: italic; }
         
         /* Border utilities */
+        .border { border: 1px solid; }
         .border-t { border-top: 1px solid #e5e7eb; }
         .border-t-2 { border-top: 2px solid; }
+        .border-b { border-bottom: 1px solid; }
         .border-gray-200 { border-color: #e5e7eb; }
+        .border-gray-100 { border-color: #f3f4f6; }
         .rounded-lg { border-radius: 8px; }
+        
+        /* Background utilities */
+        .bg-gray-50 { background: #f9fafb; }
         
         /* Table styling */
         table { width: 100%; border-collapse: collapse; }
-        th { background: #f9fafb; padding: 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
-        td { padding: 12px; border-bottom: 1px solid #e5e7eb; }
+        th, td { padding: 0; }
+        th { background: #f9fafb; text-align: left; font-weight: 600; border-bottom: 2px solid #e5e7eb; }
+        td { border-bottom: 1px solid #e5e7eb; }
         
         /* Logo constraints - CRITICAL for preventing giant logos */
         .company-logo { 
@@ -1176,7 +1228,7 @@ class PlaywrightPdfService
                         <div class="font-semibold" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb') : '#111827') . ';">
                             ' . htmlspecialchars($companyData['name'] ?? 'Your Company') . '
                         </div>
-                        ' . ($companyAddress ? '<div class="mt-1" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">' . $companyAddress . '</div>' : '') . '
+                        ' . ($companyAddress ? '<div class="mt-1" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . '; white-space: pre-line;">' . $companyAddress . '</div>' : '') . '
                         ' . (($customization['show_tax_number'] ?? true) && $companyData['tax_id'] ? '<div class="mt-1" style="color: ' . (($customization['header_background_color'] ?? '#f9fafb') !== '#ffffff' && ($customization['header_background_color'] ?? '#f9fafb') !== 'transparent' && strtolower($customization['header_background_color'] ?? '#f9fafb') !== '#fff' ? $getTextColorForBackground($customization['header_background_color'] ?? '#f9fafb', true) : '#6b7280') . ';">Tax ID: ' . htmlspecialchars($companyData['tax_id']) . '</div>' : '') . '
                     </div>
                 </div>
@@ -1217,7 +1269,7 @@ class PlaywrightPdfService
                     </h3>
                     <div class="text-gray-900" style="font-family: ' . $fontFamily . ';">
                         <div class="font-semibold text-xl mb-3">' . htmlspecialchars($invoiceData['customer_name'] ?? 'No client name') . '</div>
-                        ' . ($customerAddress ? '<div class="text-sm text-gray-600 space-y-1 mb-3">' . $customerAddress . '</div>' : '') . '
+                        ' . ($customerAddress ? '<div class="text-sm text-gray-600 space-y-1 mb-3" style="white-space: pre-line;">' . $customerAddress . '</div>' : '') . '
                         ' . ($invoiceData['customer_email'] ? '<div class="flex items-center space-x-2 mt-2 text-sm text-gray-600">
                             <svg style="width: 14px; height: 14px;" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
