@@ -1,0 +1,57 @@
+warning: in the working copy of 'client/src/components/invoices/InvoicePreview.tsx', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/client/src/components/invoices/CalculationSummary.tsx b/client/src/components/invoices/CalculationSummary.tsx[m
+[1mindex 9cae33d..a9ac52e 100644[m
+[1m--- a/client/src/components/invoices/CalculationSummary.tsx[m
+[1m+++ b/client/src/components/invoices/CalculationSummary.tsx[m
+[36m@@ -136,7 +136,8 @@[m [mexport const CalculationSummary: React.FC<CalculationSummaryProps> = ({[m
+     return new Intl.NumberFormat('en-US', {[m
+       style: 'currency',[m
+       currency: currency || 'USD',[m
+[31m-      minimumFractionDigits: 2[m
+[32m+[m[32m      minimumFractionDigits: 2,[m
+[32m+[m[32m      maximumFractionDigits: 2[m
+     }).format(amount);[m
+   }, [currency]);[m
+ [m
+[1mdiff --git a/client/src/components/invoices/InvoicePreview.tsx b/client/src/components/invoices/InvoicePreview.tsx[m
+[1mindex 54265ff..efab9db 100644[m
+[1m--- a/client/src/components/invoices/InvoicePreview.tsx[m
+[1m+++ b/client/src/components/invoices/InvoicePreview.tsx[m
+[36m@@ -244,7 +244,8 @@[m [mexport const InvoicePreview: React.FC<InvoicePreviewProps> = ({[m
+     return new Intl.NumberFormat('en-US', {[m
+       style: 'currency',[m
+       currency: invoice.currency || 'USD',[m
+[31m-      minimumFractionDigits: 2[m
+[32m+[m[32m      minimumFractionDigits: 2,[m
+[32m+[m[32m      maximumFractionDigits: 2[m
+     }).format(amount);[m
+   };[m
+ [m
+[1mdiff --git a/client/src/components/invoices/InvoiceSettings.tsx b/client/src/components/invoices/InvoiceSettings.tsx[m
+[1mindex 9806ee2..8cfb19f 100644[m
+[1m--- a/client/src/components/invoices/InvoiceSettings.tsx[m
+[1m+++ b/client/src/components/invoices/InvoiceSettings.tsx[m
+[36m@@ -150,7 +150,8 @@[m [mconst InvoiceSettingsComponent: React.FC<InvoiceSettingsProps> = ({[m
+     return new Intl.NumberFormat('en-US', {[m
+       style: 'currency',[m
+       currency,[m
+[31m-      minimumFractionDigits: 2[m
+[32m+[m[32m      minimumFractionDigits: 2,[m
+[32m+[m[32m      maximumFractionDigits: 2[m
+     }).format(amount);[m
+   }, [localSettings.currency]);[m
+ [m
+[1mdiff --git a/client/src/components/invoices/LineItemsTable.tsx b/client/src/components/invoices/LineItemsTable.tsx[m
+[1mindex cf819f9..221179f 100644[m
+[1m--- a/client/src/components/invoices/LineItemsTable.tsx[m
+[1m+++ b/client/src/components/invoices/LineItemsTable.tsx[m
+[36m@@ -237,7 +237,8 @@[m [mexport const LineItemsTable: React.FC<LineItemsTableProps> = ({[m
+     return new Intl.NumberFormat('en-US', {[m
+       style: 'currency',[m
+       currency: currency || 'USD',[m
+[31m-      minimumFractionDigits: 2[m
+[32m+[m[32m      minimumFractionDigits: 2,[m
+[32m+[m[32m      maximumFractionDigits: 2[m
+     }).format(amount);[m
+   }, [currency]);[m
+ [m
