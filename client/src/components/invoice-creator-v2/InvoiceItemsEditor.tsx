@@ -264,7 +264,9 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
                       <span className="font-mono font-semibold text-primary">
                         {new Intl.NumberFormat('en-US', {
                           style: 'currency',
-                          currency: currency
+                          currency: currency,
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2
                         }).format(item.amount)}
                       </span>
                     </div>

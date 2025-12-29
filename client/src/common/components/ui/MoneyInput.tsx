@@ -31,7 +31,7 @@ const MoneyInput: React.FC<MoneyInputProps> = ({
     currency,
     currencyDisplay: 'symbol',
     minimumFractionDigits: 2,
-    maximumFractionDigits: 6
+    maximumFractionDigits: 2
   }), [currency]);
 
   const [displayValue, setDisplayValue] = useState<string>(() => formatter.format(value || 0));
