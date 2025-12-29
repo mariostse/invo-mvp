@@ -446,6 +446,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   }, [uploadedLogo, companySettings.logo]);
 
   const formatCurrency = (amount: number) => {
+    // DEBUG: Adding visible marker to verify this code runs
     // Preview requirement: always show EXACTLY 2 decimals
     const num = Number(amount) || 0;
     // Force exactly 2 decimal places by using integer math
@@ -460,7 +461,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       ? getCurrencySymbol(invoice.currency) 
       : '$';
     
-    return `${symbol}${numericStr}`;
+    // DEBUG: Wrap in brackets to verify code is running - remove after testing
+    return `${symbol}[${numericStr}]`;
   };
 
   const getTextColorForBackground = (backgroundColor: string, isSecondary = false) => {
