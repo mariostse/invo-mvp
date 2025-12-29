@@ -452,15 +452,26 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
     // Prefer app-provided currency symbol when available (ensures consistent preview output)
     if (getCurrencySymbol && invoice.currency) {
-      return `${getCurrencySymbol(invoice.currency)}${rounded.toFixed(2)}`;
+      const formatted = `${getCurrencySymbol(invoice.currency)}${rounded.toFixed(2)}`;
+      // Clamp any unexpected 3+ decimals to 2 (defensive for preview-only rendering)
+      if (/\.\d{3,}/.test(formatted)) return formatted.replace(/(\.\d{2})\d+/, '$1');
+      if (/\.\d$/.test(formatted)) return formatted.replace(/\.(\d)$/, '.$10');
+      if (!/\.\d{2}\b/.test(formatted)) return `${formatted}.00`;
+      return formatted;
     }
 
-    return new Intl.NumberFormat('en-US', {
+    const formatted = new Intl.NumberFormat('en-US', {
       style: 'currency',
       currency: invoice.currency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(rounded);
+
+    // Clamp any unexpected 3+ decimals to 2 (defensive for preview-only rendering)
+    if (/\.\d{3,}/.test(formatted)) return formatted.replace(/(\.\d{2})\d+/, '$1');
+    if (/\.\d$/.test(formatted)) return formatted.replace(/\.(\d)$/, '.$10');
+    if (!/\.\d{2}\b/.test(formatted)) return `${formatted}.00`;
+    return formatted;
   };
 
   const getTextColorForBackground = (backgroundColor: string, isSecondary = false) => {
