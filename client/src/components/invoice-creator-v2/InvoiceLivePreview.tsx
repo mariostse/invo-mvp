@@ -446,32 +446,21 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   }, [uploadedLogo, companySettings.logo]);
 
   const formatCurrency = (amount: number) => {
-    // Preview requirement: always show 2 decimals (PDF/export formatting is handled separately)
-    const numericAmount = Number(amount) || 0;
-    const rounded = Math.round((numericAmount + Number.EPSILON) * 100) / 100;
-
-    // Prefer app-provided currency symbol when available (ensures consistent preview output)
-    if (getCurrencySymbol && invoice.currency) {
-      const formatted = `${getCurrencySymbol(invoice.currency)}${rounded.toFixed(2)}`;
-      // Clamp any unexpected 3+ decimals to 2 (defensive for preview-only rendering)
-      if (/\.\d{3,}/.test(formatted)) return formatted.replace(/(\.\d{2})\d+/, '$1');
-      if (/\.\d$/.test(formatted)) return formatted.replace(/\.(\d)$/, '.$10');
-      if (!/\.\d{2}\b/.test(formatted)) return `${formatted}.00`;
-      return formatted;
-    }
-
-    const formatted = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: invoice.currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(rounded);
-
-    // Clamp any unexpected 3+ decimals to 2 (defensive for preview-only rendering)
-    if (/\.\d{3,}/.test(formatted)) return formatted.replace(/(\.\d{2})\d+/, '$1');
-    if (/\.\d$/.test(formatted)) return formatted.replace(/\.(\d)$/, '.$10');
-    if (!/\.\d{2}\b/.test(formatted)) return `${formatted}.00`;
-    return formatted;
+    // Preview requirement: always show EXACTLY 2 decimals
+    const num = Number(amount) || 0;
+    // Force exactly 2 decimal places by using integer math
+    const cents = Math.round(num * 100);
+    const dollars = Math.floor(cents / 100);
+    const remainingCents = Math.abs(cents % 100);
+    const decimalPart = remainingCents.toString().padStart(2, '0');
+    const numericStr = `${dollars}.${decimalPart}`;
+    
+    // Get currency symbol
+    const symbol = (getCurrencySymbol && invoice.currency) 
+      ? getCurrencySymbol(invoice.currency) 
+      : '$';
+    
+    return `${symbol}${numericStr}`;
   };
 
   const getTextColorForBackground = (backgroundColor: string, isSecondary = false) => {
