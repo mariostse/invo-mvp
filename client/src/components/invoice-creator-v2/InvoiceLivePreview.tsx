@@ -446,7 +446,6 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   }, [uploadedLogo, companySettings.logo]);
 
   const formatCurrency = (amount: number) => {
-    // DEBUG: Adding visible marker to verify this code runs
     // Preview requirement: always show EXACTLY 2 decimals
     const num = Number(amount) || 0;
     // Force exactly 2 decimal places by using integer math
@@ -461,8 +460,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       ? getCurrencySymbol(invoice.currency) 
       : '$';
     
-    // DEBUG: Wrap in brackets to verify code is running - remove after testing
-    return `${symbol}[${numericStr}]`;
+    return `${symbol}${numericStr}`;
   };
 
   const getTextColorForBackground = (backgroundColor: string, isSecondary = false) => {
@@ -775,7 +773,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   <td className="py-3 text-right text-gray-700 text-lg">{formatCurrency(item.rate)}</td>
                   <td className="py-3 text-right font-medium text-gray-900 text-base">
                     {formatCurrency(item.amount)}
-                    {item.taxRate && item.taxRate > 0 && (
+                    {item.taxRate > 0 && (
                       <div className="text-xs text-gray-500 mt-1">
                         Tax: {item.taxRate}%
                       </div>
@@ -998,7 +996,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   <td className="py-4 px-4 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
                   <td className="py-4 px-4 text-right font-medium text-gray-900 text-sm">
                     {formatCurrency(item.amount)}
-                    {item.taxRate && item.taxRate > 0 && (
+                    {item.taxRate > 0 && (
                       <div className="text-xs text-gray-500 mt-1">
                         Tax: {item.taxRate}%
                       </div>
@@ -1315,7 +1313,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   <td className="py-2 px-2 text-right text-gray-700 text-base">{formatCurrency(item.rate)}</td>
                   <td className="py-2 px-2 text-right font-semibold text-gray-900 text-base">
                     {formatCurrency(item.amount)}
-                    {item.taxRate && item.taxRate > 0 && (
+                    {item.taxRate > 0 && (
                       <div className="text-xs text-gray-500 mt-1">
                         Tax: {item.taxRate}%
                       </div>
@@ -1566,7 +1564,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   </td>
                   <td className="py-4 text-right font-semibold text-gray-900 text-lg" style={{ fontFamily: customStyles.fontFamily }}>
                     {formatCurrency(item.amount)}
-                    {item.taxRate && item.taxRate > 0 && (
+                    {item.taxRate > 0 && (
                       <div className="text-xs text-gray-500 mt-1" style={{ fontFamily: customStyles.fontFamily }}>
                         Tax: {item.taxRate}%
                       </div>
