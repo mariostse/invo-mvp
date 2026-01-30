@@ -176,20 +176,21 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
-              className="card-modern p-4 group hover:border-border transition-colors"
+              className="card-modern p-3 sm:p-4 group hover:border-border transition-colors"
               draggable
               onDragStart={(e) => handleDragStart(e as unknown as React.DragEvent, index)}
               onDragOver={(e) => handleDragOver(e as unknown as React.DragEvent, index)}
               onDragEnd={handleDragEnd}
             >
-              <div className="flex items-start space-x-4">
-                {/* Drag Handle */}
-                <div className="flex items-center justify-center pt-2">
+              {/* Mobile Layout: Stack vertically */}
+              <div className="flex flex-col sm:flex-row sm:items-start sm:space-x-4">
+                {/* Drag Handle - Hidden on very small screens, shown on hover for larger */}
+                <div className="hidden sm:flex items-center justify-center pt-2">
                   <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab active:cursor-grabbing opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 space-y-4">
+                <div className="flex-1 space-y-4 min-w-0">
                   {/* Description */}
                   <div className="relative">
                     <label className="block text-sm font-medium text-muted-foreground mb-2">
@@ -226,12 +227,12 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
                     )}
                   </div>
 
-                  {/* Quantity, Rate, Amount */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Quantity
-                    </label>
+                  {/* Quantity, Rate, Amount - Stack on mobile, grid on larger screens */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div className="min-w-0">
+                      <label className="block text-xs sm:text-sm font-medium text-muted-foreground mb-1 sm:mb-2">
+                        Quantity
+                      </label>
                       <InlineEditableField
                         value={item.quantity}
                         onSave={(value) => updateItem(index, { quantity: typeof value === 'string' ? parseFloat(value) || 1 : value })}
@@ -243,10 +244,10 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
                       />
                     </div>
 
-                    <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Rate ({currency})
-                    </label>
+                    <div className="min-w-0">
+                      <label className="block text-xs sm:text-sm font-medium text-muted-foreground mb-1 sm:mb-2">
+                        Rate ({currency})
+                      </label>
                       <MoneyInputOptimized
                         value={item.rate}
                         onChange={(value) => updateItem(index, { rate: value })}
@@ -256,29 +257,29 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
                       />
                     </div>
 
-                    <div>
-                    <label className="block text-sm font-medium text-muted-foreground mb-2">
-                      Amount
-                    </label>
-                    <div className="flex items-center h-10 px-3 py-2 bg-secondary border border-border rounded-lg">
-                      <span className="font-mono font-semibold text-primary">
-                        {new Intl.NumberFormat('en-US', {
-                          style: 'currency',
-                          currency: currency,
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
-                        }).format(item.amount)}
-                      </span>
-                    </div>
+                    <div className="min-w-0 col-span-2 sm:col-span-1">
+                      <label className="block text-xs sm:text-sm font-medium text-muted-foreground mb-1 sm:mb-2">
+                        Amount
+                      </label>
+                      <div className="flex items-center h-10 px-3 py-2 bg-secondary border border-border rounded-lg">
+                        <span className="font-mono font-semibold text-primary truncate">
+                          {new Intl.NumberFormat('en-US', {
+                            style: 'currency',
+                            currency: currency,
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                          }).format(item.amount)}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex flex-col space-y-2 pt-2">
+                {/* Actions - Horizontal on mobile, vertical on larger screens */}
+                <div className="flex flex-row sm:flex-col justify-end space-x-2 sm:space-x-0 sm:space-y-2 pt-3 sm:pt-2 border-t sm:border-t-0 border-border mt-3 sm:mt-0">
                   <button
                     onClick={() => duplicateItem(index)}
-                    className="btn btn-ghost btn-sm opacity-0 group-hover:opacity-100 transition-all"
+                    className="btn btn-ghost btn-sm sm:opacity-0 sm:group-hover:opacity-100 transition-all"
                     title="Duplicate item"
                   >
                     <Copy className="w-4 h-4" />
@@ -287,7 +288,7 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
                   <button
                     onClick={() => removeItem(index)}
                     disabled={items.length <= 1}
-                    className="btn btn-ghost btn-sm opacity-0 group-hover:opacity-100 transition-all disabled:opacity-25 text-destructive hover:text-destructive"
+                    className="btn btn-ghost btn-sm sm:opacity-0 sm:group-hover:opacity-100 transition-all disabled:opacity-25 text-destructive hover:text-destructive"
                     title="Remove item"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -302,7 +303,7 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary transition-colors group"
+          className="border-2 border-dashed border-border rounded-lg p-4 sm:p-6 text-center hover:border-primary transition-colors group"
         >
           <button
             onClick={addItem}
@@ -312,13 +313,13 @@ export const InvoiceItemsEditor: React.FC<InvoiceItemsEditorProps> = ({
             Add Item
           </button>
           
-          <div className="mt-2 text-xs text-muted-foreground">
+          <div className="mt-2 text-xs text-muted-foreground hidden sm:block">
             Click to add a new line item
           </div>
         </motion.div>
 
-        {/* Helper Text */}
-        <div className="text-xs text-muted-foreground text-center">
+        {/* Helper Text - Hidden on mobile */}
+        <div className="text-xs text-muted-foreground text-center hidden sm:block">
           Drag items to reorder • Use Tab to navigate between fields
         </div>
       </div>

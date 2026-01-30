@@ -2457,8 +2457,8 @@ const InvoiceDesignerContent = () => {
                    }
                  }}
                >
-                 {/* Table Header */}
-                 <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
+                 {/* Table Header - Hidden on mobile */}
+                 <div className="hidden sm:grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
                    <div className="col-span-5">Description</div>
                    <div className="col-span-2">Quantity</div>
                    <div className="col-span-2">Rate/Price</div>
@@ -2481,13 +2481,14 @@ const InvoiceDesignerContent = () => {
                          transition: { duration: 0.2 }
                        }}
                        transition={{ duration: 0.2 }}
-                        className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
-                          activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover border-2 border-transparent  pt-4 pb-1 px-4'
+                        className={`flex flex-col sm:grid sm:grid-cols-12 gap-3 sm:gap-2 sm:items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
+                          activeItemId === item.id ? 'bg-secondary border border-primary p-4' : 'bg-secondary hover:bg-bg-hover border-2 border-transparent p-4 sm:pt-4 sm:pb-1 sm:px-4'
                         }`}
                        onClick={() => setActiveItemId(item.id)}
                      >
                      {/* Description */}
-                     <div className="col-span-5">
+                     <div className="w-full sm:col-span-5">
+                      <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Description</label>
                       <input
                         type="text"
                         placeholder="What work was completed?"
@@ -2497,67 +2498,71 @@ const InvoiceDesignerContent = () => {
                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
                         style={{ backgroundColor: 'var(--input)' }}
                       />
-                       
-
                      </div>
 
-                     {/* Quantity */}
-                     <div className="col-span-2">
-                       <input
-                         type="number"
-                         step="0.25"
-                         min="0"
-                         placeholder="Qty"
-                         value={item.quantity}
-                         onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                         style={{ backgroundColor: 'var(--input)' }}
-                       />
-                     </div>
+                     {/* Mobile: Quantity, Rate, VAT in a row */}
+                     <div className="flex sm:contents gap-2 w-full">
+                       {/* Quantity */}
+                       <div className="flex-1 sm:col-span-2">
+                         <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Qty</label>
+                         <input
+                           type="number"
+                           step="0.25"
+                           min="0"
+                           placeholder="Qty"
+                           value={item.quantity}
+                           onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                           className="border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                           style={{ backgroundColor: 'var(--input)' }}
+                         />
+                       </div>
 
-                     {/* Rate */}
-                     <div className="relative col-span-2">
-                       <input
-                         type="number"
-                         step="0.01"
-                         min="0"
-                         placeholder="Rate"
-                         value={item.rate}
-                         onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                         style={{ backgroundColor: 'var(--input)' }}
-                       />
-                     </div>
+                       {/* Rate */}
+                       <div className="flex-1 relative sm:col-span-2">
+                         <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Rate</label>
+                         <input
+                           type="number"
+                           step="0.01"
+                           min="0"
+                           placeholder="Rate"
+                           value={item.rate}
+                           onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
+                           className="border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                           style={{ backgroundColor: 'var(--input)' }}
+                         />
+                       </div>
 
-                     {/* Tax */}
-                     <div className="relative col-span-2">
-                       <input
-                         type="number"
-                         min="0"
-                         max="100"
-                         step="0.1"
-                         placeholder="VAT"
-                         value={item.taxRate || ''}
-                         onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
-                         className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                         style={{ backgroundColor: 'var(--input)' }}
-                         title="Tax rate percentage"
-                       />
-                       <span className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium pointer-events-none ${isDark ? 'text-[#edff00]' : 'text-slate-600'}`}>%</span>
-                     </div>
+                       {/* Tax */}
+                       <div className="flex-1 relative sm:col-span-2">
+                         <label className="block text-xs text-muted-foreground mb-1 sm:hidden">VAT</label>
+                         <input
+                           type="number"
+                           min="0"
+                           max="100"
+                           step="0.1"
+                           placeholder="VAT"
+                           value={item.taxRate || ''}
+                           onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
+                           className="border border-border rounded-full px-3 sm:px-4 py-2 pr-8 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                           style={{ backgroundColor: 'var(--input)' }}
+                           title="Tax rate percentage"
+                         />
+                         <span className={`absolute right-3 bottom-2 sm:top-1/2 sm:transform sm:-translate-y-1/2 text-sm font-medium pointer-events-none ${isDark ? 'text-[#edff00]' : 'text-slate-600'}`}>%</span>
+                       </div>
 
-                     {/* Actions */}
-                     <div className="col-span-1 flex justify-center">
-                       {formData.lineItems.length > 1 && (
-                         <button
-                           type="button"
-                           onClick={() => removeLineItem(item.id)}
-                           className="text-red-400 hover:text-red-300 p-1 rounded transition-colors"
-                           title="Remove this item"
-                         >
-                           <Trash2 className="h-4 w-4" />
-                         </button>
-                       )}
+                       {/* Actions - visible on mobile within the row */}
+                       <div className="flex items-end sm:col-span-1 sm:justify-center pb-1 sm:pb-0">
+                         {formData.lineItems.length > 1 && (
+                           <button
+                             type="button"
+                             onClick={(e) => { e.stopPropagation(); removeLineItem(item.id); }}
+                             className="text-red-400 hover:text-red-300 p-1 rounded transition-colors"
+                             title="Remove this item"
+                           >
+                             <Trash2 className="h-4 w-4" />
+                           </button>
+                         )}
+                       </div>
                      </div>
 
                      {/* Inline controls (only under active item) */}
@@ -2613,7 +2618,7 @@ const InvoiceDesignerContent = () => {
 
                {/* Summary */}
                <div className="mt-4 p-3 bg-secondary rounded-lg border border-border">
-                 <div className="flex justify-between items-center text-sm">
+                 <div className="flex flex-wrap gap-2 sm:gap-4 justify-between items-center text-sm">
                    <span className="text-muted-foreground">Total Items: {formData.lineItems.length}</span>
                    <span className="text-muted-foreground">Subtotal: {getCurrencySymbol(formData.currency)}{totals.subtotal.toFixed(2)}</span>
                    {totals.taxAmount > 0 && (
@@ -3349,8 +3354,8 @@ const InvoiceDesignerContent = () => {
                             }
                           }}
                         >
-                          {/* Table Header */}
-                          <div className="grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
+                          {/* Table Header - Hidden on mobile */}
+                          <div className="hidden sm:grid grid-cols-12 gap-2 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border">
                             <div className="col-span-5">Description</div>
                             <div className="col-span-2">Quantity</div>
                             <div className="col-span-2">Rate/Price</div>
@@ -3373,13 +3378,14 @@ const InvoiceDesignerContent = () => {
                                   transition: { duration: 0.2 }
                                 }}
                                 transition={{ duration: 0.2 }}
-                        className={`grid grid-cols-12 gap-2 items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
-                          activeItemId === item.id ? 'bg-secondary border border-primary pt-4 pb-4 px-4' : 'bg-secondary hover:bg-bg-hover border-2 border-transparent  pt-4 pb-1 px-4'
+                        className={`flex flex-col sm:grid sm:grid-cols-12 gap-3 sm:gap-2 sm:items-center rounded-lg transition-all duration-300 ease-in-out cursor-pointer ${
+                          activeItemId === item.id ? 'bg-secondary border border-primary p-4' : 'bg-secondary hover:bg-bg-hover border-2 border-transparent p-4 sm:pt-4 sm:pb-1 sm:px-4'
                         }`}
                                 onClick={() => setActiveItemId(item.id)}
                               >
                                 {/* Description */}
-                                <div className="col-span-5">
+                                <div className="w-full sm:col-span-5">
+                      <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Description</label>
                       <input
                         type="text"
                         placeholder="What work was completed?"
@@ -3391,64 +3397,70 @@ const InvoiceDesignerContent = () => {
                       />
               </div>
 
-                                {/* Hours */}
-                                <div className="col-span-2">
-                                  <input
-                                    type="number"
-                                    step="0.25"
-                                    min="0"
-                                    placeholder="Hours"
-                                    value={item.quantity}
-                                    onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                                    disabled={item.mode !== 'hourly'}
-                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
-                                    style={{ backgroundColor: 'var(--input)' }}
-                                  />
-                </div>
+                                {/* Mobile: Hours, Rate, VAT in a row */}
+                                <div className="flex sm:contents gap-2 w-full">
+                                  {/* Hours */}
+                                  <div className="flex-1 sm:col-span-2">
+                                    <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Hours</label>
+                                    <input
+                                      type="number"
+                                      step="0.25"
+                                      min="0"
+                                      placeholder="Hours"
+                                      value={item.quantity}
+                                      onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                                      disabled={item.mode !== 'hourly'}
+                                      className={`border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                      style={{ backgroundColor: 'var(--input)' }}
+                                    />
+                                  </div>
                 
-                                {/* Rate */}
-                                <div className="relative col-span-2">
-                                  <input
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
-                                    value={item.rate}
-                                    onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                    style={{ backgroundColor: 'var(--input)' }}
-                                  />
-                  </div>
+                                  {/* Rate */}
+                                  <div className="flex-1 relative sm:col-span-2">
+                                    <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Rate</label>
+                                    <input
+                                      type="number"
+                                      step="0.01"
+                                      min="0"
+                                      placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
+                                      value={item.rate}
+                                      onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
+                                      className="border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                      style={{ backgroundColor: 'var(--input)' }}
+                                    />
+                                  </div>
 
-                                {/* Tax */}
-                                <div className="relative col-span-2">
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    placeholder="VAT"
-                                    value={item.taxRate || ''}
-                                    onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                                    style={{ backgroundColor: 'var(--input)' }}
-                                    title="Tax rate percentage"
-                                  />
-                                  <span className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium pointer-events-none ${isDark ? 'text-[#edff00]' : 'text-slate-600'}`}>%</span>
-                                </div>
+                                  {/* Tax */}
+                                  <div className="flex-1 relative sm:col-span-2">
+                                    <label className="block text-xs text-muted-foreground mb-1 sm:hidden">VAT</label>
+                                    <input
+                                      type="number"
+                                      min="0"
+                                      max="100"
+                                      step="0.1"
+                                      placeholder="VAT"
+                                      value={item.taxRate || ''}
+                                      onChange={(e) => updateLineItem(item.id, 'taxRate', parseFloat(e.target.value) || 0)}
+                                      className="border border-border rounded-full px-3 sm:px-4 py-2 pr-8 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                      style={{ backgroundColor: 'var(--input)' }}
+                                      title="Tax rate percentage"
+                                    />
+                                    <span className={`absolute right-3 bottom-2 sm:top-1/2 sm:transform sm:-translate-y-1/2 text-sm font-medium pointer-events-none ${isDark ? 'text-[#edff00]' : 'text-slate-600'}`}>%</span>
+                                  </div>
 
-                                {/* Actions */}
-                                <div className="col-span-1 flex justify-center">
-                                  {formData.lineItems.length > 1 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => removeLineItem(item.id)}
-                                      className="text-red-400 hover:text-red-300 p-1 rounded transition-colors"
-                                      title="Remove this item"
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </button>
-                                  )}
+                                  {/* Actions - visible on mobile within the row */}
+                                  <div className="flex items-end sm:col-span-1 sm:justify-center pb-1 sm:pb-0">
+                                    {formData.lineItems.length > 1 && (
+                                      <button
+                                        type="button"
+                                        onClick={(e) => { e.stopPropagation(); removeLineItem(item.id); }}
+                                        className="text-red-400 hover:text-red-300 p-1 rounded transition-colors"
+                                        title="Remove this item"
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </button>
+                                    )}
+                                  </div>
                                 </div>
 
                                 {/* Inline controls (only under active item) */}
