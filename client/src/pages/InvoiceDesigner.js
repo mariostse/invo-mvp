@@ -1303,30 +1303,30 @@ const InvoiceDesignerContent = () => {
       <Layout>
         <div className="min-h-screen flex flex-col">
           {/* Page Header Skeleton */}
-          <div className="mb-1 mt-2">
+          <div className="mb-1 mt-2 px-4 sm:px-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4 ml-8">
+              <div className="flex items-center space-x-2 sm:space-x-4 sm:ml-8">
                 <div className="flex items-center">
                   <div className="h-8 w-8 bg-muted rounded-full animate-pulse"></div>
-                  <div className="ml-3">
-                    <div className="h-6 w-32 bg-muted rounded animate-pulse"></div>
-                    <div className="h-4 w-24 bg-muted rounded mt-1 animate-pulse"></div>
+                  <div className="ml-2 sm:ml-3">
+                    <div className="h-5 sm:h-6 w-24 sm:w-32 bg-muted rounded animate-pulse"></div>
+                    <div className="h-3 sm:h-4 w-16 sm:w-24 bg-muted rounded mt-1 animate-pulse"></div>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2 sm:space-x-4">
                 <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
-                <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
-                <div className="h-8 w-8 bg-muted rounded animate-pulse"></div>
-                <div className="h-8 w-32 bg-muted rounded animate-pulse"></div>
+                <div className="hidden sm:block h-8 w-8 bg-muted rounded animate-pulse"></div>
+                <div className="hidden sm:block h-8 w-8 bg-muted rounded animate-pulse"></div>
+                <div className="h-8 w-20 sm:w-32 bg-muted rounded animate-pulse"></div>
               </div>
             </div>
           </div>
 
           {/* Main Content Skeleton */}
-          <div className="flex-1 flex overflow-visible mt-0">
+          <div className="flex-1 flex flex-col sm:flex-row overflow-visible mt-0">
             {/* Left Panel Skeleton - Form Editor */}
-            <div className="w-1/2 overflow-y-auto">
+            <div className="w-full sm:w-1/2 overflow-y-auto">
               <div className="p-4">
                 <div className="space-y-4">
                   {/* Business Information Skeleton */}
@@ -1339,7 +1339,7 @@ const InvoiceDesignerContent = () => {
                       <div className="w-5 h-5 bg-muted rounded"></div>
                     </div>
                     <div className="px-4 pb-4 space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <div className="h-4 w-20 bg-muted rounded mb-2"></div>
                           <div className="h-10 bg-muted rounded"></div>
@@ -1349,7 +1349,7 @@ const InvoiceDesignerContent = () => {
                           <div className="h-10 bg-muted rounded"></div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                         <div>
                           <div className="h-4 w-16 bg-muted rounded mb-2"></div>
                           <div className="h-10 bg-muted rounded"></div>
@@ -1358,7 +1358,7 @@ const InvoiceDesignerContent = () => {
                           <div className="h-4 w-12 bg-muted rounded mb-2"></div>
                           <div className="h-10 bg-muted rounded"></div>
                         </div>
-                        <div>
+                        <div className="col-span-2 sm:col-span-1">
                           <div className="h-4 w-20 bg-muted rounded mb-2"></div>
                           <div className="h-10 bg-muted rounded"></div>
                         </div>
@@ -1376,7 +1376,7 @@ const InvoiceDesignerContent = () => {
                       <div className="w-5 h-5 bg-muted rounded"></div>
                     </div>
                     <div className="px-4 pb-4 space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <div className="h-4 w-20 bg-muted rounded mb-2"></div>
                           <div className="h-10 bg-muted rounded"></div>
@@ -1403,7 +1403,7 @@ const InvoiceDesignerContent = () => {
                       <div className="w-5 h-5 bg-muted rounded"></div>
                     </div>
                     <div className="px-4 pb-4 space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                           <div className="h-4 w-24 bg-muted rounded mb-2"></div>
                           <div className="h-10 bg-muted rounded"></div>
@@ -1432,12 +1432,16 @@ const InvoiceDesignerContent = () => {
                       </div>
                       <div className="space-y-3">
                         {Array.from({ length: 3 }).map((_, i) => (
-                          <div key={i} className="grid grid-cols-12 gap-2">
-                            <div className="col-span-5 h-10 bg-muted rounded"></div>
-                            <div className="col-span-2 h-10 bg-muted rounded"></div>
-                            <div className="col-span-2 h-10 bg-muted rounded"></div>
-                            <div className="col-span-2 h-10 bg-muted rounded"></div>
-                            <div className="col-span-1 h-10 bg-muted rounded"></div>
+                          <div key={i} className="flex flex-col sm:grid sm:grid-cols-12 gap-3 sm:gap-2 p-3 bg-secondary rounded-lg">
+                            {/* Description - full width on mobile */}
+                            <div className="w-full sm:col-span-5 h-10 bg-muted rounded"></div>
+                            {/* Qty, Rate, VAT in a row on mobile */}
+                            <div className="flex sm:contents gap-2">
+                              <div className="flex-1 sm:col-span-2 h-10 bg-muted rounded"></div>
+                              <div className="flex-1 sm:col-span-2 h-10 bg-muted rounded"></div>
+                              <div className="flex-1 sm:col-span-2 h-10 bg-muted rounded"></div>
+                              <div className="w-8 sm:col-span-1 h-10 bg-muted rounded"></div>
+                            </div>
                           </div>
                         ))}
                       </div>
@@ -1461,8 +1465,8 @@ const InvoiceDesignerContent = () => {
               </div>
             </div>
 
-            {/* Right Panel Skeleton - Live Preview */}
-            <div className="w-1/2 overflow-y-auto">
+            {/* Right Panel Skeleton - Live Preview (hidden on mobile) */}
+            <div className="hidden sm:block w-1/2 overflow-y-auto">
               <div className="h-full bg-card p-6 overflow-y-auto rounded-t-lg">
                 {/* Preview Controls Skeleton */}
                 <div className="flex items-center justify-between mb-4">
