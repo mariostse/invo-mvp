@@ -208,7 +208,15 @@ export const InvoiceFormEditor: React.FC<InvoiceFormEditorProps> = ({
               <ClientSelectorInline
                 selectedClient={invoice.client}
                 onClientSelect={(client) => onUpdate({ client })}
-                validationError={validationErrors.customerEmail || validationErrors.client}
+                validationError={
+                  validationErrors.client ||
+                  validationErrors.customerName ||
+                  validationErrors.customerEmail ||
+                  validationErrors.customerAddress ||
+                  validationErrors.customerCity ||
+                  validationErrors.customerState ||
+                  validationErrors.customerZipCode
+                }
                 preselectedCustomerId={customerId}
               />
             </motion.div>
