@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Edit3, Check, X, AlertCircle } from 'lucide-react';
 import { Input } from '../index';
+import { isMinimalInvoiceEmailValid } from '../../common/utils/validation';
 
 interface InlineEditableFieldProps {
   value: string | number;
@@ -69,6 +70,12 @@ export const InlineEditableField: React.FC<InlineEditableFieldProps> = ({
   const validateValue = useCallback((val: string | number): string | null => {
     if (required && (!val || val.toString().trim() === '')) {
       return 'This field is required';
+    }
+
+    if (type === 'email' && val && val.toString().trim() !== '') {
+      if (!isMinimalInvoiceEmailValid(val.toString())) {
+        return 'Email Invalid';
+      }
     }
     
     if (validation) {
@@ -160,13 +167,19 @@ export const InlineEditableField: React.FC<InlineEditableFieldProps> = ({
                 ref={inputRef as React.RefObject<HTMLInputElement>}
                 type={type}
                 value={editValue}
-                onChange={(e) => setEditValue(type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value)}
+                onChange={(e) => {
+                  const nextValue = type === 'number' ? parseFloat(e.target.value) || 0 : e.target.value;
+                  setEditValue(nextValue);
+                  setError(validateValue(nextValue));
+                }}
                 onKeyDown={handleKeyDown}
                 placeholder={placeholder}
                 min={min}
                 max={max}
                 step={step}
-                className={`text-foreground border-primary focus:ring-primary focus:border-primary ${inputClassName}`}
+                className={`text-foreground ${
+                  error ? 'border-red-400 focus:ring-red-400 focus:border-red-400' : 'border-primary focus:ring-primary focus:border-primary'
+                } ${inputClassName}`}
               />
             )}
             

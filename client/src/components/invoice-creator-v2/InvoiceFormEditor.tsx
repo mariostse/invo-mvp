@@ -186,7 +186,13 @@ export const InvoiceFormEditor: React.FC<InvoiceFormEditorProps> = ({
             <div className="flex items-center space-x-3">
               <User className="w-5 h-5 text-primary" />
               <h3 className="text-lg font-semibold text-foreground">Client Information</h3>
-              {validationErrors.client && (
+              {(validationErrors.client ||
+                validationErrors.customerName ||
+                validationErrors.customerEmail ||
+                validationErrors.customerAddress ||
+                validationErrors.customerCity ||
+                validationErrors.customerState ||
+                validationErrors.customerZipCode) && (
                 <AlertCircle className="w-4 h-4 text-destructive" />
               )}
             </div>
@@ -202,7 +208,7 @@ export const InvoiceFormEditor: React.FC<InvoiceFormEditorProps> = ({
               <ClientSelectorInline
                 selectedClient={invoice.client}
                 onClientSelect={(client) => onUpdate({ client })}
-                validationError={validationErrors.client}
+                validationError={validationErrors.customerEmail || validationErrors.client}
                 preselectedCustomerId={customerId}
               />
             </motion.div>

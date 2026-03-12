@@ -5,9 +5,9 @@ const TermsContent: React.FC = () => (
   <div className="space-y-4 text-sm text-muted-foreground leading-relaxed">
     <p>Invo is a free invoice generation tool provided on an "as is" basis.</p>
     <p>
-      While I aim to keep the tool accurate and available, I do not guarantee that
-      the website will always be error-free, uninterrupted, or suitable for every
-      use case.
+      While we aim to keep the tool accurate and available, we do not guarantee
+      that the website will always be error-free, uninterrupted, or suitable for
+      every use case.
     </p>
     <p>
       Users are responsible for checking the accuracy, completeness, and legality
@@ -23,7 +23,8 @@ const TermsContent: React.FC = () => (
       attempt to disrupt it, or copy or redistribute its content without permission.
     </p>
     <p>
-      I may update, change, or remove parts of the tool at any time without notice.
+      We may update, change, or remove parts of the tool at any time without
+      notice.
     </p>
     <p>By using this website, you agree to these terms.</p>
   </div>
@@ -41,7 +42,7 @@ const PrivacyContent: React.FC = () => (
       type, device information, and server logs — for security, performance, and
       maintenance purposes.
     </p>
-    <p>I do not use this information to identify individual users.</p>
+    <p>We do not use this information to identify individual users.</p>
     <p>
       If analytics or additional tracking tools are introduced in future, this
       notice will be updated.

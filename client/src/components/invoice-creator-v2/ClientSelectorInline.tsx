@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Client } from '../../types/invoice';
 import { Input, Button } from '../index';
+import { isMinimalInvoiceEmailValid } from '../../common/utils/validation';
 
 interface ClientSelectorInlineProps {
   selectedClient?: Client;
@@ -78,6 +79,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
   const [clients, setClients] = useState<Client[]>(MOCK_CLIENTS);
   const [newClient, setNewClient] = useState<Partial<Client>>({});
   const [addFormErrors, setAddFormErrors] = useState<Record<string, string>>({});
+  const [emailTouched, setEmailTouched] = useState(false);
   
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -117,6 +119,14 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
     setSearchTerm('');
   };
 
+  const getEmailValidationMessage = (email?: string) => {
+    if (!email?.trim()) {
+      return null;
+    }
+
+    return isMinimalInvoiceEmailValid(email) ? null : 'Email Invalid';
+  };
+
   const validateNewClient = (): boolean => {
     const errors: Record<string, string> = {};
     
@@ -126,8 +136,11 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
     
     if (!newClient.email?.trim()) {
       errors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newClient.email)) {
-      errors.email = 'Please enter a valid email address';
+    } else {
+      const emailError = getEmailValidationMessage(newClient.email);
+      if (emailError) {
+        errors.email = emailError;
+      }
     }
 
     setAddFormErrors(errors);
@@ -152,6 +165,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
     setShowDropdown(false);
     setSearchTerm('');
     setAddFormErrors({});
+    setEmailTouched(false);
   };
 
   const formatClientAddress = (client: Client) => {
@@ -172,7 +186,9 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="bg-neutral-800 rounded-lg p-4 border border-neutral-700"
+        className={`bg-neutral-800 rounded-lg p-4 border ${
+          validationError ? 'border-red-400 ring-2 ring-red-400/30' : 'border-neutral-700'
+        }`}
       >
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -188,6 +204,13 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                 <Mail className="w-4 h-4" />
                 <span>{selectedClient.email}</span>
               </div>
+
+              {validationError && (
+                <div className="flex items-center space-x-1 text-red-400 text-xs">
+                  <AlertCircle className="w-3 h-3" />
+                  <span>{validationError}</span>
+                </div>
+              )}
               
               {selectedClient.phone && (
                 <div className="flex items-center space-x-2">
@@ -329,6 +352,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                       setShowAddForm(false);
                       setNewClient({});
                       setAddFormErrors({});
+                      setEmailTouched(false);
                     }}
                     className="text-neutral-400 hover:text-white"
                   >
@@ -354,8 +378,41 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         type="email"
                         placeholder="Email address *"
                         value={newClient.email || ''}
-                        onChange={(e) => setNewClient(prev => ({ ...prev, email: e.target.value }))}
-                        className="border-neutral-700 text-white"
+                        onChange={(e) => {
+                          const nextEmail = e.target.value;
+                          setEmailTouched(true);
+                          setNewClient(prev => ({ ...prev, email: nextEmail }));
+                          setAddFormErrors(prev => {
+                            const nextErrors = { ...prev };
+                            const emailError = getEmailValidationMessage(nextEmail);
+
+                            if (emailError) {
+                              nextErrors.email = emailError;
+                            } else {
+                              delete nextErrors.email;
+                            }
+
+                            return nextErrors;
+                          });
+                        }}
+                        onBlur={() => {
+                          setEmailTouched(true);
+                          setAddFormErrors(prev => {
+                            const nextErrors = { ...prev };
+                            const emailError = getEmailValidationMessage(newClient.email);
+
+                            if (emailError) {
+                              nextErrors.email = emailError;
+                            } else if (newClient.email?.trim()) {
+                              delete nextErrors.email;
+                            }
+
+                            return nextErrors;
+                          });
+                        }}
+                        className={`border-neutral-700 text-white ${
+                          emailTouched && addFormErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-400' : ''
+                        }`}
                       />
                       {addFormErrors.email && (
                         <div className="text-red-400 text-xs mt-1">{addFormErrors.email}</div>
@@ -417,6 +474,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                         setShowAddForm(false);
                         setNewClient({});
                         setAddFormErrors({});
+                        setEmailTouched(false);
                       }}
                       className="text-white border-neutral-700"
                     >
@@ -425,7 +483,7 @@ export const ClientSelectorInline: React.FC<ClientSelectorInlineProps> = ({
                     <Button
                       variant="primary"
                       onClick={handleAddNewClient}
-                      disabled={!newClient.name || !newClient.email}
+                      disabled={!newClient.name || !newClient.email || !!getEmailValidationMessage(newClient.email)}
                       className="bg-[#edff00] text-black hover:bg-[#edff00]/90"
                     >
                       Add Client

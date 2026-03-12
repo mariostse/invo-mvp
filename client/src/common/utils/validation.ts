@@ -51,8 +51,95 @@ const POSTAL_CODE_PATTERNS: Record<string, RegExp> = {
   AT: /^\d{4}$/ // 1234
 };
 
-// Email validation pattern
-const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+// Common email domain endings accepted in invoice forms.
+const ALLOWED_EMAIL_TLDS = [
+  '.com',
+  '.org',
+  '.edu',
+  '.gov',
+  '.net',
+  '.mil',
+  '.int',
+  '.io',
+  '.ai',
+  '.app',
+  '.dev',
+  '.tech',
+  '.co',
+  '.biz',
+  '.info',
+  '.me',
+  '.xyz',
+  '.online',
+  '.store',
+  '.agency',
+  '.digital',
+  '.studio',
+  '.design',
+  '.solutions',
+  '.email',
+  '.cloud',
+  '.uk',
+  '.us',
+  '.ca',
+  '.au',
+  '.eu',
+  '.ie',
+  '.de',
+  '.fr',
+  '.es',
+  '.it',
+  '.nl',
+  '.be',
+  '.pt',
+  '.ch',
+  '.at',
+  '.se',
+  '.no',
+  '.dk',
+  '.fi',
+  '.pl',
+  '.cz',
+  '.gr',
+  '.ro',
+  '.hu',
+  '.bg',
+  '.hr',
+  '.sk',
+  '.si',
+  '.ee',
+  '.lv',
+  '.lt',
+  '.in',
+  '.sg',
+  '.my',
+  '.ph',
+  '.hk',
+  '.jp',
+  '.kr',
+  '.cn',
+  '.tw',
+  '.vn',
+  '.th',
+  '.id',
+  '.ae',
+  '.sa',
+  '.qa',
+  '.za',
+  '.ng',
+  '.ke',
+  '.com.au',
+  '.net.au',
+  '.org.au',
+  '.co.uk',
+  '.org.uk',
+  '.gov.uk',
+  '.ac.uk',
+  '.co.nz',
+  '.co.za',
+  '.com.br',
+  '.com.mx'
+] as const;
 
 // URL validation pattern
 const URL_PATTERN = /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
@@ -130,7 +217,7 @@ export const validateField = (value: any, rules: ValidationRule, fieldName: stri
   }
 
   // Email validation
-  if (rules.email && !EMAIL_PATTERN.test(stringValue)) {
+  if (rules.email && !isValidEmail(stringValue)) {
     errors.push({
       field: fieldName,
       message: `${fieldName} must be a valid email address`,
@@ -322,7 +409,31 @@ export const formatPostalCode = (postalCode: string, country: string = 'US'): st
 
 // Email validation helper
 export const isValidEmail = (email: string): boolean => {
-  return EMAIL_PATTERN.test(email);
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!normalizedEmail || normalizedEmail.includes(' ')) {
+    return false;
+  }
+
+  const atIndex = normalizedEmail.indexOf('@');
+  if (atIndex <= 0 || atIndex !== normalizedEmail.lastIndexOf('@')) {
+    return false;
+  }
+
+  const domain = normalizedEmail.slice(atIndex + 1);
+  if (domain.length < 4 || domain.startsWith('.') || domain.endsWith('.')) {
+    return false;
+  }
+
+  if (!domain.includes('.')) {
+    return false;
+  }
+
+  return ALLOWED_EMAIL_TLDS.some(tld => domain.endsWith(tld));
+};
+
+export const isMinimalInvoiceEmailValid = (email: string): boolean => {
+  return isValidEmail(email);
 };
 
 // URL validation helper

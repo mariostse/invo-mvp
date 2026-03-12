@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { Invoice } from '../../types/invoice';
 import { CompanySettings } from '../../hooks/useCompanySettings';
+import { isMinimalInvoiceEmailValid } from '../../common/utils/validation';
 import ColorPicker from '../ColorPicker';
 
 // Helper function to format addresses in two-line format
@@ -219,7 +220,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
     
     // Helper function to validate email format
     const isValidEmail = (email: string) => {
-      return email && email.includes('@') && email.trim().length > 3;
+      return isMinimalInvoiceEmailValid(email);
     };
     
     // Helper function to validate website URL
@@ -1829,8 +1830,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       // Email validation
                       if (!formData.businessEmail || !formData.businessEmail.trim()) {
                         errors.businessEmail = 'Business email is required';
-                      } else if (!formData.businessEmail.includes('@')) {
-                        errors.businessEmail = 'Please enter a valid email address';
+                      } else if (!isMinimalInvoiceEmailValid(formData.businessEmail)) {
+                        errors.businessEmail = 'Email Invalid';
+                      }
+
+                      if (!formData.customerEmail || !formData.customerEmail.trim()) {
+                        errors.customerEmail = 'Client email is required';
+                      } else if (!isMinimalInvoiceEmailValid(formData.customerEmail)) {
+                        errors.customerEmail = 'Email Invalid';
                       }
                       
                       // Website validation (optional - only validate format if provided)

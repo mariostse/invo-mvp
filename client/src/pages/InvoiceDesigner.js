@@ -37,6 +37,7 @@ import { useCurrency } from '../contexts/CurrencyContext';
 import Layout from '../components/NewLayout';
 import ThemeToggle from '../components/ThemeToggle';
 import { formatDate } from '../common/utils/dateUtils';
+import { isMinimalInvoiceEmailValid } from '../common/utils/validation';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
 import { validateIBAN, validateBIC, validateSortCode, formatIBAN, formatSortCode } from '../utils/paymentValidation';
 
@@ -689,9 +690,14 @@ const InvoiceDesignerContent = () => {
   const updateBusinessField = (field, value) => {
     const nextValue = sanitizeFieldValue(field, value);
     setFormData(prev => ({ ...prev, [field]: nextValue }));
-    
-    // Clear validation error when user starts typing
-    if (validationErrors[field]) {
+
+    if (field === 'businessEmail') {
+      setValidationErrors(prev => ({
+        ...prev,
+        [field]: nextValue.trim() && !isMinimalInvoiceEmailValid(nextValue) ? 'Email Invalid' : ''
+      }));
+    } else if (validationErrors[field]) {
+      // Clear validation error when user starts typing
       setValidationErrors(prev => ({
         ...prev,
         [field]: ''
@@ -708,9 +714,14 @@ const InvoiceDesignerContent = () => {
   const updateCustomerField = (field, value) => {
     const nextValue = sanitizeFieldValue(field, value);
     setFormData(prev => ({ ...prev, [field]: nextValue }));
-    
-    // Clear validation error when user starts typing
-    if (validationErrors[field]) {
+
+    if (field === 'customerEmail') {
+      setValidationErrors(prev => ({
+        ...prev,
+        [field]: nextValue.trim() && !isMinimalInvoiceEmailValid(nextValue) ? 'Email Invalid' : ''
+      }));
+    } else if (validationErrors[field]) {
+      // Clear validation error when user starts typing
       setValidationErrors(prev => ({
         ...prev,
         [field]: ''
@@ -787,8 +798,16 @@ const InvoiceDesignerContent = () => {
       errors.customerName = 'Customer name is required';
     }
     
+    if (!formData.businessEmail || !formData.businessEmail.trim()) {
+      errors.businessEmail = 'Business email is required';
+    } else if (!isMinimalInvoiceEmailValid(formData.businessEmail)) {
+      errors.businessEmail = 'Email Invalid';
+    }
+
     if (!formData.customerEmail || !formData.customerEmail.trim()) {
       errors.customerEmail = 'Customer email is required';
+    } else if (!isMinimalInvoiceEmailValid(formData.customerEmail)) {
+      errors.customerEmail = 'Email Invalid';
     }
     
     if (!formData.customerAddress || !formData.customerAddress.trim()) {
@@ -2035,9 +2054,14 @@ const InvoiceDesignerContent = () => {
                       value={formData.customerEmail}
                       onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
                       maxLength={45}
-                      className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                      validationErrors.customerEmail ? 'border-red-500' : 'border-border'
+                    }`}
                       style={{ backgroundColor: 'var(--input)' }}
                     />
+                  {validationErrors.customerEmail && (
+                    <p className="text-red-500 text-xs mt-1">{validationErrors.customerEmail}</p>
+                  )}
                 </div>
 
                   <div>
@@ -2986,9 +3010,14 @@ const InvoiceDesignerContent = () => {
                               value={formData.customerEmail}
                               onChange={(e) => updateCustomerField('customerEmail', e.target.value)}
                               maxLength={45}
-                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                validationErrors.customerEmail ? 'border-red-500' : 'border-border'
+                              }`}
                               style={{ backgroundColor: 'var(--input)' }}
                             />
+                            {validationErrors.customerEmail && (
+                              <p className="text-red-500 text-xs mt-1">{validationErrors.customerEmail}</p>
+                            )}
                   </div>
                           
                           <div>

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Client } from '../../types/invoice';
 import { Input, Button } from '../index';
+import { isMinimalInvoiceEmailValid } from '../../common/utils/validation';
 
 interface ClientSelectorProps {
   selectedClient?: Client;
@@ -62,6 +63,8 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
   const [showAddForm, setShowAddForm] = useState(false);
   const [clients, setClients] = useState<Client[]>(MOCK_CLIENTS);
   const [newClient, setNewClient] = useState<Partial<Client>>({});
+  const [addFormErrors, setAddFormErrors] = useState<Record<string, string>>({});
+  const [emailTouched, setEmailTouched] = useState(false);
   
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -98,13 +101,44 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
     setSearchTerm('');
   };
 
+  const getEmailValidationMessage = (email?: string) => {
+    if (!email?.trim()) {
+      return null;
+    }
+
+    return isMinimalInvoiceEmailValid(email) ? null : 'Email Invalid';
+  };
+
+  const validateNewClient = (): boolean => {
+    const errors: Record<string, string> = {};
+
+    if (!newClient.name?.trim()) {
+      errors.name = 'Client name is required';
+    }
+
+    if (!newClient.email?.trim()) {
+      errors.email = 'Email is required';
+    } else {
+      const emailError = getEmailValidationMessage(newClient.email);
+      if (emailError) {
+        errors.email = emailError;
+      }
+    }
+
+    setAddFormErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
   const handleAddNewClient = () => {
-    if (!newClient.name || !newClient.email) return;
+    if (!validateNewClient()) return;
+
+    const name = newClient.name!.trim();
+    const email = newClient.email!.trim();
 
     const client: Client = {
       id: Date.now().toString(),
-      name: newClient.name,
-      email: newClient.email,
+      name,
+      email,
       phone: newClient.phone,
       address: newClient.address
     };
@@ -115,6 +149,8 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
     setShowAddForm(false);
     setIsOpen(false);
     setSearchTerm('');
+    setAddFormErrors({});
+    setEmailTouched(false);
   };
 
   const formatClientAddress = (client: Client) => {
@@ -290,7 +326,12 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setShowAddForm(false)}
+                    onClick={() => {
+                      setShowAddForm(false);
+                      setNewClient({});
+                      setAddFormErrors({});
+                      setEmailTouched(false);
+                    }}
                     className="text-neutral-400 hover:text-white"
                   >
                     <X className="w-4 h-4" />
@@ -299,19 +340,62 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
 
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                      placeholder="Client name *"
-                      value={newClient.name || ''}
-                      onChange={(e) => setNewClient(prev => ({ ...prev, name: e.target.value }))}
-                      className="bg-neutral-900 border-neutral-700 text-white"
-                    />
-                    <Input
-                      type="email"
-                      placeholder="Email address *"
-                      value={newClient.email || ''}
-                      onChange={(e) => setNewClient(prev => ({ ...prev, email: e.target.value }))}
-                      className="bg-neutral-900 border-neutral-700 text-white"
-                    />
+                    <div>
+                      <Input
+                        placeholder="Client name *"
+                        value={newClient.name || ''}
+                        onChange={(e) => setNewClient(prev => ({ ...prev, name: e.target.value }))}
+                        className="bg-neutral-900 border-neutral-700 text-white"
+                      />
+                      {addFormErrors.name && (
+                        <div className="text-red-400 text-xs mt-1">{addFormErrors.name}</div>
+                      )}
+                    </div>
+                    <div>
+                      <Input
+                        type="email"
+                        placeholder="Email address *"
+                        value={newClient.email || ''}
+                        onChange={(e) => {
+                          const nextEmail = e.target.value;
+                          setEmailTouched(true);
+                          setNewClient(prev => ({ ...prev, email: nextEmail }));
+                          setAddFormErrors(prev => {
+                            const nextErrors = { ...prev };
+                            const emailError = getEmailValidationMessage(nextEmail);
+
+                            if (emailError) {
+                              nextErrors.email = emailError;
+                            } else {
+                              delete nextErrors.email;
+                            }
+
+                            return nextErrors;
+                          });
+                        }}
+                        onBlur={() => {
+                          setEmailTouched(true);
+                          setAddFormErrors(prev => {
+                            const nextErrors = { ...prev };
+                            const emailError = getEmailValidationMessage(newClient.email);
+
+                            if (emailError) {
+                              nextErrors.email = emailError;
+                            } else if (newClient.email?.trim()) {
+                              delete nextErrors.email;
+                            }
+
+                            return nextErrors;
+                          });
+                        }}
+                        className={`bg-neutral-900 border-neutral-700 text-white ${
+                          emailTouched && addFormErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-400' : ''
+                        }`}
+                      />
+                      {addFormErrors.email && (
+                        <div className="text-red-400 text-xs mt-1">{addFormErrors.email}</div>
+                      )}
+                    </div>
                   </div>
                   
                   <Input
@@ -364,7 +448,12 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
                   <div className="flex justify-end space-x-3 pt-4">
                     <Button
                       variant="outline"
-                      onClick={() => setShowAddForm(false)}
+                      onClick={() => {
+                        setShowAddForm(false);
+                        setNewClient({});
+                        setAddFormErrors({});
+                        setEmailTouched(false);
+                      }}
                       className="text-white border-neutral-700"
                     >
                       Cancel
@@ -372,7 +461,7 @@ export const ClientSelector: React.FC<ClientSelectorProps> = ({
                     <Button
                       variant="primary"
                       onClick={handleAddNewClient}
-                      disabled={!newClient.name || !newClient.email}
+                      disabled={!newClient.name || !newClient.email || !!getEmailValidationMessage(newClient.email)}
                       className="bg-[#96ff01] text-black hover:bg-[#96ff01]/90"
                     >
                       Add Client
