@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import InvoiceDesigner from './pages/InvoiceDesigner';
+import AdminDashboard from './pages/AdminDashboard';
 // Auth removed for MVP
 import { CurrencyProvider } from './contexts/CurrencyContext';
 import { CompanyProvider } from './contexts/CompanyContext';
@@ -35,6 +36,7 @@ function App() {
                     <Router>
                   <div className="min-h-screen bg-background text-foreground">
                     <Routes>
+                      <Route path="/admin" element={<AdminDashboard />} />
                       <Route path="/" element={<InvoiceDesigner />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>

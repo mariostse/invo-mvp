@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\PdfController;
+use App\Http\Controllers\Api\AnalyticsIngestController;
+use App\Http\Controllers\Api\AdminAnalyticsController;
 
 Route::get('/health', function () {
     try {
@@ -118,6 +120,14 @@ Route::delete('/customers/{customer}', [CustomerController::class, 'destroy']);
 
 // PDF Generation only - no invoice storage (with rate limiting)
 Route::middleware(['throttle:10,1'])->get('/invoices/{invoice}/pdf', [InvoiceController::class, 'generatePDF']);
+
+// Usage analytics (public ingest, heavily throttled)
+Route::middleware(['throttle:120,1'])->post('/analytics/ingest', [AnalyticsIngestController::class, 'ingest']);
+
+// Admin analytics (secret header; not linked from the public app)
+Route::middleware(['admin.dashboard'])->group(function () {
+    Route::get('/admin/analytics/summary', [AdminAnalyticsController::class, 'summary']);
+});
 
 // PDF Generation Routes with rate limiting (10 per minute per IP)
 Route::middleware(['throttle:10,1'])->group(function () {

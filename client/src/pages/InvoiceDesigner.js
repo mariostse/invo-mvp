@@ -40,6 +40,12 @@ import { formatDate } from '../common/utils/dateUtils';
 import { isMinimalInvoiceEmailValid } from '../common/utils/validation';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
 import { validateIBAN, validateBIC, validateSortCode, formatIBAN, formatSortCode } from '../utils/paymentValidation';
+import {
+  enqueueUsageEvent,
+  flushAnalyticsQueue,
+  startUsageHeartbeat,
+  getAnalyticsContext,
+} from '../analytics/usageAnalytics';
 
 // Calendar Picker Component
 const CalendarPicker = ({ selectedDate, onDateSelect }) => {
@@ -260,6 +266,12 @@ const InvoiceDesignerContent = () => {
       setActiveTab('/');
     }
   }, [location.pathname]);
+
+  useEffect(() => {
+    enqueueUsageEvent('page_view', { path: window.location.pathname });
+    const stopHb = startUsageHeartbeat(25000);
+    return () => stopHb();
+  }, []);
 
   // Navigation items - streamlined to invoice creation only
   const navigationTabs = [
@@ -884,6 +896,9 @@ const InvoiceDesignerContent = () => {
 
     setGeneratingPDF(true);
     try {
+      enqueueUsageEvent('pdf_attempt', { path: window.location.pathname });
+      await flushAnalyticsQueue();
+
       // Calculate totals for PDF generation
       const totals = calculateTotals();
       
@@ -974,7 +989,8 @@ const InvoiceDesignerContent = () => {
           invoice_data: invoiceData,
           company_data: companyData,
           customization: customizationData,
-          template: selectedTemplate
+          template: selectedTemplate,
+          analytics: getAnalyticsContext(),
         })
       });
 

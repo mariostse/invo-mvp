@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\PlaywrightPdfService;
+use App\Services\UsageAnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -12,10 +13,34 @@ use Illuminate\Support\Facades\Log;
 class PdfController extends Controller
 {
     private $pdfService;
-    
-    public function __construct(PlaywrightPdfService $pdfService)
-    {
+
+    public function __construct(
+        PlaywrightPdfService $pdfService,
+        private UsageAnalyticsService $usageAnalytics
+    ) {
         $this->pdfService = $pdfService;
+    }
+
+    private function recordPdfOutcome(Request $request, bool $success, ?string $error = null): void
+    {
+        $a = $request->input('analytics');
+        if (! is_array($a)) {
+            return;
+        }
+        $vid = $a['visitor_id'] ?? null;
+        $sid = $a['session_id'] ?? null;
+        if (! is_string($vid) || ! is_string($sid) || $vid === '' || $sid === '') {
+            return;
+        }
+        $this->usageAnalytics->record(
+            $vid,
+            $sid,
+            $success ? 'pdf_success' : 'pdf_failure',
+            null,
+            'server',
+            null,
+            $error ? ['message' => substr($error, 0, 500)] : null
+        );
     }
     
     /**
@@ -27,7 +52,10 @@ class PdfController extends Controller
         $request->validate([
             'invoice_id' => 'required|integer|exists:invoices,id',
             'customization' => 'sometimes|array',
-            'template' => 'sometimes|string|in:modern,clean'
+            'template' => 'sometimes|string|in:modern,clean',
+            'analytics' => 'sometimes|array',
+            'analytics.visitor_id' => 'sometimes|string|max:64',
+            'analytics.session_id' => 'sometimes|string|max:64',
         ]);
 
         $invoiceId = $request->input('invoice_id');
@@ -91,6 +119,8 @@ class PdfController extends Controller
             // Return PDF URL
             $pdfUrl = Storage::url($pdfPath);
             
+            $this->recordPdfOutcome($request, true);
+
             return response()->json([
                 'success' => true,
                 'pdf_url' => $pdfUrl,
@@ -100,6 +130,7 @@ class PdfController extends Controller
             
         } catch (\Exception $e) {
             Log::error('PDF generation failed: ' . $e->getMessage());
+            $this->recordPdfOutcome($request, false, $e->getMessage());
             return response()->json([
                 'error' => 'Failed to generate PDF: ' . $e->getMessage()
             ], 500);
@@ -116,7 +147,10 @@ class PdfController extends Controller
                 'invoice_data' => 'required|array',
                 'company_data' => 'required|array',
                 'customization' => 'sometimes|array',
-                'template' => 'sometimes|string|in:modern,clean'
+                'template' => 'sometimes|string|in:modern,clean',
+                'analytics' => 'sometimes|array',
+                'analytics.visitor_id' => 'sometimes|string|max:64',
+                'analytics.session_id' => 'sometimes|string|max:64',
             ]);
             
             $invoiceData = $request->input('invoice_data');
@@ -130,6 +164,8 @@ class PdfController extends Controller
             // Return PDF URL
             $pdfUrl = Storage::url($pdfPath);
             
+            $this->recordPdfOutcome($request, true);
+
             return response()->json([
                 'success' => true,
                 'pdf_url' => $pdfUrl,
@@ -139,6 +175,7 @@ class PdfController extends Controller
             
         } catch (\Exception $e) {
             Log::error('Draft PDF generation failed: ' . $e->getMessage());
+            $this->recordPdfOutcome($request, false, $e->getMessage());
             return response()->json([
                 'error' => 'Failed to generate PDF: ' . $e->getMessage()
             ], 500);
