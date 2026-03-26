@@ -53,22 +53,17 @@ const STRIPE_DONATE_URL = 'https://donate.stripe.com/6oU00j7XVd9kdUzasH7wA00';
 const FEEDBACK_FORM_URL =
   'https://docs.google.com/forms/d/e/1FAIpQLSfxf0wtQozfzJXTSsrJpNjCfSQzubVa32iS_TcGWubMN2Fckw/viewform?usp=publish-editor';
 
-/** Donate / Feedback — md+ header pills (next to logo row) */
-const HEADER_EXTERNAL_ACTION_CLASS =
-  'group inline-flex items-center justify-center gap-2 rounded-[20px] border border-transparent text-sm font-medium ' +
-  'transition-all duration-200 ease-out touch-manipulation select-none ' +
-  'h-9 px-3 ' +
-  'hover:border-primary/45 hover:bg-primary/12 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ' +
-  'active:scale-[0.97] active:bg-primary/[0.18] ' +
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
-  'nav-text';
+/** Desktop header pills — same as theme toggle + Hide/Show preview (md+ only; mobile uses its own styles) */
+const DESKTOP_HEADER_NAV_PILL_CLASS =
+  'group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30 focus:outline-none';
 
-const HEADER_EXTERNAL_ACTION_ICON_WRAP_CLASS =
-  'flex shrink-0 items-center justify-center rounded-full bg-primary/10 h-4 w-4 transition-all duration-200 ' +
-  'group-hover:bg-primary/18';
-
-const HEADER_EXTERNAL_ACTION_ICON_CLASS =
-  'h-3 w-3 transition-colors duration-200 nav-text group-hover:text-primary';
+const DESKTOP_HEADER_NAV_PILL_STYLE = {
+  background: 'transparent',
+  height: '36px',
+  minWidth: 'fit-content',
+  flexShrink: 0,
+  whiteSpace: 'nowrap',
+};
 
 // Calendar Picker Component
 const CalendarPicker = ({ selectedDate, onDateSelect }) => {
@@ -1853,12 +1848,13 @@ const InvoiceDesignerContent = () => {
                   rel="noopener noreferrer"
                   title="Donate"
                   aria-label="Donate"
-                  className={HEADER_EXTERNAL_ACTION_CLASS}
+                  className={DESKTOP_HEADER_NAV_PILL_CLASS}
+                  style={DESKTOP_HEADER_NAV_PILL_STYLE}
                 >
-                  <div className={HEADER_EXTERNAL_ACTION_ICON_WRAP_CLASS}>
-                    <Heart className={HEADER_EXTERNAL_ACTION_ICON_CLASS} aria-hidden />
+                  <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+                    <Heart className="w-3 h-3 nav-text" aria-hidden />
                   </div>
-                  <span className="nav-text whitespace-nowrap">Donate</span>
+                  <span className="hidden lg:block nav-text">Donate</span>
                 </a>
                 <a
                   href={FEEDBACK_FORM_URL}
@@ -1866,12 +1862,13 @@ const InvoiceDesignerContent = () => {
                   rel="noopener noreferrer"
                   title="Leave feedback"
                   aria-label="Leave feedback"
-                  className={HEADER_EXTERNAL_ACTION_CLASS}
+                  className={DESKTOP_HEADER_NAV_PILL_CLASS}
+                  style={DESKTOP_HEADER_NAV_PILL_STYLE}
                 >
-                  <div className={HEADER_EXTERNAL_ACTION_ICON_WRAP_CLASS}>
-                    <MessageSquare className={HEADER_EXTERNAL_ACTION_ICON_CLASS} aria-hidden />
+                  <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+                    <MessageSquare className="w-3 h-3 nav-text" aria-hidden />
                   </div>
-                  <span className="nav-text whitespace-nowrap">Feedback</span>
+                  <span className="hidden lg:block nav-text">Feedback</span>
                 </a>
               </div>
             </div>
