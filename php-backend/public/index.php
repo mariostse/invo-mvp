@@ -9,6 +9,20 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
     require $maintenance;
 }
 
+// PHP's built-in server (php -S) and some CGI setups do not populate HTTP_AUTHORIZATION.
+// Copy Authorization from getallheaders() so Laravel can read Basic auth.
+if (empty($_SERVER['HTTP_AUTHORIZATION'] ?? null)) {
+    $hdrs = function_exists('getallheaders') ? getallheaders() : [];
+    if (is_array($hdrs)) {
+        foreach (['Authorization', 'authorization'] as $key) {
+            if (! empty($hdrs[$key])) {
+                $_SERVER['HTTP_AUTHORIZATION'] = $hdrs[$key];
+                break;
+            }
+        }
+    }
+}
+
 require __DIR__.'/../vendor/autoload.php';
 
 $app = require_once __DIR__.'/../bootstrap/app.php';

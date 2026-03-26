@@ -106,6 +106,9 @@ function ActivityHeatmap({ heatmap, from, to }) {
 }
 
 export default function AdminDashboard() {
+  // Same route on every host, e.g. https://involab.co/admin in production, http://localhost:3000/admin locally
+  const adminPageUrl = `${window.location.origin}/admin`;
+
   const [booting, setBooting] = useState(true);
   const [showLoginModal, setShowLoginModal] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -123,7 +126,9 @@ export default function AdminDashboard() {
   const skipDaysEffectOnce = useRef(true);
 
   const loadSummary = useCallback(async (cred) => {
-    if (!cred) return false;
+    if (!cred) {
+      return { ok: false, message: 'Missing credentials.' };
+    }
     setLoading(true);
     setError('');
     try {
@@ -131,30 +136,37 @@ export default function AdminDashboard() {
         headers: {
           Accept: 'application/json',
           Authorization: basicAuthHeader(cred.username, cred.password),
+          'X-Admin-User': cred.username,
+          'X-Admin-Password': cred.password,
         },
       });
       if (res.status === 401) {
         setData(null);
-        setError('Invalid username or password.');
-        return false;
+        const msg = 'Invalid username or password.';
+        setError(msg);
+        return { ok: false, message: msg };
       }
       if (res.status === 503) {
         setData(null);
-        setError('Server is missing ADMIN_DASHBOARD_USER / ADMIN_DASHBOARD_PASSWORD in .env.');
-        return false;
+        const msg =
+          'API is not configured: set ADMIN_DASHBOARD_USER and ADMIN_DASHBOARD_PASSWORD in php-backend/.env (then restart the server).';
+        setError(msg);
+        return { ok: false, message: msg };
       }
       if (!res.ok) {
         setData(null);
-        setError(`Request failed (${res.status}).`);
-        return false;
+        const msg = `Request failed (${res.status}).`;
+        setError(msg);
+        return { ok: false, message: msg };
       }
       setData(await res.json());
       setError('');
-      return true;
+      return { ok: true };
     } catch (e) {
+      const msg = e.message || 'Network error';
       setData(null);
-      setError(e.message || 'Network error');
-      return false;
+      setError(msg);
+      return { ok: false, message: msg };
     } finally {
       setLoading(false);
     }
@@ -167,9 +179,9 @@ export default function AdminDashboard() {
       return;
     }
     (async () => {
-      const ok = await loadSummary(stored);
+      const result = await loadSummary(stored);
       setBooting(false);
-      if (ok) {
+      if (result.ok) {
         setAuth(stored);
         setAuthenticated(true);
         setShowLoginModal(false);
@@ -196,9 +208,9 @@ export default function AdminDashboard() {
       setLoginError('Enter username.');
       return;
     }
-    const ok = await loadSummary(cred);
-    if (!ok) {
-      setLoginError('Invalid username or password, or the API is not configured for admin login.');
+    const result = await loadSummary(cred);
+    if (!result.ok) {
+      setLoginError(result.message || 'Sign-in failed.');
       return;
     }
     writeStoredAuth(cred.username, cred.password);
@@ -281,7 +293,7 @@ export default function AdminDashboard() {
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold tracking-tight">Usage analytics</h1>
             <p className="text-sm text-zinc-400">
-              Private dashboard. Open via <code className="text-emerald-400">/admin</code> only; nothing links here from the tool.
+              Private dashboard. Bookmark <code className="text-emerald-400 break-all">{adminPageUrl}</code> — not linked from the invoice tool.
             </p>
           </div>
           {!showLoginModal && authenticated ? (

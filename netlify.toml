@@ -1,3 +1,4 @@
+# Site: https://involab.co — SPA routes include /admin (usage analytics, not linked from the app)
 [build]
   # Build the React app in /client for the Netlify deploy
   command = "cd client && CI=false npm run build && echo $COMMIT_REF > build/commit.txt"
