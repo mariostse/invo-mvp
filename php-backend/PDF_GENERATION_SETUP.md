@@ -1,194 +1,157 @@
-# PDF Generation Setup Guide
+# PDF Generation Setup
 
-This guide explains how PDF generation works in the Invo MVP application using Playwright.
+This document explains the current PDF generation flow in Invo and replaces older split notes about browser pooling, diagnostic logging, and PDF request flow.
 
-## 🏗️ Architecture Overview
+## Overview
 
-The application uses **PlaywrightPdfService** for PDF generation:
+The frontend sends draft invoice data to the Laravel API. The backend uses `App\Services\PlaywrightPdfService` to build HTML and render a PDF through Playwright + Chromium.
 
-### Primary Service: PlaywrightPdfService
-- **Location**: `php-backend/app/Services/PlaywrightPdfService.php`
-- **Technology**: Playwright + Chromium browser
-- **Quality**: High-quality PDFs with accurate CSS rendering
-- **Use Case**: All PDF generation (invoices, reports, etc.)
+## End-to-end flow
 
-## 🐳 Docker Integration
+### 1. Frontend request
 
-### Updated Dockerfile.dev Features
+The React invoice designer sends a `POST /api/pdf/draft` request with:
 
-The Docker container now includes:
+- `invoice_data`
+- `company_data`
+- `customization`
+- `template`
+- `analytics` context for PDF outcome tracking
 
-```dockerfile
-# Node.js 18.x installation
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs
+After the API responds with a `pdf_path`, the frontend downloads the file through `GET /api/pdf/download`.
 
-# Playwright installation
-RUN npm install
-RUN npx playwright install chromium
+### 2. Controller entry points
 
-# Browser dependencies
-RUN apt-get install -y \
-    fonts-liberation \
-    libasound2 \
-    libatk-bridge2.0-0 \
-    libatk1.0-0 \
-    libatspi2.0-0 \
-    libcups2 \
-    libdbus-1-3 \
-    libdrm2 \
-    libgtk-3-0 \
-    libnspr4 \
-    libnss3 \
-    libx11-xcb1 \
-    libxcomposite1 \
-    libxdamage1 \
-    libxfixes3 \
-    libxrandr2 \
-    libxss1 \
-    libxtst6 \
-    xdg-utils
+The main API controller is:
+
+- `php-backend/app/Http/Controllers/Api/PdfController.php`
+
+Important endpoints:
+
+- `POST /api/pdf/invoice`
+- `POST /api/pdf/draft`
+- `POST /api/pdf/test`
+- `GET /api/pdf/download`
+- `GET /api/pdf/preview`
+- `GET /api/pdf/health`
+- `POST /api/pdf/cleanup`
+- `GET /api/pdf/templates`
+- `GET /api/pdf/template/config`
+
+### 3. Service layer
+
+The core service is:
+
+- `php-backend/app/Services/PlaywrightPdfService.php`
+
+Its responsibilities are:
+
+- validate input
+- build invoice HTML
+- launch Playwright/Chromium
+- render the PDF
+- write the result to storage
+- log success/failure and timing information
+
+## Runtime requirements
+
+### Local Docker
+
+The local `server` container in `docker-compose.dev.yml` is the recommended environment for development. It includes:
+
+- PHP/Laravel runtime
+- Node.js
+- Playwright package install
+- Chromium browser install
+
+Local URLs:
+
+- API: `http://localhost:8000`
+- PDF health: `http://localhost:8000/api/pdf/health`
+
+### Production
+
+The production image must support:
+
+- Node.js
+- Playwright
+- Chromium and its required system libraries
+- writable Laravel storage
+
+## Environment variables
+
+Key PDF-related env vars:
+
+```env
+PDF_GENERATION_TIMEOUT=120000
+PDF_STORAGE_PATH=storage/app/public/invoices
 ```
 
-### Environment Variables
+## Diagnostics and logging
 
-```yaml
-# PDF Generation Configuration
-PDF_GENERATION_TIMEOUT: 120000
-PDF_STORAGE_PATH: storage/app/public/invoices
-```
+Look for PDF-related entries in:
 
-## 🧪 Testing PDF Generation
+- `php-backend/storage/logs/laravel.log`
+- container/runtime logs
 
-### Test Script
-A test script is included: `php-backend/test-pdf-generation.js`
+Typical useful messages include:
 
-**Run the test:**
+- start of Playwright PDF generation
+- completion with duration
+- failure with error details
+
+## Browser lifecycle and cleanup
+
+The backend exposes a cleanup endpoint:
+
+- `POST /api/pdf/cleanup`
+
+This is useful when diagnosing long-lived browser processes or stale Playwright instances.
+
+## Testing
+
+### API smoke test
+
 ```bash
-# Inside the Docker container
-node /var/www/html/test-pdf-generation.js
-
-# Or use the verification script
-/usr/local/bin/verify-pdf-generation.sh
-```
-
-### Manual Testing
-```bash
-# Test via API endpoint
 curl -X POST http://localhost:8000/api/pdf/test \
   -H "Content-Type: application/json" \
-  -d '{"template": "modern"}'
+  -d "{}"
 ```
 
-## 🔧 Troubleshooting
-
-### Common Issues
-
-#### 1. Chrome Executable Not Found
-**Error**: `Playwright Chrome executable not found`
-
-**Solution**:
-```bash
-# Check if Playwright browsers are installed
-npx playwright install chromium
-
-# Verify installation
-ls -la /root/.cache/ms-playwright/chromium-*/
-```
-
-#### 2. Permission Denied
-**Error**: `Permission denied` when generating PDFs
-
-**Solution**:
-```bash
-# Fix permissions
-chown -R www-data:www-data /var/www/html/storage
-chmod -R 775 /var/www/html/storage/app/public/invoices
-```
-
-#### 3. Memory Issues
-**Error**: `Out of memory` or browser crashes
-
-**Solution**:
-- Increase Docker memory allocation
-- Add `--disable-dev-shm-usage` flag (already included)
-- Reduce PDF complexity
-
-#### 4. Font Rendering Issues
-**Error**: PDFs missing fonts or incorrect rendering
-
-**Solution**:
-```bash
-# Install additional fonts
-apt-get install -y fonts-liberation fonts-dejavu-core
-```
-
-### Debug Commands
+### Health check
 
 ```bash
-# Check Node.js version
-node --version
-
-# Check Playwright installation
-npx playwright --version
-
-# List installed browsers
-npx playwright install --dry-run
-
-# Test browser launch
-node -e "const {chromium} = require('playwright'); chromium.launch().then(b => {console.log('Browser launched successfully'); b.close();})"
+curl http://localhost:8000/api/pdf/health
 ```
 
-## 📁 File Structure
+### Full local flow
 
-```
-php-backend/
-├── app/Services/
-│   └── PlaywrightPdfService.php    # PDF service
-├── app/Templates/PDF/             # PDF templates
-│   ├── modern/
-│   ├── clean/
-│   ├── classic/
-│   └── professional/
-├── test-pdf-generation.js         # Test script
-└── Dockerfile.dev                 # Updated Dockerfile
-```
+1. Start the Docker dev stack
+2. Open `http://localhost:3000`
+3. Complete enough invoice fields to pass validation
+4. Trigger PDF download
+5. Verify the API call to `/api/pdf/draft` succeeds and `/api/pdf/download` returns a file
 
-## 🚀 Deployment Checklist
+## Troubleshooting
 
-Before deploying to production:
+### Chromium or Playwright errors
 
-- [ ] Verify Node.js is installed
-- [ ] Confirm Playwright browsers are installed
-- [ ] Test PDF generation with sample data
-- [ ] Check storage permissions
-- [ ] Verify Chrome executable path
-- [ ] Test with different templates
-- [ ] Monitor memory usage
-- [ ] Check logs for errors
+- Confirm the runtime image installs Playwright and Chromium
+- Rebuild the Docker image if local dependencies changed
 
-## 📊 Performance Notes
+### Missing output file
 
-- **Memory Usage**: ~200-500MB per PDF generation
-- **Generation Time**: 2-5 seconds per PDF
-- **Concurrent Limit**: Recommended max 3 simultaneous generations
-- **Storage**: PDFs stored in `storage/app/public/invoices/`
+- Check `PDF_STORAGE_PATH`
+- Check Laravel storage permissions
+- Verify the storage symlink if you rely on public storage URLs
 
-## 🔄 API Endpoints
+### Slow or failed generation
 
-- `POST /api/pdf/draft` - Generate PDF from form data
-- `POST /api/pdf/generate` - Generate PDF from saved invoice
-- `GET /api/pdf/download` - Download generated PDF
-- `GET /api/pdf/templates` - List available templates
-- `POST /api/pdf/test` - Test PDF generation
+- Inspect Laravel and container logs for timeout or browser-launch issues
+- Test `/api/pdf/health`
+- Reduce complexity of the generated content while debugging
 
-## 📝 Logs
+## Related docs
 
-PDF generation logs are available in:
-- Laravel logs: `storage/logs/laravel.log`
-- Container logs: `docker logs invo-mvp-server-dev`
-
-Look for entries with:
-- `Starting Playwright PDF generation`
-- `Playwright PDF generation completed successfully`
-- `Playwright PDF generation failed`
+- Backend deployment/runtime: `DEPLOYMENT.md`
+- Archived historical notes: `../docs/archive/`

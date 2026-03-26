@@ -1,270 +1,144 @@
 # Koyeb Backend Deployment Guide
 
+This guide documents the current production deployment shape for Invo:
+
+- Frontend hosted on Netlify, publicly available at `https://involab.co`
+- Laravel API hosted on Koyeb
+- PostgreSQL used by the Koyeb-hosted API
+
 ## Overview
-This guide will help you connect your Netlify frontend (`invo-mvp.netlify.app`) to your Koyeb backend.
 
-## Current Setup
-- **Frontend**: `https://invo-mvp.netlify.app` (Netlify)
-- **Backend**: `https://ancient-rosaline-involabs-1af4e2a8.koyeb.app` (Koyeb)
-- **Database**: `ep-delicate-water-a2o7phqn.eu-central-1.pg.koyeb.app` (Koyeb PostgreSQL)
+The frontend reads its API base URL from `REACT_APP_API_URL` in `netlify.toml`. The backend should be deployed from `php-backend/Dockerfile.koyeb` and expose the Laravel API on port `8000`.
 
----
+## 1. Prepare the backend service
 
-## Step 1: Configure Koyeb Environment Variables
+In Koyeb, configure the service to:
 
-In your Koyeb dashboard for the `invo-mvp` service, add these environment variables:
+- Build from this repository
+- Use Docker as the builder
+- Use `php-backend/Dockerfile.koyeb`
+- Expose port `8000`
+- Run health checks against `/api/health`
 
-### Essential Variables
+## 2. Required Koyeb environment variables
+
+Use placeholders and Koyeb-provided database credentials. Do not commit live values to markdown.
 
 ```env
 APP_NAME=Invo Backend
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://ancient-rosaline-involabs-1af4e2a8.koyeb.app
+APP_URL=https://<your-koyeb-app>.koyeb.app
 
-# Laravel Key (IMPORTANT: Generate a new one!)
-APP_KEY=base64:YOUR_GENERATED_KEY_HERE
+APP_KEY=base64:<generated-laravel-key>
 
-# Database Configuration (from your Koyeb database)
 DB_CONNECTION=pgsql
-DB_HOST=ep-delicate-water-a2o7phqn.eu-central-1.pg.koyeb.app
+DB_HOST=<koyeb-postgres-host>
 DB_PORT=5432
-DB_DATABASE=koyebdb
-DB_USERNAME=koyebdb_owner
-DB_PASSWORD=YOUR_DATABASE_PASSWORD_FROM_KOYEB
+DB_DATABASE=<koyeb-postgres-database>
+DB_USERNAME=<koyeb-postgres-username>
+DB_PASSWORD=<koyeb-postgres-password>
 
-# CORS - Allow your Netlify frontend
-CORS_ALLOWED_ORIGINS=https://invo-mvp.netlify.app,http://localhost:3000
+CORS_ALLOWED_ORIGINS=https://involab.co,http://localhost:3000
 
-# JWT Configuration (Generate secure secrets!)
-JWT_SECRET=YOUR_SECURE_JWT_SECRET_HERE
+JWT_SECRET=<random-jwt-secret>
 JWT_TTL=60
 JWT_REFRESH_TTL=20160
 
-# Server Configuration
 PORT=8000
-
-# Cache & Session
 CACHE_DRIVER=file
 SESSION_DRIVER=file
 SESSION_LIFETIME=120
-
-# Queue
 QUEUE_CONNECTION=sync
-
-# Logging
 LOG_CHANNEL=stack
 LOG_LEVEL=error
+
+ADMIN_DASHBOARD_USER=<private-admin-username>
+ADMIN_DASHBOARD_PASSWORD=<private-admin-password>
 ```
 
-### How to Get Database Credentials from Koyeb:
+## 3. Generate secure values locally
 
-1. Go to your Koyeb dashboard
-2. Click on `invo-database`
-3. Look for **Connection Details** - you'll find:
-   - Host: `ep-delicate-water-a2o7phqn.eu-central-1.pg.koyeb.app`
-   - Database name (usually `koyebdb`)
-   - Username (usually `koyebdb_owner`)
-   - Password (copy this securely)
-   - Port: `5432`
-
-### How to Generate APP_KEY:
-
-Run this command locally in your `php-backend` directory:
+### Laravel APP_KEY
 
 ```bash
+cd php-backend
 php artisan key:generate --show
 ```
 
-Copy the output (it will look like `base64:xxxxxxxxxxxxx`) and use it as `APP_KEY`.
+### JWT secret
 
-### How to Generate JWT_SECRET:
+Generate a long random string with your password manager or shell tooling. Keep it outside the repository.
 
-Generate a secure random string. You can use:
+## 4. Frontend configuration
+
+In `netlify.toml`, `REACT_APP_API_URL` should point to the live Koyeb backend URL.
+
+Production expectations:
+
+- Public site: `https://involab.co`
+- Admin analytics page: `https://involab.co/admin`
+- API base: `https://<your-koyeb-app>.koyeb.app`
+
+## 5. Deploy flow
+
+1. Push the repo changes you want deployed.
+2. Redeploy the Koyeb backend.
+3. Trigger a Netlify deploy if `REACT_APP_API_URL` changed or frontend code changed.
+4. Verify the health endpoint and frontend/API connectivity.
+
+## 6. Verification
+
+### Backend health
 
 ```bash
-# On Windows PowerShell
--join ((48..57) + (65..90) + (97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})
-
-# Or online at: https://generate-secret.vercel.app/32
+curl https://<your-koyeb-app>.koyeb.app/api/health
 ```
 
----
+Expected shape:
 
-## Step 2: Configure Koyeb Service Settings
-
-In your Koyeb `invo-mvp` service settings:
-
-### Build Configuration
-- **Builder**: Docker
-- **Dockerfile**: `php-backend/Dockerfile.koyeb`
-- **Build context**: `/`
-
-### Port Configuration
-- **Port**: `8000` (the Dockerfile exposes this port)
-
-### Health Checks (Optional but recommended)
-- **HTTP Path**: `/api/health` (you may need to create this endpoint)
-- **Port**: `8000`
-
----
-
-## Step 3: Create a Health Check Endpoint (Optional)
-
-Add this to your `php-backend/routes/api.php`:
-
-```php
-// Health check endpoint for Koyeb
-Route::get('/health', function () {
-    try {
-        // Check database connection
-        DB::connection()->getPdo();
-        return response()->json([
-            'status' => 'healthy',
-            'database' => 'connected',
-            'timestamp' => now()->toISOString()
-        ], 200);
-    } catch (\Exception $e) {
-        return response()->json([
-            'status' => 'unhealthy',
-            'database' => 'disconnected',
-            'error' => $e->getMessage()
-        ], 503);
-    }
-});
+```json
+{
+  "status": "healthy",
+  "database": "connected"
+}
 ```
 
----
+### CORS preflight
 
-## Step 4: Deploy to Koyeb
-
-1. **Commit your changes**:
-   ```bash
-   git add .
-   git commit -m "Configure for Koyeb deployment"
-   git push origin main
-   ```
-
-2. **In Koyeb Dashboard**:
-   - Go to your `invo-mvp` service
-   - Click **Deploy** or **Redeploy**
-   - Koyeb will pull from your GitHub repo and build using `Dockerfile.koyeb`
-
----
-
-## Step 5: Redeploy Netlify Frontend
-
-After configuring Koyeb, redeploy your Netlify site:
-
-1. Go to Netlify dashboard
-2. Click on `invo-mvp` site
-3. Go to **Deploys** tab
-4. Click **Trigger deploy** → **Clear cache and deploy site**
-
-This ensures the frontend uses the new `REACT_APP_API_URL` from `netlify.toml`.
-
----
-
-## Step 6: Test the Connection
-
-Once both services are deployed, test the connection:
-
-### 1. Test Backend Health
 ```bash
-curl https://ancient-rosaline-involabs-1af4e2a8.koyeb.app/api/health
+curl -H "Origin: https://involab.co" \
+  -H "Access-Control-Request-Method: GET" \
+  -X OPTIONS \
+  https://<your-koyeb-app>.koyeb.app/api/health
 ```
 
-### 2. Test CORS
-```bash
-curl -H "Origin: https://invo-mvp.netlify.app" \
-     -H "Access-Control-Request-Method: GET" \
-     -H "Access-Control-Request-Headers: Content-Type" \
-     -X OPTIONS \
-     https://ancient-rosaline-involabs-1af4e2a8.koyeb.app/api/health
-```
+### Admin analytics login
 
-### 3. Test from Browser
-Open your browser console at `https://invo-mvp.netlify.app` and run:
+Open `https://involab.co/admin` and sign in with `ADMIN_DASHBOARD_USER` / `ADMIN_DASHBOARD_PASSWORD`.
 
-```javascript
-fetch(`${process.env.REACT_APP_API_URL}/api/health`)
-  .then(r => r.json())
-  .then(console.log)
-  .catch(console.error)
-```
+## 7. Troubleshooting
 
----
+### Backend does not start
 
-## Troubleshooting
+- Check Koyeb build and runtime logs
+- Verify `APP_KEY` and all DB variables are set
+- Confirm the app is listening on `PORT=8000`
 
-### Issue: Service won't start
-- Check Koyeb logs for errors
-- Verify all environment variables are set correctly
-- Ensure `APP_KEY` is properly generated
-- Check database credentials
+### Browser shows CORS errors
 
-### Issue: CORS errors in browser
-- Verify `CORS_ALLOWED_ORIGINS` includes `https://invo-mvp.netlify.app`
-- No trailing slashes in the origin URL
-- Check that the backend CORS middleware is working
+- Verify `CORS_ALLOWED_ORIGINS` includes `https://involab.co`
+- Remove trailing slashes from origin values
+- Redeploy the API after env changes
 
-### Issue: Database connection fails
-- Double-check database credentials from Koyeb dashboard
-- Ensure `DB_HOST` is the external connection string
-- Verify the database is running (not sleeping)
+### Admin page login fails
 
-### Issue: 502 Bad Gateway
-- Check that the app is listening on the correct PORT
-- Verify the Dockerfile exposes port 8000
-- Check Koyeb logs for startup errors
+- Confirm `ADMIN_DASHBOARD_USER` and `ADMIN_DASHBOARD_PASSWORD` are set in Koyeb
+- Redeploy the API after changing those values
+- Make sure the frontend is talking to the expected Koyeb API URL
 
-### Issue: Frontend can't reach backend
-- Verify `REACT_APP_API_URL` is set correctly in Netlify
-- Make sure you redeployed Netlify after changing `netlify.toml`
-- Check browser console for actual error messages
+## Related docs
 
----
-
-## Quick Reference: API Endpoints Structure
-
-Your Laravel backend should respond at:
-- Base URL: `https://ancient-rosaline-involabs-1af4e2a8.koyeb.app`
-- API Routes: `https://ancient-rosaline-involabs-1af4e2a8.koyeb.app/api/*`
-
-Example endpoints:
-- `POST /api/auth/login`
-- `POST /api/auth/register`
-- `GET /api/invoices`
-- `POST /api/invoices`
-- etc.
-
----
-
-## Security Checklist
-
-- [ ] `APP_DEBUG=false` in production
-- [ ] Strong `APP_KEY` generated
-- [ ] Secure `JWT_SECRET` generated
-- [ ] Database password is secure
-- [ ] CORS only allows your Netlify domain
-- [ ] `APP_ENV=production`
-
----
-
-## Next Steps After Deployment
-
-1. **Monitor Logs**: Check Koyeb logs regularly for errors
-2. **Set up Monitoring**: Use Koyeb's built-in metrics
-3. **Database Backups**: Koyeb free tier may have limitations
-4. **SSL/HTTPS**: Both Netlify and Koyeb provide this automatically
-5. **Custom Domain** (Optional): Configure custom domains in both platforms
-
----
-
-## Need Help?
-
-- **Koyeb Logs**: Check the logs in Koyeb dashboard under your service
-- **Netlify Logs**: Check deploy logs in Netlify dashboard
-- **Browser Console**: Check for CORS or network errors
-- **Laravel Logs**: Available in Koyeb service logs (storage/logs/laravel.log)
-
+- Quick verification: `NETLIFY_KOYEB_CONNECTION_CHECKLIST.md`
+- Backend runtime details: `php-backend/DEPLOYMENT.md`
+- PDF internals: `php-backend/PDF_GENERATION_SETUP.md`

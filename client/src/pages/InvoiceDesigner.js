@@ -268,7 +268,13 @@ const InvoiceDesignerContent = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    enqueueUsageEvent('page_view', { path: window.location.pathname });
+    enqueueUsageEvent('page_view', {
+      path: window.location.pathname,
+      meta: {
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        lang: typeof navigator !== 'undefined' ? navigator.language || '' : '',
+      },
+    });
     const stopHb = startUsageHeartbeat(25000);
     return () => stopHb();
   }, []);

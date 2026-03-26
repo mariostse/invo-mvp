@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Services\PlaywrightPdfService;
 use App\Services\UsageAnalyticsService;
+use App\Services\VisitorGeoService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,8 @@ class PdfController extends Controller
 
     public function __construct(
         PlaywrightPdfService $pdfService,
-        private UsageAnalyticsService $usageAnalytics
+        private UsageAnalyticsService $usageAnalytics,
+        private VisitorGeoService $visitorGeo
     ) {
         $this->pdfService = $pdfService;
     }
@@ -32,6 +34,7 @@ class PdfController extends Controller
         if (! is_string($vid) || ! is_string($sid) || $vid === '' || $sid === '') {
             return;
         }
+        $geo = $this->visitorGeo->lookup($this->visitorGeo->clientIp($request));
         $this->usageAnalytics->record(
             $vid,
             $sid,
@@ -39,7 +42,8 @@ class PdfController extends Controller
             null,
             'server',
             null,
-            $error ? ['message' => substr($error, 0, 500)] : null
+            $error ? ['message' => substr($error, 0, 500)] : null,
+            $geo
         );
     }
     

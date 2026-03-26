@@ -1,5 +1,7 @@
 # Docker Transfer Guide for Invo MVP
 
+> Reference note: this document is retained for future Docker image transfer/reference workflows. Prefer the main project README and deployment guides for the current day-to-day setup.
+
 This guide explains how to transfer your Docker build environment from one device to another, preserving all built images, dependencies, and optionally volume data.
 
 ## 🚀 Quick Start

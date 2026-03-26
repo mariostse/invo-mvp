@@ -1,77 +1,38 @@
-# Invo - Invoice Customization Tool
+# Invo MVP
 
-A focused invoice customization and creation tool with Node.js, Express, PostgreSQL backend and React frontend for creating and customizing professional invoices.
+Invo is a browser-based invoice design and PDF generation tool. The current app is a React frontend backed by a Laravel API, with PostgreSQL for persistence and Playwright/Chromium for server-side PDF generation.
 
-## 🚀 Features
+## Product overview
 
-- **User Authentication** - Secure login/register system with JWT
-- **Invoice Creation** - Design and generate professional invoices
-- **Invoice Customization** - Customize templates, colors, fonts, and layouts
-- **Template Management** - Built-in templates with customization options
-- **PDF Generation** - Generate professional PDF invoices
-- **Responsive Design** - Modern UI built with React and Tailwind CSS
+- Build and preview invoices in the browser
+- Generate styled PDFs from the current form state
+- Manage customers through the API
+- Track product usage and PDF outcomes for the private admin dashboard
+- Run locally with Docker, or deploy the frontend to Netlify and the API to Koyeb
 
-## 🏗️ Architecture
+## Current stack
 
-- **Frontend**: React 18 with Tailwind CSS
-- **Backend**: Node.js/Express with RESTful API
-- **Database**: PostgreSQL with Sequelize ORM
-- **Authentication**: JWT with Passport.js
-- **File Generation**: PDF generation with Puppeteer
+- Frontend: React 18 in `client/`
+- Backend: Laravel 10 in `php-backend/`
+- Database: PostgreSQL
+- PDF engine: Playwright + Chromium
+- Production hosting: Netlify (`https://involab.co`) + Koyeb API
 
-## 📦 Installation
+## Local development
 
-### Prerequisites
-- Node.js 18+
-- PostgreSQL 15+
-- npm or yarn
+### Recommended workflow
 
-### Setup
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/mariostse/invo.git
-   cd invo
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm run install:all
-   ```
-
-3. Set up environment variables:
-   ```bash
-   cp env.example .env
-   # Edit .env with your configuration
-   ```
-
-4. Set up database:
-   ```bash
-   # Start PostgreSQL (using Docker if available)
-   .\docker-setup.ps1
-   
-   # Run migrations and seed data
-   npm run db:migrate
-   npm run db:seed
-   ```
-
-5. Start development servers:
-   ```bash
-   npm run dev
-   ```
-
-### Docker live-dev (recommended on Windows)
-
-To run Postgres, backend (hot reload) and frontend (hot reload) in one command in Docker:
+Run the full development stack with Docker:
 
 ```bash
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-This will:
-- Start a Postgres 15 container with credentials from the compose file
-- Auto-run migrations and seeds inside the server container
-- Start the backend on port 5000 with nodemon (hot reload)
-- Start the frontend on port 3000 with React dev server (hot reload)
+This starts:
+
+- React development server on `http://localhost:3000`
+- Laravel API on `http://localhost:8000`
+- PostgreSQL on `localhost:5432`
 
 Stop everything:
 
@@ -79,81 +40,55 @@ Stop everything:
 docker compose -f docker-compose.dev.yml down
 ```
 
-## 🌐 Access Points
+### Key local URLs
 
-- **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:5000
-- **Database**: localhost:5432
+- App: `http://localhost:3000`
+- Admin analytics: `http://localhost:3000/admin`
+- API health: `http://localhost:8000/api/health`
+- Database: `localhost:5432`
 
-## 🗄️ Database Setup
+## Production URLs
 
-The project includes lightweight Docker tools for PostgreSQL:
-- `docker-setup.ps1` - PowerShell script for database management
-- `docker-setup.bat` - Batch file alternative
-- Easy start/stop/restart of database container
+- Frontend: `https://involab.co`
+- Admin analytics: `https://involab.co/admin`
+- API base URL: configured via `REACT_APP_API_URL` in `netlify.toml`
 
-## 📚 Available Scripts
+## Repository layout
 
-- `npm run dev` - Start both frontend and backend
-- `npm run server:dev` - Start backend only
-- `npm run client:dev` - Start frontend only
-- `npm run db:migrate` - Run database migrations
-- `npm run db:seed` - Seed database with sample data
-- `npm run build` - Build production frontend
-
-## 🔧 Development
-
-- **Hot Reloading**: Both frontend and backend support live reloading
-- **API Documentation**: RESTful endpoints for all CRUD operations
-- **Error Handling**: Comprehensive error handling and validation
-- **Testing**: Built-in testing scripts for models and services
-
-## 📁 Project Structure
-
-```
-invo/
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/    # Reusable UI components
-│   │   ├── pages/         # Page components
-│   │   ├── contexts/      # React contexts
-│   │   └── ...
-│   └── ...
-├── server/                 # Node.js backend
-│   ├── models/            # Database models
-│   ├── routes/            # API endpoints
-│   ├── services/          # Business logic
-│   ├── migrations/        # Database migrations
-│   └── ...
-├── docker-setup.ps1       # Database management script
-├── docker-setup.bat       # Database management script (Windows)
-└── ...
+```text
+invo-mvp/
+├── client/                  # React app
+├── php-backend/             # Laravel API
+├── docker-compose.dev.yml   # Local dev stack
+├── netlify.toml             # Frontend deploy config
+└── docs/archive/            # Retired and historical docs
 ```
 
-## 🚀 Deployment
+## Documentation map
 
-The application is designed for easy deployment:
-- Environment-based configuration
-- Database migration system
-- Production build scripts
-- Docker support for database
+### Current docs
 
-## 🤝 Contributing
+- Backend overview: `php-backend/README.md`
+- Backend deployment/runtime: `php-backend/DEPLOYMENT.md`
+- PDF generation internals: `php-backend/PDF_GENERATION_SETUP.md`
+- API rate limiting: `php-backend/RATE_LIMITING_README.md`
+- Production deploy guide: `KOYEB_DEPLOYMENT_GUIDE.md`
+- Netlify/Koyeb verification checklist: `NETLIFY_KOYEB_CONNECTION_CHECKLIST.md`
+- Frontend UI and architecture notes: `client/src/docs/UI_UX_SYSTEM_README.md`
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+### Reference docs
 
-## 📄 License
+- Docker testing/reference: `DOCKER_TESTING_GUIDE.md`
+- Docker transfer/reference: `DOCKER_TRANSFER_GUIDE.md`
+- Docker registry/reference: `DOCKER_REGISTRY_SYNC_README.md`
+- Docker sync methods/reference: `DOCKER_SYNC_METHODS_GUIDE.md`
 
-MIT License - see LICENSE file for details
+### Archived docs
 
-## 🆘 Support
+- Archive index: `docs/archive/README.md`
+- Older deployment notes, one-off troubleshooting writeups, and historical summaries live under `docs/archive/`.
 
-For support and questions, please open an issue on GitHub.
+## Notes
 
----
-
-**Note**: This project has been optimized for development efficiency. The live test server environment has been removed to save space while maintaining all core functionality and lightweight database tools.
+- The active backend is `php-backend`; older references to the legacy `server/` Node backend should be treated as historical unless explicitly archived.
+- The admin analytics page is private and not linked from the public invoice designer UI.

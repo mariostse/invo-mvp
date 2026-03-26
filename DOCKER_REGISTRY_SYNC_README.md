@@ -1,5 +1,7 @@
 # Docker Registry Sync for Invo MVP
 
+> Reference note: this document is kept as Docker deployment/reference material and is not the primary source of truth for the current product setup.
+
 This guide explains how to sync your Docker build using Docker Hub registry.
 
 ## 🚀 Quick Start

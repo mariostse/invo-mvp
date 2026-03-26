@@ -1,5 +1,7 @@
 # Docker Sync Methods Guide for Invo MVP
 
+> Reference note: this guide is intentionally preserved for future Docker sync/reference work. Use it as supplemental material rather than the primary setup path.
+
 This guide explains different methods to sync your Docker build with another device without directly transferring files.
 
 ## 🚀 Available Sync Methods

@@ -1,5 +1,7 @@
 # Docker Testing Guide - Enhanced Test Suite
 
+> Reference note: this document is kept for future Docker/testing reference. Verify commands and paths against the current Laravel `php-backend` and root `docker-compose.dev.yml` setup before treating it as the primary workflow.
+
 This guide explains how to run the enhanced test suite using Docker with hot reload capabilities for continuous testing and development.
 
 ## 🚀 Quick Start
