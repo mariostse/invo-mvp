@@ -3,6 +3,8 @@ const STORAGE_SESSION = 'invo_usage_sid';
 
 const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:8000';
 
+const isDev = process.env.NODE_ENV === 'development';
+
 function randomId() {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();
@@ -39,6 +41,31 @@ export function getSessionId() {
 const queue = [];
 let flushTimer = null;
 
+function buildIngestBody(eventsSlice) {
+  return {
+    visitor_id: getVisitorId(),
+    session_id: getSessionId(),
+    events: eventsSlice.map((e) => ({
+      type: e.type,
+      path: e.path,
+      duration_seconds: e.duration_seconds,
+      meta: e.meta,
+    })),
+  };
+}
+
+async function postIngest(body) {
+  const res = await fetch(`${API_BASE}/api/analytics/ingest`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+  return res;
+}
+
 export function enqueueUsageEvent(type, payload = {}) {
   queue.push({
     type,
@@ -57,31 +84,93 @@ function scheduleFlush() {
   }, 400);
 }
 
+/**
+ * Sends queued events to the API. Surfaces failures in development (CORS / 422 / 429).
+ * Retries once on network error, 429, or 5xx (same payload; no duplicate rows if retry succeeds).
+ */
 export async function flushAnalyticsQueue() {
   if (queue.length === 0) return;
   const batch = queue.splice(0, 50);
-  const body = {
-    visitor_id: getVisitorId(),
-    session_id: getSessionId(),
-    events: batch.map((e) => ({
-      type: e.type,
-      path: e.path,
-      duration_seconds: e.duration_seconds,
-      meta: e.meta,
-    })),
+  const body = buildIngestBody(batch);
+
+  const logFailure = async (res) => {
+    const text = await res.text().catch(() => '');
+    if (isDev) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        '[analytics] ingest failed',
+        res.status,
+        res.statusText,
+        text.slice(0, 200),
+        '→ Production: set Koyeb CORS_ALLOWED_ORIGINS to this page origin (exact URL, no trailing slash). Koyeb metrics count all HTTP traffic; the admin dashboard only counts usage_analytics_events rows.'
+      );
+    }
   };
-  try {
-    await fetch(`${API_BASE}/api/analytics/ingest`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    // non-blocking
+
+  const tryOnce = async () => {
+    try {
+      const res = await postIngest(body);
+      if (res.ok) {
+        return { ok: true };
+      }
+      await logFailure(res);
+      const retryable = res.status === 429 || res.status >= 500;
+      return { ok: false, retryable };
+    } catch (e) {
+      if (isDev) {
+        // eslint-disable-next-line no-console
+        console.warn('[analytics] ingest network error (often CORS or wrong API URL)', e?.message || e);
+      }
+      return { ok: false, retryable: true };
+    }
+  };
+
+  const first = await tryOnce();
+  if (first.ok) {
+    return;
   }
+  if (first.retryable) {
+    const second = await tryOnce();
+    if (second.ok) {
+      return;
+    }
+  }
+  queue.unshift(...batch);
+}
+
+/**
+ * Best-effort delivery when the page is hidden/closed (avoids losing the debounced batch).
+ */
+function flushWithSendBeacon() {
+  if (queue.length === 0 || typeof navigator === 'undefined' || !navigator.sendBeacon) {
+    return;
+  }
+  const batch = queue.splice(0, 50);
+  const body = JSON.stringify(buildIngestBody(batch));
+  const url = `${API_BASE}/api/analytics/ingest`;
+  const blob = new Blob([body], { type: 'application/json' });
+  try {
+    navigator.sendBeacon(url, blob);
+  } catch {
+    queue.unshift(...batch);
+  }
+  if (queue.length > 0) {
+    flushWithSendBeacon();
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'pagehide',
+    () => {
+      if (flushTimer) {
+        clearTimeout(flushTimer);
+        flushTimer = null;
+      }
+      flushWithSendBeacon();
+    },
+    { capture: false }
+  );
 }
 
 export function startUsageHeartbeat(intervalMs = 25000) {

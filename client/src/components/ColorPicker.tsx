@@ -10,7 +10,9 @@ interface ColorPickerProps {
 
 const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, title }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownShiftX, setDropdownShiftX] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownPanelRef = useRef<HTMLDivElement>(null);
 
   // Animation variants for dropdown and swatches
   const dropdownVariants = {
@@ -76,6 +78,40 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, title }) => 
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const updatePosition = () => {
+      const panel = dropdownPanelRef.current;
+      if (!panel) return;
+
+      const rect = panel.getBoundingClientRect();
+      const viewportPadding = 8;
+      let shift = 0;
+
+      // Nudge left when panel exceeds the right viewport edge.
+      if (rect.right > window.innerWidth - viewportPadding) {
+        shift -= rect.right - (window.innerWidth - viewportPadding);
+      }
+
+      // If that nudge over-corrects, keep a small left padding.
+      if (rect.left + shift < viewportPadding) {
+        shift += viewportPadding - (rect.left + shift);
+      }
+
+      setDropdownShiftX(Math.round(shift));
+    };
+
+    const raf = requestAnimationFrame(updatePosition);
+    window.addEventListener('resize', updatePosition);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updatePosition);
+      setDropdownShiftX(0);
+    };
+  }, [isOpen]);
+
   const handleColorSelect = (color: string) => {
     onChange(color);
     setIsOpen(false);
@@ -106,11 +142,13 @@ const ColorPicker: React.FC<ColorPickerProps> = ({ value, onChange, title }) => 
       <AnimatePresence>
       {isOpen && (
         <motion.div
+          ref={dropdownPanelRef}
           variants={dropdownVariants}
           initial="hidden"
           animate="visible"
           exit="exit"
-          className="color-picker-dropdown absolute top-full left-0 mt-2 p-4 bg-white border border-gray-200 rounded-xl shadow-xl z-50 w-auto min-w-[320px]"
+          className="color-picker-dropdown absolute top-full left-0 mt-2 p-4 bg-white border border-gray-200 rounded-xl shadow-xl z-50 w-auto min-w-[320px] max-w-[calc(100vw-1rem)] overflow-x-auto"
+          style={{ marginLeft: `${dropdownShiftX}px` }}
         >
           {/* Color Grid */}
           <div className="space-y-2">

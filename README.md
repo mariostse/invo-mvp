@@ -68,6 +68,7 @@ invo-mvp/
 
 ### Current docs
 
+- **Change log:** `CHANGELOG.md` (notable UI, client, and ops doc updates)
 - Backend overview: `php-backend/README.md`
 - Backend deployment/runtime: `php-backend/DEPLOYMENT.md`
 - PDF generation internals: `php-backend/PDF_GENERATION_SETUP.md`

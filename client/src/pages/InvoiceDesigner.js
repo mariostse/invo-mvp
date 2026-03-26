@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -29,13 +29,15 @@ import {
   DollarSign,
   CreditCard,
   Moon,
-  Sun
+  Sun,
+  Heart,
+  MessageSquare,
+  X
 } from 'lucide-react';
 import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
 import { useCurrency } from '../contexts/CurrencyContext';
 import Layout from '../components/NewLayout';
-import ThemeToggle from '../components/ThemeToggle';
 import { formatDate } from '../common/utils/dateUtils';
 import { isMinimalInvoiceEmailValid } from '../common/utils/validation';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
@@ -46,6 +48,27 @@ import {
   startUsageHeartbeat,
   getAnalyticsContext,
 } from '../analytics/usageAnalytics';
+
+const STRIPE_DONATE_URL = 'https://donate.stripe.com/6oU00j7XVd9kdUzasH7wA00';
+const FEEDBACK_FORM_URL =
+  'https://docs.google.com/forms/d/e/1FAIpQLSfxf0wtQozfzJXTSsrJpNjCfSQzubVa32iS_TcGWubMN2Fckw/viewform?usp=publish-editor';
+
+/** Donate / Feedback — md+ header pills (next to logo row) */
+const HEADER_EXTERNAL_ACTION_CLASS =
+  'group inline-flex items-center justify-center gap-2 rounded-[20px] border border-transparent text-sm font-medium ' +
+  'transition-all duration-200 ease-out touch-manipulation select-none ' +
+  'h-9 px-3 ' +
+  'hover:border-primary/45 hover:bg-primary/12 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] ' +
+  'active:scale-[0.97] active:bg-primary/[0.18] ' +
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
+  'nav-text';
+
+const HEADER_EXTERNAL_ACTION_ICON_WRAP_CLASS =
+  'flex shrink-0 items-center justify-center rounded-full bg-primary/10 h-4 w-4 transition-all duration-200 ' +
+  'group-hover:bg-primary/18';
+
+const HEADER_EXTERNAL_ACTION_ICON_CLASS =
+  'h-3 w-3 transition-colors duration-200 nav-text group-hover:text-primary';
 
 // Calendar Picker Component
 const CalendarPicker = ({ selectedDate, onDateSelect }) => {
@@ -368,6 +391,44 @@ const InvoiceDesignerContent = () => {
   const [selectedTemplate, setSelectedTemplate] = useState('modern');
   const [templateConfig, setTemplateConfig] = useState(null);
   
+  const mobileDownloadReady = useMemo(() => {
+    const requiredFields = [
+      'businessName', 'businessEmail', 'businessAddress', 'businessCity', 'businessState', 'businessZipCode',
+      'customerName', 'customerEmail', 'customerAddress', 'customerCity', 'customerState', 'customerZipCode',
+      'dueDate'
+    ];
+
+    const isValidWebsite = (website) => {
+      if (!website || website.trim() === '') return true;
+      try {
+        const url = website.startsWith('http') ? website : `https://${website}`;
+        new URL(url);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    const hasRequiredFields = requiredFields.every((field) => {
+      const value = formData[field];
+      if (!value || value.toString().trim() === '') return false;
+      if (field === 'businessEmail' || field === 'customerEmail') {
+        return isMinimalInvoiceEmailValid(value);
+      }
+      return true;
+    });
+
+    const hasValidWebsite = isValidWebsite(formData.businessWebsite || '');
+    const hasValidLineItems =
+      formData.lineItems &&
+      formData.lineItems.length > 0 &&
+      formData.lineItems.every(
+        (item) => item.description && item.description.trim() && item.quantity > 0 && item.rate > 0
+      );
+
+    return hasRequiredFields && hasValidWebsite && hasValidLineItems;
+  }, [formData]);
+
 
 
 
@@ -1590,67 +1651,233 @@ const InvoiceDesignerContent = () => {
   return (
     <Layout>
       <div className="min-h-screen flex flex-col">
-        {/* Page Header */}
-        <div className="mb-1 mt-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4 ml-8">
-              <div className="flex items-center">
-                {/* Mobile: Logo + Header with invoice number below */}
-                <div className="md:hidden flex items-start space-x-3">
-                  <div 
-                    className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1"
-                    style={{
-                      background: 'rgba(167, 238, 67, 0.15)',
-                      border: '1px solid rgba(167, 238, 67, 0.3)'
-                    }}
-                  >
-                    <span 
-                      className="font-medium text-xs"
-                      style={{ 
-                        color: 'var(--primary)'
-                      }}
-                    >
-                      invo
-                    </span>
-                  </div>
-                  <div>
-                    <h1 className="text-lg font-bold text-foreground">Create Invoice</h1>
-                    <p className="text-xs text-muted-foreground">{previewInvoiceTag}</p>
+        {/* Page Header — stack brand + actions on narrow viewports */}
+        <div className="mb-1 mt-2 px-2 sm:px-4 md:px-0">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
+            <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center md:gap-4 md:ml-6 lg:ml-8">
+              <div className="flex items-center justify-between gap-2 md:justify-start md:gap-3">
+                <div className="flex min-w-0 flex-1 items-center">
+                  <div className="flex items-center min-w-0">
+                    {/* Mobile: Logo + Header with invoice number below */}
+                    <div className="md:hidden flex min-w-0 items-start space-x-3">
+                      <div 
+                        className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center mt-1"
+                        style={{
+                          background: 'rgba(167, 238, 67, 0.15)',
+                          border: '1px solid rgba(167, 238, 67, 0.3)'
+                        }}
+                      >
+                        <span 
+                          className="font-medium text-xs"
+                          style={{ 
+                            color: 'var(--primary)'
+                          }}
+                        >
+                          invo
+                        </span>
+                      </div>
+                      <div className="min-w-0">
+                        <h1 className="text-lg font-bold text-foreground truncate">Create Invoice</h1>
+                        <p className="text-xs text-muted-foreground truncate">{previewInvoiceTag}</p>
+                      </div>
+                    </div>
+                    
+                    {/* Desktop: Original layout */}
+                    <div className="hidden md:flex items-center space-x-3 min-w-0">
+                      <div 
+                        className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center cursor-pointer relative"
+                        style={{
+                          background: 'rgba(167, 238, 67, 0.15)',
+                          border: '1px solid rgba(167, 238, 67, 0.3)'
+                        }}
+                        onClick={() => navigate('/dashboard')}
+                      >
+                        <span 
+                          className="font-medium text-xs"
+                          style={{ 
+                            color: 'var(--primary)'
+                          }}
+                        >
+                          invo
+                        </span>
+                      </div>
+                      <h1 className="text-2xl font-bold text-foreground shrink-0">Create Invoice</h1>
+                      <p className="text-sm text-muted-foreground ml-4 truncate min-w-0">{previewInvoiceTag}</p>
+                    </div>
                   </div>
                 </div>
-                
-                {/* Desktop: Original layout */}
-                <div className="hidden md:flex items-center space-x-3">
-                  <div 
-                    className="w-8 h-8 rounded-full flex items-center justify-center cursor-pointer relative"
-                    style={{
-                      background: 'rgba(167, 238, 67, 0.15)',
-                      border: '1px solid rgba(167, 238, 67, 0.3)'
-                    }}
-                    onClick={() => navigate('/dashboard')}
+                {/* Smaller screens: same control style as ThemeToggle (see ThemeToggle.js) */}
+                <div className="flex items-center gap-1.5 shrink-0 md:hidden">
+                  <a
+                    href={STRIPE_DONATE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Donate"
+                    aria-label="Donate"
+                    className={`flex items-center justify-center w-8 h-8 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                   >
-                    <span 
-                      className="font-medium text-xs"
-                      style={{ 
-                        color: 'var(--primary)'
-                      }}
-                    >
-                      invo
-                    </span>
-                  </div>
-                  <h1 className="text-2xl font-bold text-foreground">Create Invoice</h1>
-                  <p className="text-sm text-muted-foreground ml-4">{previewInvoiceTag}</p>
+                    <Heart
+                      className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`}
+                      aria-hidden
+                    />
+                  </a>
+                  <a
+                    href={FEEDBACK_FORM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Leave feedback"
+                    aria-label="Leave feedback"
+                    className={`flex items-center justify-center w-8 h-8 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                  >
+                    <MessageSquare
+                      className={`w-4 h-4 transition-colors ${isDark ? 'text-[#edff00] group-hover:text-[#d4e600]' : 'text-slate-600 group-hover:text-slate-500'}`}
+                      aria-hidden
+                    />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+                    className={`flex items-center justify-center w-8 h-8 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                  >
+                    {isDark ? (
+                      <Sun className="w-4 h-4 text-[#edff00] group-hover:text-[#d4e600] transition-colors" />
+                    ) : (
+                      <Moon className="w-4 h-4 text-slate-600 group-hover:text-slate-500 transition-colors" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPDF}
+                    disabled={generatingPDF}
+                    title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
+                    aria-label={generatingPDF ? 'Generating PDF' : 'Download PDF'}
+                    className={`group flex items-center justify-center gap-2 rounded-[20px] border px-4 py-2 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-0 disabled:opacity-60 disabled:cursor-not-allowed ${
+                      mobileDownloadReady
+                        ? (isDark ? 'border-primary/50 text-primary' : 'border-primary/50')
+                        : isDark
+                          ? 'border-gray-600/30 text-gray-400 invalid'
+                          : 'border-gray-300 text-gray-500 invalid'
+                    }`}
+                    onMouseEnter={(e) => {
+                      if (!generatingPDF) {
+                        if (mobileDownloadReady) {
+                          if (isDark) {
+                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
+                            e.currentTarget.style.background = 'rgba(167, 238, 67, 0.2)';
+                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
+                          } else {
+                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
+                            e.currentTarget.style.background = '#edff00';
+                            e.currentTarget.style.color = '#1a1a1a';
+                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
+                          }
+                        } else if (isDark) {
+                          e.currentTarget.style.borderColor = '#4b5563';
+                          e.currentTarget.style.background = '#374151';
+                          e.currentTarget.style.boxShadow = 'none';
+                          e.currentTarget.style.opacity = '0.8';
+                        } else {
+                          e.currentTarget.style.borderColor = '#d1d5db';
+                          e.currentTarget.style.background = '#f3f4f6';
+                          e.currentTarget.style.boxShadow = 'none';
+                        }
+                      }
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!generatingPDF) {
+                        if (mobileDownloadReady) {
+                          if (isDark) {
+                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
+                            e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
+                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+                          } else {
+                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
+                            e.currentTarget.style.background = '#ffffff';
+                            e.currentTarget.style.color = '#1a1a1a';
+                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
+                          }
+                        } else if (isDark) {
+                          e.currentTarget.style.borderColor = '#374151';
+                          e.currentTarget.style.background = '#1f2937';
+                          e.currentTarget.style.boxShadow = 'none';
+                          e.currentTarget.style.opacity = '0.7';
+                        } else {
+                          e.currentTarget.style.borderColor = '#d1d5db';
+                          e.currentTarget.style.background = '#f3f4f6';
+                          e.currentTarget.style.boxShadow = 'none';
+                        }
+                      }
+                    }}
+                    style={{
+                      background: mobileDownloadReady
+                        ? (isDark ? 'rgba(167, 238, 67, 0.12)' : '#ffffff')
+                        : (isDark ? '#1f2937' : '#f3f4f6'),
+                      color: mobileDownloadReady
+                        ? (isDark ? '#edff00' : '#1a1a1a')
+                        : (isDark ? '#9ca3af' : '#6b7280'),
+                      backdropFilter: isDark ? (mobileDownloadReady ? 'blur(20px)' : 'blur(10px)') : 'none',
+                      WebkitBackdropFilter: isDark ? (mobileDownloadReady ? 'blur(20px)' : 'blur(10px)') : 'none',
+                      boxShadow: mobileDownloadReady
+                        ? (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' : '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)')
+                        : (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)' : 'none'),
+                      height: '36px',
+                      width: '176px',
+                      flexShrink: 0,
+                      outline: 'none',
+                    }}
+                  >
+                    {generatingPDF ? (
+                      <Loader2
+                        className={`w-4 h-4 animate-spin transition-colors ${mobileDownloadReady ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
+                        aria-hidden
+                      />
+                    ) : (
+                      mobileDownloadReady ? (
+                        <Download
+                          className={`w-4 h-4 transition-colors ${mobileDownloadReady ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
+                          aria-hidden
+                        />
+                      ) : (
+                        <X className={`w-4 h-4 transition-colors ${isDark ? 'text-gray-400' : 'text-gray-500'}`} aria-hidden />
+                      )
+                    )}
+                    <span>{generatingPDF ? 'Generating...' : 'Download PDF'}</span>
+                  </button>
                 </div>
+              </div>
+              <div className="hidden md:flex flex-wrap items-center gap-2 md:shrink-0">
+                <a
+                  href={STRIPE_DONATE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Donate"
+                  aria-label="Donate"
+                  className={HEADER_EXTERNAL_ACTION_CLASS}
+                >
+                  <div className={HEADER_EXTERNAL_ACTION_ICON_WRAP_CLASS}>
+                    <Heart className={HEADER_EXTERNAL_ACTION_ICON_CLASS} aria-hidden />
+                  </div>
+                  <span className="nav-text whitespace-nowrap">Donate</span>
+                </a>
+                <a
+                  href={FEEDBACK_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Leave feedback"
+                  aria-label="Leave feedback"
+                  className={HEADER_EXTERNAL_ACTION_CLASS}
+                >
+                  <div className={HEADER_EXTERNAL_ACTION_ICON_WRAP_CLASS}>
+                    <MessageSquare className={HEADER_EXTERNAL_ACTION_ICON_CLASS} aria-hidden />
+                  </div>
+                  <span className="nav-text whitespace-nowrap">Feedback</span>
+                </a>
               </div>
             </div>
             
-            {/* Right Side Controls */}
-            <div className="flex items-center space-x-0.5 md:space-x-1 mr-4 md:mr-4">
-              {/* Mobile Theme Toggle */}
-              <div className="md:hidden">
-                <ThemeToggle />
-              </div>
-              
+            {/* Right Side Controls — desktop only (mobile theme lives in row above) */}
+            <div className="hidden md:flex items-center space-x-0.5 md:space-x-1 mr-4 md:mr-4">
               {/* Desktop Navigation Bar */}
               <div className="hidden md:block">
                 <div className="flex items-center space-x-4">

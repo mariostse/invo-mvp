@@ -106,6 +106,24 @@ At minimum, `CORS_ALLOWED_ORIGINS` should include:
 - `https://involab.co`
 - `http://localhost:3000`
 
+Also add **every** origin where the SPA runs, comma-separated:
+
+- Netlify **preview** URLs (e.g. `https://deploy-preview-123--your-site.netlify.app`) if you test previews against the production API
+- `https://your-app.netlify.app` if that differs from the custom domain
+
+If the browser origin is missing, `POST /api/analytics/ingest` **fails in the browser** (CORS), events never reach the database, and the admin dashboard will under-count versus Koyeb.
+
+### Product analytics vs Koyeb metrics
+
+These are **not** the same:
+
+| Koyeb / load balancer | Admin dashboard (`usage_analytics_events`) |
+|----------------------|---------------------------------------------|
+| Every HTTP request (health, PDF, PDF download, admin, OPTIONS, etc.) | Only rows written by `POST /api/analytics/ingest` and PDF outcomes in `PdfController` |
+| Often higher in 24h | Counts **page_view**, **heartbeat**, **pdf_attempt** (client), **pdf_success** / **pdf_failure** (server when `analytics` is sent) |
+
+Ensure the Netlify build uses **`REACT_APP_API_URL`** pointing at your Koyeb API URL (see `client/netlify.toml` `context.*.environment`). After changing env on Koyeb, redeploy and run `php artisan config:clear` if config is cached.
+
 ## Troubleshooting
 
 ### Health check fails

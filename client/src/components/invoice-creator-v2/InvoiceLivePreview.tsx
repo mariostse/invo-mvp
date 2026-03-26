@@ -1671,7 +1671,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
   const A4_HEIGHT = 1123; // 297mm at 96 DPI
 
   return (
-    <div className="h-full bg-card p-6 overflow-y-auto rounded-t-lg">
+    <div className="h-full bg-card p-3 sm:p-4 lg:p-6 overflow-y-auto rounded-t-lg">
       {/* Load Google Fonts */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -1689,12 +1689,12 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
       }} />
 
       {/* Preview Controls */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 flex flex-col gap-3 sm:mb-5 md:flex-row md:items-center md:justify-between">
         {/* Template Selector */}
-        <div className="flex items-center space-x-4">
-          <h3 className="text-lg font-semibold text-foreground">Live Preview</h3>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 md:gap-4">
+          <h3 className="w-full text-base font-semibold text-foreground sm:w-auto sm:text-lg">Live Preview</h3>
 
-          <div className="template-selector flex items-center space-x-2">
+          <div className="template-selector flex min-w-0 items-center gap-2">
             <button
               onClick={() => {
                 lastDirectionRef.current = 'left';
@@ -1704,14 +1704,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 // Remove focus after click to prevent outline from staying
                 (document.activeElement as HTMLElement)?.blur();
               }}
-              className="flex items-center justify-center w-8 h-8 border border-border rounded-full focus:outline-none transition-colors duration-200"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border focus:outline-none transition-colors duration-200"
               style={{ outline: 'none', boxShadow: 'none' }}
               title="Previous Template"
             >
               <ChevronLeft className="w-3 h-3" />
             </button>
 
-            <div className="template-name flex items-center justify-center px-4 py-2 border border-border rounded-full relative overflow-hidden h-8">
+            <div className="template-name relative flex h-9 w-[11rem] items-center justify-center overflow-hidden rounded-full border border-border px-4 py-2">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={`${template}-${animationKey}`}
@@ -1731,7 +1731,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     duration: 0.15,
                     ease: 'easeOut'
                   }}
-                  className="text-sm font-semibold text-foreground capitalize absolute inset-0 flex items-center justify-center"
+                  className="absolute inset-0 flex items-center justify-center text-sm font-semibold capitalize text-foreground"
                 >
                   {availableTemplates[template]?.name || template}
                 </motion.span>
@@ -1747,7 +1747,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 // Remove focus after click to prevent outline from staying
                 (document.activeElement as HTMLElement)?.blur();
               }}
-              className="flex items-center justify-center w-8 h-8 border border-border rounded-full focus:outline-none transition-colors duration-200"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border focus:outline-none transition-colors duration-200"
               style={{ outline: 'none', boxShadow: 'none' }}
               title="Next Template"
             >
@@ -1757,7 +1757,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
           {/* Right side - Download PDF Button */}
           {onDownloadPDF && (
-            <div className="relative" data-download-button>
+            <div className="relative hidden md:block" data-download-button>
               <button
                 onClick={() => {
                   if (formValidationState) {
@@ -1851,7 +1851,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                   }
                 }}
                 disabled={isGeneratingPDF}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border group focus:outline-none focus:ring-0 ${
+                className={`group flex h-9 w-[11rem] items-center justify-center space-x-2 rounded-[20px] border px-4 py-2 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-0 ${
                   formValidationState
                     ? (isDark ? 'border-primary/50 text-primary' : 'border-primary/50')
                     : isDark
@@ -1925,9 +1925,8 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     ? (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' : '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)')
                     : (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)' : 'none'),
                   height: '36px',
-                  minWidth: 'fit-content',
+                  width: '176px',
                   flexShrink: 0,
-                  whiteSpace: 'nowrap',
                   outline: 'none',
                   cursor: !isGeneratingPDF ? 'pointer' : 'not-allowed'
                 }}
@@ -1999,9 +1998,9 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
 
       {/* Editor Toolbar */}
       {customizationStyles && updateCustomStyle && (
-        <div className="editor-toolbar flex items-center justify-between bg-secondary/30 border border-border rounded-full px-4 py-2 mb-4">
+        <div className="editor-toolbar relative mb-4 grid grid-cols-2 gap-2 overflow-visible rounded-2xl border border-border bg-secondary/30 px-2 py-2 md:flex md:items-center md:justify-between md:rounded-full md:px-4">
           {/* Left side - Design tools */}
-          <div className="flex items-center space-x-2">
+          <div className="contents md:flex md:min-w-0 md:items-center md:gap-2 md:pb-0">
             {/* Primary Color */}
             <ColorPicker
               value={customizationStyles.primaryColor || '#3B82F6'}
@@ -2016,14 +2015,14 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               title="Header Background Color"
             />
 
-            <div className="w-px h-6 bg-border mx-2"></div>
+            <div className="mx-2 hidden h-6 w-px bg-border md:block"></div>
 
             {/* Currency Selector */}
             {currency && onCurrencyChange && showCurrencyDropdown !== undefined && setShowCurrencyDropdown && getCurrencySymbol && (
-              <div className="relative" data-currency-dropdown>
+              <div className="relative w-full md:w-auto" data-currency-dropdown>
                 <button
                   onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-                  className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                  className={`flex w-full items-center justify-between space-x-2 rounded-full border border-transparent bg-card px-2 py-2 transition-all duration-200 group hover:bg-muted focus:outline-none focus:ring-0 md:w-auto md:px-3 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                   style={{ outline: 'none', boxShadow: 'none' }}
                   title={`Currency: ${currency} (${getCurrencySymbol(currency)})`}
                 >
@@ -2041,7 +2040,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[200px] max-w-[300px]"
+                      className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-[70] min-w-[200px] max-w-[300px]"
                     >
                       {/* Search Input */}
                       <div className="p-3 border-b border-border">
@@ -2091,13 +2090,13 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
               </div>
             )}
 
-            <div className="w-px h-6 bg-border mx-2"></div>
+            <div className="mx-2 hidden h-6 w-px bg-border md:block"></div>
 
             {/* Font Family */}
-            <div className="relative font-dropdown">
+            <div className="relative w-full md:w-auto font-dropdown">
               <button
                 onClick={() => setShowFontDropdown(!showFontDropdown)}
-                className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+                className={`flex w-full items-center justify-between space-x-2 rounded-full border border-transparent bg-card px-2 py-2 transition-all duration-200 group hover:bg-muted focus:outline-none focus:ring-0 md:w-auto md:px-3 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
                 style={{ outline: 'none', boxShadow: 'none' }}
                 title="Font Family"
               >
@@ -2115,7 +2114,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.2 }}
-                    className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-50 min-w-[140px]"
+                    className="absolute top-full left-0 mt-1 bg-card border border-border rounded-lg shadow-lg z-[70] min-w-[140px]"
                   >
                     {['Inter', 'Roboto', 'Open Sans', 'Lato', 'Montserrat', 'Playfair Display'].map((font) => (
                       <button
@@ -2142,10 +2141,10 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
           </div>
 
           {/* Right side - Display options dropdown */}
-          <div className="relative display-options-dropdown">
+          <div className="relative display-options-dropdown w-full md:w-auto shrink-0 self-start md:self-auto">
             <button
               onClick={() => setShowDisplayOptionsDropdown?.(!showDisplayOptionsDropdown)}
-              className={`flex items-center space-x-2 px-3 py-2 rounded-full bg-card border border-transparent hover:bg-muted transition-all duration-200 group focus:outline-none focus:ring-0 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
+              className={`flex w-full items-center justify-between space-x-2 rounded-full border border-transparent bg-card px-2 py-2 transition-all duration-200 group hover:bg-muted focus:outline-none focus:ring-0 md:w-auto md:px-3 ${isDark ? 'hover:border-[#edff00]/60' : 'hover:border-[#4c730f]/60'}`}
               style={{ outline: 'none', boxShadow: 'none' }}
               title="Display Options"
             >
@@ -2164,7 +2163,7 @@ export const InvoiceLivePreview: React.FC<InvoiceLivePreviewProps> = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.98 }}
                 transition={{ duration: 0.16, ease: [0.2, 0.8, 0.2, 1] }}
-                className="absolute right-0 top-full mt-1 w-56 bg-card border border-border rounded-lg shadow-lg z-50"
+                className="absolute left-0 top-full mt-1 w-[min(22rem,calc(100vw-1rem))] bg-card border border-border rounded-lg shadow-lg z-50 md:left-auto md:right-0 md:w-56"
               >
                 <div className="p-3 space-y-2">
                   <div className="text-xs font-semibold text-muted-foreground mb-2">Display Options</div>
