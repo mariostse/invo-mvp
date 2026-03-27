@@ -52,6 +52,8 @@ Responsibilities:
 - PDF request submission
 - usage analytics events for page views, heartbeats, and PDF attempts
 
+**Left column panels:** Business, Client, Invoice details, Payment details, and Line items sections use accordion state (`showBusinessInfo`, `showClientInfo`, etc.). They **default to collapsed** on first load so the layout starts compact; expanding is unchanged.
+
 ### Admin dashboard
 
 Primary file:

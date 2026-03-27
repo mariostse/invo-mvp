@@ -235,23 +235,10 @@ const InvoiceSettingsComponent: React.FC<InvoiceSettingsProps> = ({
         </div>
       </div>
 
-      {/* Validation Errors */}
-      {!validation.isValid && (
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-red-50 border border-red-200 rounded-lg p-4"
-        >
-          <div className="flex items-center space-x-2 mb-2">
-            <AlertCircle className="w-5 h-5 text-red-500" />
-            <span className="font-medium text-red-800">Please fix the following errors:</span>
-          </div>
-          <ul className="list-disc list-inside space-y-1 text-sm text-red-700">
-            {validation.errors.map((error, index) => (
-              <li key={index}>{error}</li>
-            ))}
-          </ul>
-        </motion.div>
+      {!validation.isValid && validation.errors.length > 0 && (
+        <p className="text-sm text-red-600" role="alert">
+          {validation.errors.join(' · ')}
+        </p>
       )}
 
       {/* Basic Settings */}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -351,13 +351,23 @@ const InvoiceDesignerContent = () => {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showDisplayOptionsDropdown, setShowDisplayOptionsDropdown] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
-  const [showValidationMessage, setShowValidationMessage] = useState(false);
+  const [validationToastCollapsed, setValidationToastCollapsed] = useState(false);
+  const prevValidationErrorCountRef = useRef(0);
+
+  useEffect(() => {
+    const count = Object.values(validationErrors).filter((e) => e && String(e).trim() !== '').length;
+    if (count > 0 && prevValidationErrorCountRef.current === 0) {
+      setValidationToastCollapsed(false);
+    }
+    prevValidationErrorCountRef.current = count;
+  }, [validationErrors]);
   const [showCustomOptions, setShowCustomOptions] = useState(false);
-  const [showBusinessInfo, setShowBusinessInfo] = useState(true);
-  const [showClientInfo, setShowClientInfo] = useState(true);
-  const [showInvoiceDetails, setShowInvoiceDetails] = useState(true);
-  const [showPaymentDetails, setShowPaymentDetails] = useState(true);
-  const [showLineItems, setShowLineItems] = useState(true);
+  // Left-column panels: start collapsed so the page loads compact; user expands as needed
+  const [showBusinessInfo, setShowBusinessInfo] = useState(false);
+  const [showClientInfo, setShowClientInfo] = useState(false);
+  const [showInvoiceDetails, setShowInvoiceDetails] = useState(false);
+  const [showPaymentDetails, setShowPaymentDetails] = useState(false);
+  const [showLineItems, setShowLineItems] = useState(false);
   const [selectedJobCategory, setSelectedJobCategory] = useState('Website Development');
   
   // Payment validation errors
@@ -778,10 +788,6 @@ const InvoiceDesignerContent = () => {
       }));
     }
     
-    // Hide validation message when user starts typing
-    if (showValidationMessage) {
-      setShowValidationMessage(false);
-    }
   };
 
   // Customer handlers
@@ -800,11 +806,6 @@ const InvoiceDesignerContent = () => {
         ...prev,
         [field]: ''
       }));
-    }
-    
-    // Hide validation message when user starts typing
-    if (showValidationMessage) {
-      setShowValidationMessage(false);
     }
   };
 
@@ -832,7 +833,6 @@ const InvoiceDesignerContent = () => {
   const handleDownloadPDF = async () => {
     // Clear previous validation errors and messages
     setValidationErrors({});
-    setShowValidationMessage(false);
     
     // Comprehensive validation for all required fields
     const errors = {};
@@ -952,7 +952,6 @@ const InvoiceDesignerContent = () => {
     // If there are validation errors, show them and don't proceed
     if (Object.keys(filteredErrors).length > 0) {
       console.log('❌ Validation errors found:', filteredErrors);
-      setShowValidationMessage(true);
       return;
     }
 
@@ -2900,21 +2899,6 @@ const InvoiceDesignerContent = () => {
                    )}
                    <span className="text-primary font-semibold">Total: {getCurrencySymbol(formData.currency)}{totals.total.toFixed(2)}</span>
                  </div>
-                 {validationErrors.lineItems && (
-                   <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded text-red-700 text-sm">
-                     {validationErrors.lineItems}
-                   </div>
-                 )}
-                 {validationErrors.subtotal && (
-                   <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded text-red-700 text-sm">
-                     {validationErrors.subtotal}
-                   </div>
-                 )}
-                 {validationErrors.total && (
-                   <div className="mt-2 p-2 bg-red-100 border border-red-300 rounded text-red-700 text-sm">
-                     {validationErrors.total}
-                   </div>
-                 )}
                </div>
                </div>
                    </motion.div>
@@ -3810,20 +3794,6 @@ const InvoiceDesignerContent = () => {
                       </AnimatePresence>
                     </motion.div>
 
-                    {/* Validation Message */}
-                    {showValidationMessage && Object.keys(validationErrors).length > 0 && (
-                      <div className="mb-4 p-3 bg-red-100 border border-red-300 rounded-lg text-red-700 text-sm">
-                        <div className="font-medium mb-1">Please fix the following errors:</div>
-                        <ul className="list-disc list-inside space-y-1">
-                          {Object.entries(validationErrors)
-                            .filter(([field, error]) => error && error.trim() !== '')
-                            .map(([field, error]) => (
-                              <li key={field}>{error}</li>
-                            ))}
-                        </ul>
-                      </div>
-                    )}
-
                     {/* Action Buttons */}
                     <div className="flex space-x-4">
                       
@@ -3888,33 +3858,85 @@ const InvoiceDesignerContent = () => {
           </div>
         </div>
 
-        {/* Validation Errors Toast */}
+        {/* Validation Errors Toast — collapsible to save screen space */}
         <AnimatePresence>
           {Object.entries(validationErrors).some(([field, error]) => error && error.trim() !== '') && (
             <motion.div
+              layout
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, x: 300 }}
-              className="fixed bottom-6 right-6 backdrop-blur-xl border border-white/10 px-4 py-3 rounded-lg max-w-sm"
+              transition={{ layout: { duration: 0.28, ease: [0.25, 0.1, 0.25, 1] } }}
+              className="fixed bottom-6 right-6 z-[60] backdrop-blur-xl border border-white/10 rounded-lg max-w-sm shadow-lg"
               style={{
-                background: 'rgba(225, 69, 38, 0.8)', // Red background with transparency for glassmorphism
+                background: 'rgba(225, 69, 38, 0.8)',
                 boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
-                color: '#ffffff'
+                color: '#ffffff',
               }}
             >
-              <div className="flex items-start space-x-2" style={{ color: '#ffffff' }}>
-                <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: '#ffffff' }} />
-                <div style={{ color: '#ffffff' }}>
-                  <h4 className="font-medium" style={{ color: '#ffffff' }}>Please fix the following errors:</h4>
-                  <ul className="mt-1 text-sm space-y-1" style={{ color: '#ffffff' }}>
-                    {Object.entries(validationErrors)
-                      .filter(([field, error]) => error && error.trim() !== '')
-                      .map(([field, error]) => (
-                        <li key={field} style={{ color: '#ffffff' }}>• {error}</li>
-                      ))}
-                  </ul>
-                </div>
-              </div>
+              {(() => {
+                const errorEntries = Object.entries(validationErrors).filter(
+                  ([, error]) => error && error.trim() !== ''
+                );
+                const errorCount = errorEntries.length;
+                return (
+                  <div className="px-3 py-2 sm:px-4 sm:py-3">
+                    <div className="flex items-start gap-2">
+                      <AlertCircle
+                        className="w-5 h-5 mt-0.5 shrink-0 text-white"
+                        aria-hidden
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <motion.h4
+                            layout="position"
+                            className="font-medium text-sm leading-snug pr-1 text-white"
+                            transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+                          >
+                            {validationToastCollapsed
+                              ? `${errorCount} validation ${errorCount === 1 ? 'issue' : 'issues'}`
+                              : 'Please fix the following errors:'}
+                          </motion.h4>
+                          <motion.button
+                            layout="position"
+                            type="button"
+                            onClick={() => setValidationToastCollapsed((c) => !c)}
+                            className="shrink-0 rounded-lg p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                            aria-expanded={!validationToastCollapsed}
+                            aria-label={validationToastCollapsed ? 'Expand validation list' : 'Collapse validation list'}
+                            transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+                            animate={{ rotate: validationToastCollapsed ? 0 : 180 }}
+                          >
+                            <ChevronDown className="w-4 h-4 text-white" aria-hidden />
+                          </motion.button>
+                        </div>
+                        <motion.div
+                          initial={false}
+                          animate={{
+                            height: validationToastCollapsed ? 0 : 'auto',
+                            opacity: validationToastCollapsed ? 0 : 1,
+                          }}
+                          transition={{
+                            duration: 0.28,
+                            ease: [0.25, 0.1, 0.25, 1],
+                            opacity: { duration: 0.22 },
+                          }}
+                          className="overflow-hidden"
+                          style={{ pointerEvents: validationToastCollapsed ? 'none' : 'auto' }}
+                        >
+                          <ul className="pt-2 text-sm space-y-1 text-white max-h-[40vh] overflow-y-auto pr-1">
+                            {errorEntries.map(([field, error]) => (
+                              <li key={field} className="leading-snug">
+                                • {error}
+                              </li>
+                            ))}
+                          </ul>
+                        </motion.div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </motion.div>
           )}
         </AnimatePresence>
