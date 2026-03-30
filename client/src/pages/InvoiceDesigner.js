@@ -7,6 +7,7 @@ import {
   EyeOff, 
   Plus, 
   Trash2, 
+  Save,
   Send,
   ChevronDown,
   CheckCircle,
@@ -42,6 +43,7 @@ import { formatDate } from '../common/utils/dateUtils';
 import { isMinimalInvoiceEmailValid } from '../common/utils/validation';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
 import { validateIBAN, validateBIC, validateSortCode, formatIBAN, formatSortCode } from '../utils/paymentValidation';
+import StartHereGuide, { START_HERE_TUTORIAL_STEPS } from '../components/invoices/StartHereGuide';
 import {
   enqueueUsageEvent,
   flushAnalyticsQueue,
@@ -63,6 +65,117 @@ const DESKTOP_HEADER_NAV_PILL_STYLE = {
   minWidth: 'fit-content',
   flexShrink: 0,
   whiteSpace: 'nowrap',
+};
+
+const TUTORIAL_SECTION_ERROR_KEYS = {
+  business: [
+    'businessName',
+    'businessEmail',
+    'businessWebsite',
+    'businessAddress',
+    'businessCity',
+    'businessState',
+    'businessZipCode',
+  ],
+  client: [
+    'customerName',
+    'customerEmail',
+    'customerAddress',
+    'customerCity',
+    'customerState',
+    'customerZipCode',
+  ],
+  invoiceDetails: ['dueDate'],
+  paymentDetails: [],
+  lineItems: ['lineItems', 'subtotal'],
+};
+
+const StartHereButton = ({ isDark, mobile = false, onClick }) => {
+  const className = mobile
+    ? 'group flex items-center justify-center gap-1.5 rounded-[20px] border px-3 py-2 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-0 shrink-0'
+    : DESKTOP_HEADER_NAV_PILL_CLASS;
+
+  const style = mobile
+    ? {
+        background: isDark ? 'rgba(167, 238, 67, 0.12)' : '#ffffff',
+        color: isDark ? '#edff00' : '#1a1a1a',
+        borderColor: isDark ? 'rgba(237, 255, 0, 0.5)' : 'rgba(237, 255, 0, 0.5)',
+        boxShadow: isDark
+          ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)'
+          : '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+        height: '36px',
+        whiteSpace: 'nowrap',
+      }
+    : {
+        ...DESKTOP_HEADER_NAV_PILL_STYLE,
+      };
+
+  const glowAnimation = mobile
+    ? {
+        boxShadow: isDark
+          ? [
+              'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)',
+              'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 0 1px rgba(237, 255, 0, 0.15), 0 0 14px rgba(237, 255, 0, 0.16)',
+              'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)',
+            ]
+          : [
+              '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+              '0 0 0 1px rgba(237, 255, 0, 0.16), 0 0 12px rgba(237, 255, 0, 0.18)',
+              '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+            ],
+        borderColor: isDark
+          ? ['rgba(237, 255, 0, 0.5)', 'rgba(237, 255, 0, 0.72)', 'rgba(237, 255, 0, 0.5)']
+          : ['rgba(237, 255, 0, 0.5)', 'rgba(237, 255, 0, 0.78)', 'rgba(237, 255, 0, 0.5)'],
+      }
+    : {
+        boxShadow: isDark
+          ? [
+              'none',
+              '0 0 0 1px rgba(237, 255, 0, 0.14), 0 0 12px rgba(237, 255, 0, 0.14)',
+              'none',
+            ]
+          : [
+              'none',
+              '0 0 0 1px rgba(237, 255, 0, 0.12), 0 0 10px rgba(237, 255, 0, 0.14)',
+              'none',
+            ],
+        borderColor: isDark
+          ? ['rgba(255, 255, 255, 0)', 'rgba(237, 255, 0, 0.35)', 'rgba(255, 255, 255, 0)']
+          : ['rgba(255, 255, 255, 0)', 'rgba(76, 115, 15, 0.28)', 'rgba(255, 255, 255, 0)'],
+      };
+
+  const iconColorClass = mobile
+    ? isDark
+      ? 'text-primary'
+      : 'text-[#1a1a1a]'
+    : 'nav-text';
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onClick}
+      className={className}
+      style={style}
+      title="Start Here"
+      aria-label="Start Here"
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      animate={glowAnimation}
+      transition={{
+        duration: 2.8,
+        ease: 'easeInOut',
+        repeat: Infinity,
+        repeatDelay: 4.8,
+      }}
+    >
+      <span className="flex items-center gap-2">
+        <div className="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+          <FileText className={`w-3 h-3 ${iconColorClass}`} aria-hidden />
+        </div>
+        <span className={mobile ? 'text-[13px]' : 'hidden md:block nav-text'}>{mobile ? 'Start' : 'Start Here'}</span>
+      </span>
+    </motion.button>
+  );
 };
 
 // Calendar Picker Component
@@ -343,6 +456,7 @@ const InvoiceDesignerContent = () => {
   const [showPreview, setShowPreview] = useState(true);
   const [viewMode, setViewMode] = useState('desktop'); // desktop or mobile
   const [mobileTab, setMobileTab] = useState('edit'); // edit or preview for mobile
+  const [mobileTabSlideDirection, setMobileTabSlideDirection] = useState(1);
   const [nextItemMode, setNextItemMode] = useState('hourly'); // controls mode for the next item to be added
   const [activeItemId, setActiveItemId] = useState(null); // tracks which item is active
   const [generatingPDF, setGeneratingPDF] = useState(false);
@@ -352,7 +466,10 @@ const InvoiceDesignerContent = () => {
   const [showDisplayOptionsDropdown, setShowDisplayOptionsDropdown] = useState(false);
   const [validationErrors, setValidationErrors] = useState({});
   const [validationToastCollapsed, setValidationToastCollapsed] = useState(false);
+  const [isTutorialActive, setIsTutorialActive] = useState(false);
+  const [tutorialStepIndex, setTutorialStepIndex] = useState(0);
   const prevValidationErrorCountRef = useRef(0);
+  const hasPlayedMobileEditIntroRef = useRef(false);
 
   useEffect(() => {
     const count = Object.values(validationErrors).filter((e) => e && String(e).trim() !== '').length;
@@ -361,6 +478,12 @@ const InvoiceDesignerContent = () => {
     }
     prevValidationErrorCountRef.current = count;
   }, [validationErrors]);
+
+  useEffect(() => {
+    if (viewMode === 'mobile' && mobileTab === 'edit' && !hasPlayedMobileEditIntroRef.current) {
+      hasPlayedMobileEditIntroRef.current = true;
+    }
+  }, [viewMode, mobileTab]);
   const [showCustomOptions, setShowCustomOptions] = useState(false);
   // Left-column panels: start collapsed so the page loads compact; user expands as needed
   const [showBusinessInfo, setShowBusinessInfo] = useState(false);
@@ -369,6 +492,68 @@ const InvoiceDesignerContent = () => {
   const [showPaymentDetails, setShowPaymentDetails] = useState(false);
   const [showLineItems, setShowLineItems] = useState(false);
   const [selectedJobCategory, setSelectedJobCategory] = useState('Website Development');
+  const currentTutorialStep = START_HERE_TUTORIAL_STEPS[tutorialStepIndex] || START_HERE_TUTORIAL_STEPS[0];
+
+  const setActiveTutorialSection = (sectionId) => {
+    setShowBusinessInfo(sectionId === 'business');
+    setShowClientInfo(sectionId === 'client');
+    setShowInvoiceDetails(sectionId === 'invoiceDetails');
+    setShowPaymentDetails(sectionId === 'paymentDetails');
+    setShowLineItems(sectionId === 'lineItems');
+  };
+
+  const startTutorial = () => {
+    setTutorialStepIndex(0);
+    setIsTutorialActive(true);
+    setValidationErrors({});
+    setPaymentValidationErrors({
+      iban: '',
+      bic: '',
+      sortCode: ''
+    });
+    setActiveTutorialSection('business');
+    if (viewMode === 'mobile') {
+      setMobileTab('edit');
+    }
+  };
+
+  const cancelTutorial = () => {
+    setIsTutorialActive(false);
+    setTutorialStepIndex(0);
+  };
+
+  const goToTutorialStep = (nextIndex) => {
+    const safeIndex = Math.min(Math.max(nextIndex, 0), START_HERE_TUTORIAL_STEPS.length - 1);
+    const nextStep = START_HERE_TUTORIAL_STEPS[safeIndex];
+    setTutorialStepIndex(safeIndex);
+    setIsTutorialActive(true);
+    setValidationErrors((prev) => ({ ...prev }));
+    setActiveTutorialSection(nextStep.id);
+    if (viewMode === 'mobile') {
+      setMobileTab('edit');
+    }
+  };
+
+  useEffect(() => {
+    if (!isTutorialActive) {
+      return;
+    }
+
+    if (viewMode === 'mobile' && mobileTab !== 'edit') {
+      setMobileTab('edit');
+    }
+
+    setActiveTutorialSection(currentTutorialStep.id);
+
+    const raf = requestAnimationFrame(() => {
+      const section = document.querySelector(`[data-tutorial-section="${currentTutorialStep.id}"]`);
+      if (section && typeof section.scrollIntoView === 'function') {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [isTutorialActive, currentTutorialStep.id, mobileTab, viewMode]);
   
   // Payment validation errors
   const [paymentValidationErrors, setPaymentValidationErrors] = useState({
@@ -828,37 +1013,29 @@ const InvoiceDesignerContent = () => {
     });
   };
 
-
-  // Download PDF functionality
-  const handleDownloadPDF = async () => {
-    // Clear previous validation errors and messages
-    setValidationErrors({});
-    
-    // Comprehensive validation for all required fields
+  const collectInvoiceValidationErrors = () => {
     const errors = {};
-    
-    // 1. Business name and address validation (Form Data)
+
     if (!formData.businessName || !formData.businessName.trim()) {
       errors.businessName = 'Business name is required';
     }
-    
+
     if (!formData.businessAddress || !formData.businessAddress.trim()) {
       errors.businessAddress = 'Business address is required';
     }
-    
+
     if (!formData.businessCity || !formData.businessCity.trim()) {
       errors.businessCity = 'Business city is required';
     }
-    
+
     if (!formData.businessState || !formData.businessState.trim()) {
       errors.businessState = 'Business state is required';
     }
-    
+
     if (!formData.businessZipCode || !formData.businessZipCode.trim()) {
       errors.businessZipCode = 'Business postal code is required';
     }
-    
-    // Website URL validation (optional but must be valid if provided)
+
     if (formData.businessWebsite && formData.businessWebsite.trim()) {
       const website = formData.businessWebsite.trim();
       const urlPattern = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/i;
@@ -866,12 +1043,11 @@ const InvoiceDesignerContent = () => {
         errors.businessWebsite = 'Please enter a valid website URL (e.g., https://www.example.com)';
       }
     }
-    
-    // 2. Customer name and address validation
+
     if (!formData.customerName || !formData.customerName.trim()) {
       errors.customerName = 'Customer name is required';
     }
-    
+
     if (!formData.businessEmail || !formData.businessEmail.trim()) {
       errors.businessEmail = 'Business email is required';
     } else if (!isMinimalInvoiceEmailValid(formData.businessEmail)) {
@@ -883,74 +1059,201 @@ const InvoiceDesignerContent = () => {
     } else if (!isMinimalInvoiceEmailValid(formData.customerEmail)) {
       errors.customerEmail = 'Email Invalid';
     }
-    
+
     if (!formData.customerAddress || !formData.customerAddress.trim()) {
       errors.customerAddress = 'Customer address is required';
     }
-    
+
     if (!formData.customerCity || !formData.customerCity.trim()) {
       errors.customerCity = 'Customer city is required';
     }
-    
+
     if (!formData.customerState || !formData.customerState.trim()) {
       errors.customerState = 'Customer state is required';
     }
-    
+
     if (!formData.customerZipCode || !formData.customerZipCode.trim()) {
       errors.customerZipCode = 'Customer postal code is required';
     }
-    
-    // 3. Invoice date validation (auto-populated but should be present)
+
     if (!formData.dueDate || !formData.dueDate.trim()) {
       errors.dueDate = 'Due date is required';
     }
-    
-    // 4. Line items validation
+
     if (formData.lineItems.length === 0) {
       errors.lineItems = 'At least one line item is required';
     } else {
-    // Check for empty item descriptions
       const emptyItems = formData.lineItems.filter(item => !item.description || !item.description.trim());
-    if (emptyItems.length > 0) {
-      errors.lineItems = 'All line items must have descriptions';
+      if (emptyItems.length > 0) {
+        errors.lineItems = 'All line items must have descriptions';
+      }
+
+      const zeroQuantityItems = formData.lineItems.filter(item => item.quantity <= 0);
+      if (zeroQuantityItems.length > 0) {
+        errors.lineItems = 'All items must have valid quantities greater than zero';
+      }
+
+      const zeroRateItems = formData.lineItems.filter(item => item.rate <= 0);
+      if (zeroRateItems.length > 0) {
+        errors.lineItems = 'All items must have valid unit prices greater than zero';
+      }
+
+      const invalidAmountItems = formData.lineItems.filter(item =>
+        item.amount !== (item.quantity * item.rate)
+      );
+      if (invalidAmountItems.length > 0) {
+        errors.lineItems = 'Line item totals are not calculated correctly';
+      }
+
+      const calculatedSubtotal = formData.lineItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
+      if (calculatedSubtotal <= 0) {
+        errors.subtotal = 'Subtotal must be greater than zero';
+      }
     }
-    
-    // 5. Quantity and unit price validation
-    const zeroQuantityItems = formData.lineItems.filter(item => item.quantity <= 0);
-    if (zeroQuantityItems.length > 0) {
-      errors.lineItems = 'All items must have valid quantities greater than zero';
-    }
-    
-    const zeroRateItems = formData.lineItems.filter(item => item.rate <= 0);
-    if (zeroRateItems.length > 0) {
-      errors.lineItems = 'All items must have valid unit prices greater than zero';
-    }
-    
-    // 6. Line item totals validation (calculated automatically)
-    const invalidAmountItems = formData.lineItems.filter(item => 
-      item.amount !== (item.quantity * item.rate)
+
+    return Object.fromEntries(
+      Object.entries(errors).filter(([, error]) => error && error.trim() !== '')
     );
-    if (invalidAmountItems.length > 0) {
-      errors.lineItems = 'Line item totals are not calculated correctly';
+  };
+
+  const clearTutorialStepErrors = (stepId) => {
+    if (stepId === 'paymentDetails') {
+      setPaymentValidationErrors({
+        iban: '',
+        bic: '',
+        sortCode: ''
+      });
+      return;
     }
-    
-    // 7. Subtotal validation (calculated automatically)
-    const calculatedSubtotal = formData.lineItems.reduce((sum, item) => sum + (item.quantity * item.rate), 0);
-    if (calculatedSubtotal <= 0) {
-      errors.subtotal = 'Subtotal must be greater than zero';
-    }
-    }
-    
-    // Filter out empty errors before setting
-    const filteredErrors = Object.fromEntries(
-      Object.entries(errors).filter(([field, error]) => error && error.trim() !== '')
+
+    const keysToClear = TUTORIAL_SECTION_ERROR_KEYS[stepId] || [];
+    setValidationErrors(prev =>
+      Object.fromEntries(
+        Object.entries(prev).filter(([field]) => !keysToClear.includes(field))
+      )
     );
+  };
+
+  const validatePaymentTutorialStep = () => {
+    const nextErrors = {
+      iban: formData.iban && formData.iban.trim() ? validateIBAN(formData.iban).error : '',
+      bic: formData.bic && formData.bic.trim() ? validateBIC(formData.bic).error : '',
+      sortCode: formData.sortCode && formData.sortCode.trim() ? validateSortCode(formData.sortCode).error : ''
+    };
+
+    setPaymentValidationErrors(nextErrors);
+    return Object.values(nextErrors).every((error) => !error);
+  };
+
+  const validateTutorialStep = (stepId) => {
+    if (stepId === 'paymentDetails') {
+      return validatePaymentTutorialStep();
+    }
+
+    const allErrors = collectInvoiceValidationErrors();
+    const keysForSection = TUTORIAL_SECTION_ERROR_KEYS[stepId] || [];
+    const sectionErrors = Object.fromEntries(
+      Object.entries(allErrors).filter(([field]) => keysForSection.includes(field))
+    );
+
+    setValidationErrors(sectionErrors);
+    return Object.keys(sectionErrors).length === 0;
+  };
+
+  const handleTutorialNext = () => {
+    if (!isTutorialActive) {
+      return;
+    }
+
+    if (!validateTutorialStep(currentTutorialStep.id)) {
+      return;
+    }
+
+    if (tutorialStepIndex === START_HERE_TUTORIAL_STEPS.length - 1) {
+      cancelTutorial();
+      return;
+    }
+
+    goToTutorialStep(tutorialStepIndex + 1);
+  };
+
+  const handleTutorialSkip = () => {
+    if (!isTutorialActive) {
+      return;
+    }
+
+    clearTutorialStepErrors(currentTutorialStep.id);
+
+    if (tutorialStepIndex === START_HERE_TUTORIAL_STEPS.length - 1) {
+      cancelTutorial();
+      return;
+    }
+
+    goToTutorialStep(tutorialStepIndex + 1);
+  };
+
+  const renderTutorialGuide = (sectionId) => {
+    if (!isTutorialActive || currentTutorialStep.id !== sectionId) {
+      return null;
+    }
+
+    return (
+      <StartHereGuide
+        step={currentTutorialStep}
+        currentStepIndex={tutorialStepIndex}
+        totalSteps={START_HERE_TUTORIAL_STEPS.length}
+        onNext={handleTutorialNext}
+        onSkip={handleTutorialSkip}
+        onCancel={cancelTutorial}
+        isLastStep={tutorialStepIndex === START_HERE_TUTORIAL_STEPS.length - 1}
+        isDark={isDark}
+      />
+    );
+  };
+
+  const getTutorialSectionClassName = (baseClassName, sectionId) =>
+    `${baseClassName}${isTutorialActive && currentTutorialStep.id === sectionId ? ' border-primary/40 shadow-lg shadow-primary/10' : ''}`;
+
+  const handleSectionToggle = (sectionId) => {
+    if (isTutorialActive) {
+      return;
+    }
+
+    switch (sectionId) {
+      case 'business':
+        setShowBusinessInfo(!showBusinessInfo);
+        break;
+      case 'client':
+        setShowClientInfo(!showClientInfo);
+        break;
+      case 'invoiceDetails':
+        setShowInvoiceDetails(!showInvoiceDetails);
+        break;
+      case 'paymentDetails':
+        setShowPaymentDetails(!showPaymentDetails);
+        break;
+      case 'lineItems':
+        setShowLineItems(!showLineItems);
+        break;
+      default:
+        break;
+    }
+  };
+
+
+  // Download PDF functionality
+  const handleDownloadPDF = async () => {
+    // Clear previous validation errors and messages
+    setValidationErrors({});
+    const filteredErrors = collectInvoiceValidationErrors();
     
     // Set validation errors
     setValidationErrors(filteredErrors);
     
     // If there are validation errors, show them and don't proceed
     if (Object.keys(filteredErrors).length > 0) {
+      // Always expand toast when download is blocked by validation
+      setValidationToastCollapsed(false);
       console.log('❌ Validation errors found:', filteredErrors);
       return;
     }
@@ -1701,7 +2004,8 @@ const InvoiceDesignerContent = () => {
                   </div>
                 </div>
                 {/* Smaller screens: same control style as ThemeToggle (see ThemeToggle.js) */}
-                <div className="flex items-center gap-1.5 shrink-0 md:hidden">
+                <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 md:hidden">
+                  <StartHereButton isDark={isDark} mobile onClick={startTutorial} />
                   <a
                     href={STRIPE_DONATE_URL}
                     target="_blank"
@@ -1740,107 +2044,10 @@ const InvoiceDesignerContent = () => {
                       <Moon className="w-4 h-4 text-slate-600 group-hover:text-slate-500 transition-colors" />
                     )}
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadPDF}
-                    disabled={generatingPDF}
-                    title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
-                    aria-label={generatingPDF ? 'Generating PDF' : 'Download PDF'}
-                    className={`group flex items-center justify-center gap-2 rounded-[20px] border px-4 py-2 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-0 disabled:opacity-60 disabled:cursor-not-allowed ${
-                      mobileDownloadReady
-                        ? (isDark ? 'border-primary/50 text-primary' : 'border-primary/50')
-                        : isDark
-                          ? 'border-gray-600/30 text-gray-400 invalid'
-                          : 'border-gray-300 text-gray-500 invalid'
-                    }`}
-                    onMouseEnter={(e) => {
-                      if (!generatingPDF) {
-                        if (mobileDownloadReady) {
-                          if (isDark) {
-                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
-                            e.currentTarget.style.background = 'rgba(167, 238, 67, 0.2)';
-                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
-                          } else {
-                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.7)';
-                            e.currentTarget.style.background = '#edff00';
-                            e.currentTarget.style.color = '#1a1a1a';
-                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 2px 4px rgba(0, 0, 0, 0.15)';
-                          }
-                        } else if (isDark) {
-                          e.currentTarget.style.borderColor = '#4b5563';
-                          e.currentTarget.style.background = '#374151';
-                          e.currentTarget.style.boxShadow = 'none';
-                          e.currentTarget.style.opacity = '0.8';
-                        } else {
-                          e.currentTarget.style.borderColor = '#d1d5db';
-                          e.currentTarget.style.background = '#f3f4f6';
-                          e.currentTarget.style.boxShadow = 'none';
-                        }
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!generatingPDF) {
-                        if (mobileDownloadReady) {
-                          if (isDark) {
-                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
-                            e.currentTarget.style.background = 'rgba(167, 238, 67, 0.12)';
-                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
-                          } else {
-                            e.currentTarget.style.borderColor = 'rgba(237, 255, 0, 0.5)';
-                            e.currentTarget.style.background = '#ffffff';
-                            e.currentTarget.style.color = '#1a1a1a';
-                            e.currentTarget.style.boxShadow = 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)';
-                          }
-                        } else if (isDark) {
-                          e.currentTarget.style.borderColor = '#374151';
-                          e.currentTarget.style.background = '#1f2937';
-                          e.currentTarget.style.boxShadow = 'none';
-                          e.currentTarget.style.opacity = '0.7';
-                        } else {
-                          e.currentTarget.style.borderColor = '#d1d5db';
-                          e.currentTarget.style.background = '#f3f4f6';
-                          e.currentTarget.style.boxShadow = 'none';
-                        }
-                      }
-                    }}
-                    style={{
-                      background: mobileDownloadReady
-                        ? (isDark ? 'rgba(167, 238, 67, 0.12)' : '#ffffff')
-                        : (isDark ? '#1f2937' : '#f3f4f6'),
-                      color: mobileDownloadReady
-                        ? (isDark ? '#edff00' : '#1a1a1a')
-                        : (isDark ? '#9ca3af' : '#6b7280'),
-                      backdropFilter: isDark ? (mobileDownloadReady ? 'blur(20px)' : 'blur(10px)') : 'none',
-                      WebkitBackdropFilter: isDark ? (mobileDownloadReady ? 'blur(20px)' : 'blur(10px)') : 'none',
-                      boxShadow: mobileDownloadReady
-                        ? (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' : '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)')
-                        : (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)' : 'none'),
-                      height: '36px',
-                      width: '176px',
-                      flexShrink: 0,
-                      outline: 'none',
-                    }}
-                  >
-                    {generatingPDF ? (
-                      <Loader2
-                        className={`w-4 h-4 animate-spin transition-colors ${mobileDownloadReady ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
-                        aria-hidden
-                      />
-                    ) : (
-                      mobileDownloadReady ? (
-                        <Download
-                          className={`w-4 h-4 transition-colors ${mobileDownloadReady ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
-                          aria-hidden
-                        />
-                      ) : (
-                        <X className={`w-4 h-4 transition-colors ${isDark ? 'text-gray-400' : 'text-gray-500'}`} aria-hidden />
-                      )
-                    )}
-                    <span>{generatingPDF ? 'Generating...' : 'Download PDF'}</span>
-                  </button>
                 </div>
               </div>
               <div className="hidden md:flex flex-wrap items-center gap-2 md:shrink-0">
+                <StartHereButton isDark={isDark} onClick={startTutorial} />
                 <a
                   href={STRIPE_DONATE_URL}
                   target="_blank"
@@ -1933,7 +2140,7 @@ const InvoiceDesignerContent = () => {
                       </div>
 
                       {/* Hide/Show Preview Button */}
-                      <div className="relative">
+                      <div className="relative hidden lg:block">
                         <button
                           onClick={() => setShowPreview(!showPreview)}
                           className="group flex items-center space-x-2 px-3 py-2 rounded-[20px] text-sm font-medium transition-all duration-200 border border-transparent nav-text hover:border-white/30 focus:outline-none"
@@ -1965,34 +2172,8 @@ const InvoiceDesignerContent = () => {
           </div>
         </div>
 
-        {/* Mobile Tab Navigation */}
-        {viewMode === 'mobile' && (
-          <div className="bg-card border border-border rounded-lg mb-6 flex">
-            <button
-              onClick={() => setMobileTab('edit')}
-              className={`flex-1 px-4 py-3 text-sm font-medium border-b-2 ${
-                mobileTab === 'edit'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Edit Invoice
-            </button>
-            <button
-              onClick={() => setMobileTab('preview')}
-              className={`flex-1 px-4 py-3 text-sm font-medium border-b-2 ${
-                mobileTab === 'preview'
-                  ? 'border-primary text-primary'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Preview
-            </button>
-          </div>
-        )}
-
         {/* Main Content Area */}
-        <div className="flex-1 flex overflow-visible mt-0">
+        <div className={`flex-1 flex overflow-visible mt-0 ${viewMode === 'mobile' ? 'pb-28 md:pb-32' : ''}`}>
           {viewMode === 'desktop' ? (
             /* Desktop Split Screen Layout */
             <>
@@ -2004,14 +2185,15 @@ const InvoiceDesignerContent = () => {
             
             {/* Business Information */}
             <motion.div 
-              className="bg-card border border-border rounded-xl"
+              className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'business')}
+              data-tutorial-section="business"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.05 }}
             >
               <div 
                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                onClick={() => setShowBusinessInfo(!showBusinessInfo)}
+                onClick={() => handleSectionToggle('business')}
               >
                 <div className="flex items-center space-x-3">
                   <Building2 className="w-5 h-5 text-primary" />
@@ -2034,6 +2216,7 @@ const InvoiceDesignerContent = () => {
                     className="overflow-hidden"
                   >
                     <div className="p-6 pt-0">
+                      {renderTutorialGuide('business')}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="md:col-span-2">
                           <label className="text-sm font-medium text-foreground mb-2 block">Business Logo</label>
@@ -2242,14 +2425,15 @@ const InvoiceDesignerContent = () => {
 
           {/* Client Information */}
             <motion.div 
-              className="bg-card border border-border rounded-xl"
+              className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'client')}
+              data-tutorial-section="client"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
             >
               <div 
                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                onClick={() => setShowClientInfo(!showClientInfo)}
+                onClick={() => handleSectionToggle('client')}
               >
                 <div className="flex items-center space-x-3">
                 <User className="w-5 h-5 text-primary" />
@@ -2272,6 +2456,7 @@ const InvoiceDesignerContent = () => {
                     className="overflow-hidden"
                   >
               <div className="p-6 pt-0">
+                {renderTutorialGuide('client')}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
@@ -2417,14 +2602,15 @@ const InvoiceDesignerContent = () => {
 
             {/* Invoice Details */}
             <motion.div 
-              className="bg-card border border-border rounded-xl"
+              className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'invoiceDetails')}
+              data-tutorial-section="invoiceDetails"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.2 }}
             >
               <div 
                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                onClick={() => setShowInvoiceDetails(!showInvoiceDetails)}
+                onClick={() => handleSectionToggle('invoiceDetails')}
               >
                 <div className="flex items-center space-x-3">
                 <FileText className="w-5 h-5 text-primary" />
@@ -2447,6 +2633,7 @@ const InvoiceDesignerContent = () => {
                     className="overflow-visible"
                   >
               <div className="p-6 pt-0">
+              {renderTutorialGuide('invoiceDetails')}
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -2511,14 +2698,15 @@ const InvoiceDesignerContent = () => {
 
             {/* Payment Details */}
             <motion.div 
-              className="bg-card border border-border rounded-xl"
+              className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'paymentDetails')}
+              data-tutorial-section="paymentDetails"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.25 }}
             >
               <div 
                 className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                onClick={() => setShowPaymentDetails(!showPaymentDetails)}
+                onClick={() => handleSectionToggle('paymentDetails')}
               >
                 <div className="flex items-center space-x-3">
                   <CreditCard className="w-5 h-5 text-primary" />
@@ -2541,6 +2729,7 @@ const InvoiceDesignerContent = () => {
                     className="overflow-hidden"
                   >
                     <div className="p-6 pt-0 space-y-4">
+                      {renderTutorialGuide('paymentDetails')}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                           <label className="text-sm font-medium text-foreground mb-2 block">IBAN</label>
@@ -2628,14 +2817,15 @@ const InvoiceDesignerContent = () => {
 
                          {/* Line Items */}
              <motion.div 
-               className="bg-card border border-border rounded-xl overflow-hidden"
+               className={getTutorialSectionClassName("bg-card border border-border rounded-xl overflow-hidden", 'lineItems')}
+               data-tutorial-section="lineItems"
                initial={{ opacity: 0, y: 20 }}
                animate={{ opacity: 1, y: 0 }}
                transition={{ duration: 0.3, delay: 0.3 }}
              >
                <div 
                  className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                 onClick={() => setShowLineItems(!showLineItems)}
+                 onClick={() => handleSectionToggle('lineItems')}
                >
                  <div className="flex items-center space-x-3">
                  <ShoppingCart className="w-5 h-5 text-primary" />
@@ -2658,6 +2848,7 @@ const InvoiceDesignerContent = () => {
                      className="overflow-hidden"
                    >
                <div className="p-6 pt-0">
+              {renderTutorialGuide('lineItems')}
 
                {/* Quick Add Templates */}
                <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
@@ -2971,20 +3162,29 @@ const InvoiceDesignerContent = () => {
           ) : (
             /* Mobile Tab Layout */
             <div className="w-full overflow-y-auto">
+              <AnimatePresence mode="wait" initial={false}>
               {mobileTab === 'edit' ? (
-                <div className="p-4">
+                <motion.div
+                  key="mobile-edit-panel"
+                  initial={{ x: -26 * mobileTabSlideDirection, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: 26 * mobileTabSlideDirection, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  className="p-4"
+                >
                   {/* Form Content */}
                   <div className="space-y-4">
                     {/* Business Information */}
                     <motion.div 
-                      className="bg-card border border-border rounded-xl"
-                      initial={{ opacity: 0, y: 20 }}
+                      className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'business')}
+                      data-tutorial-section="business"
+                      initial={!hasPlayedMobileEditIntroRef.current ? { opacity: 0, y: 20 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.05 }}
                     >
                       <div 
                         className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                        onClick={() => setShowBusinessInfo(!showBusinessInfo)}
+                        onClick={() => handleSectionToggle('business')}
                       >
                         <div className="flex items-center space-x-3">
                           <Building2 className="w-5 h-5 text-primary" />
@@ -3007,6 +3207,7 @@ const InvoiceDesignerContent = () => {
                             className="overflow-hidden"
                           >
                             <div className="p-6 pt-0">
+                              {renderTutorialGuide('business')}
                               <div className="grid grid-cols-1 gap-4">
                                 <div>
                                   <label className="text-sm font-medium text-foreground mb-2 block">Business Logo</label>
@@ -3114,9 +3315,14 @@ const InvoiceDesignerContent = () => {
                                     value={formData.businessAddress}
                                     onChange={(e) => updateBusinessField('businessAddress', e.target.value)}
                                     maxLength={45}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessAddress ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessAddress && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessAddress}</p>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3139,9 +3345,14 @@ const InvoiceDesignerContent = () => {
                                     placeholder="City"
                                     value={formData.businessCity}
                                     onChange={(e) => updateBusinessField('businessCity', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessCity ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessCity && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessCity}</p>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3151,9 +3362,14 @@ const InvoiceDesignerContent = () => {
                                     placeholder="State"
                                     value={formData.businessState}
                                     onChange={(e) => updateBusinessField('businessState', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessState ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessState && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessState}</p>
+                                  )}
                                 </div>
 
                                 <div>
@@ -3163,9 +3379,14 @@ const InvoiceDesignerContent = () => {
                                     placeholder="12345"
                                     value={formData.businessZipCode}
                                     onChange={(e) => updateBusinessField('businessZipCode', e.target.value)}
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                      validationErrors.businessZipCode ? 'border-red-500' : 'border-border'
+                                    }`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {validationErrors.businessZipCode && (
+                                    <p className="text-red-500 text-xs mt-1">{validationErrors.businessZipCode}</p>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3188,14 +3409,15 @@ const InvoiceDesignerContent = () => {
 
                     {/* Customer Selection */}
                     <motion.div 
-                      className="bg-card border border-border rounded-xl"
-                      initial={{ opacity: 0, y: 20 }}
+                      className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'client')}
+                      data-tutorial-section="client"
+                      initial={!hasPlayedMobileEditIntroRef.current ? { opacity: 0, y: 20 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.1 }}
                     >
                       <div 
                         className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                        onClick={() => setShowClientInfo(!showClientInfo)}
+                        onClick={() => handleSectionToggle('client')}
                       >
                         <div className="flex items-center space-x-3">
                         <User className="w-5 h-5 text-primary" />
@@ -3218,6 +3440,7 @@ const InvoiceDesignerContent = () => {
                             className="overflow-hidden"
                           >
                       <div className="p-6 pt-0">
+                        {renderTutorialGuide('client')}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                             <label className="text-sm font-medium text-foreground mb-2 block">Client Name *</label>
@@ -3227,9 +3450,14 @@ const InvoiceDesignerContent = () => {
                               value={formData.customerName}
                               onChange={(e) => updateCustomerField('customerName', e.target.value)}
                               maxLength={45}
-                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                validationErrors.customerName ? 'border-red-500' : 'border-border'
+                              }`}
                               style={{ backgroundColor: 'var(--input)' }}
                             />
+                            {validationErrors.customerName && (
+                              <p className="text-red-500 text-xs mt-1">{validationErrors.customerName}</p>
+                            )}
                     </div>
                           
                           <div>
@@ -3263,52 +3491,72 @@ const InvoiceDesignerContent = () => {
                   </div>
                           
                           <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Address</label>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Address *</label>
                             <input
                               type="text"
                               placeholder="123 Main Street"
                               value={formData.customerAddress}
                               onChange={(e) => updateCustomerField('customerAddress', e.target.value)}
                               maxLength={45}
-                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                validationErrors.customerAddress ? 'border-red-500' : 'border-border'
+                              }`}
                               style={{ backgroundColor: 'var(--input)' }}
                             />
+                            {validationErrors.customerAddress && (
+                              <p className="text-red-500 text-xs mt-1">{validationErrors.customerAddress}</p>
+                            )}
                 </div>
                           
                           <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">City</label>
+                            <label className="text-sm font-medium text-foreground mb-2 block">City *</label>
                             <input
                               type="text"
                               placeholder="City"
                               value={formData.customerCity}
                               onChange={(e) => updateCustomerField('customerCity', e.target.value)}
-                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                validationErrors.customerCity ? 'border-red-500' : 'border-border'
+                              }`}
                               style={{ backgroundColor: 'var(--input)' }}
                             />
+                            {validationErrors.customerCity && (
+                              <p className="text-red-500 text-xs mt-1">{validationErrors.customerCity}</p>
+                            )}
               </div>
 
                   <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">State</label>
+                            <label className="text-sm font-medium text-foreground mb-2 block">State *</label>
                             <input
                               type="text"
                               placeholder="State"
                               value={formData.customerState}
                               onChange={(e) => updateCustomerField('customerState', e.target.value)}
-                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                validationErrors.customerState ? 'border-red-500' : 'border-border'
+                              }`}
                               style={{ backgroundColor: 'var(--input)' }}
                             />
+                            {validationErrors.customerState && (
+                              <p className="text-red-500 text-xs mt-1">{validationErrors.customerState}</p>
+                            )}
                   </div>
                           
                           <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code</label>
+                            <label className="text-sm font-medium text-foreground mb-2 block">ZIP Code *</label>
                             <input
                               type="text"
                               placeholder="12345"
                               value={formData.customerZipCode}
                               onChange={(e) => updateCustomerField('customerZipCode', e.target.value)}
-                              className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                              className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${
+                                validationErrors.customerZipCode ? 'border-red-500' : 'border-border'
+                              }`}
                               style={{ backgroundColor: 'var(--input)' }}
                             />
+                            {validationErrors.customerZipCode && (
+                              <p className="text-red-500 text-xs mt-1">{validationErrors.customerZipCode}</p>
+                            )}
                     </div>
                           
                           <div>
@@ -3331,14 +3579,15 @@ const InvoiceDesignerContent = () => {
 
                     {/* Invoice Details */}
                     <motion.div 
-                      className="bg-card border border-border rounded-xl"
-                      initial={{ opacity: 0, y: 20 }}
+                      className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'invoiceDetails')}
+                      data-tutorial-section="invoiceDetails"
+                      initial={!hasPlayedMobileEditIntroRef.current ? { opacity: 0, y: 20 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.2 }}
                     >
                       <div 
                         className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                        onClick={() => setShowInvoiceDetails(!showInvoiceDetails)}
+                        onClick={() => handleSectionToggle('invoiceDetails')}
                       >
                         <div className="flex items-center space-x-3">
                         <FileText className="w-5 h-5 text-primary" />
@@ -3361,19 +3610,25 @@ const InvoiceDesignerContent = () => {
                             className="overflow-visible"
                           >
                       <div className="p-6 pt-0">
+                        {renderTutorialGuide('invoiceDetails')}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <label className="text-sm font-medium text-foreground mb-2 block">Due Date</label>
+                            <label className="text-sm font-medium text-foreground mb-2 block">Due Date *</label>
                             <div className="relative" data-date-picker>
                               <button
                                 type="button"
                                 onClick={() => setShowDatePicker(!showDatePicker)}
-                                className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between"
+                                className={`border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full text-left flex items-center justify-between ${
+                                  validationErrors.dueDate ? 'border-red-500' : 'border-border'
+                                }`}
                                 style={{ backgroundColor: 'var(--input)' }}
                               >
                                 <span>{formatDateForDisplay(formData.dueDate) || 'Select date'}</span>
                                 <Calendar className="w-4 h-4 text-muted-foreground" />
                               </button>
+                              {validationErrors.dueDate && (
+                                <p className="text-red-500 text-xs mt-1">{validationErrors.dueDate}</p>
+                              )}
                               
                               <AnimatePresence>
                                 {showDatePicker && (
@@ -3419,14 +3674,15 @@ const InvoiceDesignerContent = () => {
 
                     {/* Payment Details */}
                     <motion.div 
-                      className="bg-card border border-border rounded-xl"
-                      initial={{ opacity: 0, y: 20 }}
+                      className={getTutorialSectionClassName("bg-card border border-border rounded-xl", 'paymentDetails')}
+                      data-tutorial-section="paymentDetails"
+                      initial={!hasPlayedMobileEditIntroRef.current ? { opacity: 0, y: 20 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.25 }}
                     >
                       <div 
                         className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                        onClick={() => setShowPaymentDetails(!showPaymentDetails)}
+                        onClick={() => handleSectionToggle('paymentDetails')}
                       >
                         <div className="flex items-center space-x-3">
                           <CreditCard className="w-5 h-5 text-primary" />
@@ -3449,17 +3705,24 @@ const InvoiceDesignerContent = () => {
                             className="overflow-hidden"
                           >
                             <div className="p-4 pt-0 space-y-4">
+                              {renderTutorialGuide('paymentDetails')}
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                   <label className="text-sm font-medium text-foreground mb-2 block">IBAN</label>
                                   <input
                                     type="text"
                                     value={formData.iban}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, iban: e.target.value }))}
+                                    onChange={(e) => handlePaymentFieldChange('iban', e.target.value, formatIBAN)}
                                     placeholder="GB82 WEST 1234 5698 7654 32"
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${paymentValidationErrors.iban ? 'border-red-500 focus:border-red-500' : ''}`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {paymentValidationErrors.iban && (
+                                    <div className="text-xs text-red-500 mt-1 flex items-center">
+                                      <AlertCircle className="w-3 h-3 mr-1" />
+                                      {paymentValidationErrors.iban}
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3467,11 +3730,17 @@ const InvoiceDesignerContent = () => {
                                   <input
                                     type="text"
                                     value={formData.bic}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, bic: e.target.value }))}
+                                    onChange={(e) => handlePaymentFieldChange('bic', e.target.value.toUpperCase())}
                                     placeholder="DEUTDEFF"
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${paymentValidationErrors.bic ? 'border-red-500 focus:border-red-500' : ''}`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {paymentValidationErrors.bic && (
+                                    <div className="text-xs text-red-500 mt-1 flex items-center">
+                                      <AlertCircle className="w-3 h-3 mr-1" />
+                                      {paymentValidationErrors.bic}
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3479,11 +3748,17 @@ const InvoiceDesignerContent = () => {
                                   <input
                                     type="text"
                                     value={formData.sortCode}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, sortCode: e.target.value }))}
+                                    onChange={(e) => handlePaymentFieldChange('sortCode', e.target.value, formatSortCode)}
                                     placeholder="12-34-56"
-                                    className="border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full"
+                                    className={`border border-border rounded-full px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full ${paymentValidationErrors.sortCode ? 'border-red-500 focus:border-red-500' : ''}`}
                                     style={{ backgroundColor: 'var(--input)' }}
                                   />
+                                  {paymentValidationErrors.sortCode && (
+                                    <div className="text-xs text-red-500 mt-1 flex items-center">
+                                      <AlertCircle className="w-3 h-3 mr-1" />
+                                      {paymentValidationErrors.sortCode}
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 <div>
@@ -3518,14 +3793,15 @@ const InvoiceDesignerContent = () => {
 
                     {/* Line Items */}
                     <motion.div 
-                      className="bg-card border border-border rounded-xl overflow-hidden"
-                      initial={{ opacity: 0, y: 20 }}
+                      className={getTutorialSectionClassName("bg-card border border-border rounded-xl overflow-hidden", 'lineItems')}
+                      data-tutorial-section="lineItems"
+                      initial={!hasPlayedMobileEditIntroRef.current ? { opacity: 0, y: 20 } : false}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: 0.3 }}
                     >
                       <div 
                         className="flex items-center justify-between p-4 cursor-pointer group hover:bg-secondary/50 transition-colors duration-200"
-                        onClick={() => setShowLineItems(!showLineItems)}
+                        onClick={() => handleSectionToggle('lineItems')}
                       >
                         <div className="flex items-center space-x-3">
                         <ShoppingCart className="w-5 h-5 text-primary" />
@@ -3548,6 +3824,7 @@ const InvoiceDesignerContent = () => {
                             className="overflow-hidden"
                           >
                       <div className="p-6 pt-0">
+                        {renderTutorialGuide('lineItems')}
                         {/* Quick Add Templates */}
                         <div className="mb-4 p-3 bg-secondary rounded-lg border border-border">
                           <div className="flex items-center justify-between mb-3">
@@ -3660,20 +3937,19 @@ const InvoiceDesignerContent = () => {
                       />
               </div>
 
-                                {/* Mobile: Hours, Rate, VAT in a row */}
+                                {/* Mobile: Quantity, Rate, VAT in a row */}
                                 <div className="flex sm:contents gap-2 w-full">
-                                  {/* Hours */}
+                                  {/* Quantity */}
                                   <div className="flex-1 sm:col-span-2">
-                                    <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Hours</label>
+                                    <label className="block text-xs text-muted-foreground mb-1 sm:hidden">Qty</label>
                                     <input
                                       type="number"
                                       step="0.25"
                                       min="0"
-                                      placeholder="Hours"
+                                      placeholder="Qty"
                                       value={item.quantity}
                                       onChange={(e) => updateLineItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                                      disabled={item.mode !== 'hourly'}
-                                      className={`border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${item.mode !== 'hourly' ? 'opacity-40 cursor-not-allowed' : ''}`}
+                                      className="border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                       style={{ backgroundColor: 'var(--input)' }}
                                     />
                                   </div>
@@ -3685,7 +3961,7 @@ const InvoiceDesignerContent = () => {
                                       type="number"
                                       step="0.01"
                                       min="0"
-                                      placeholder={item.mode === 'hourly' ? 'Rate' : 'Price'}
+                                      placeholder="Rate"
                                       value={item.rate}
                                       onChange={(e) => updateLineItem(item.id, 'rate', parseFloat(e.target.value) || 0)}
                                       className="border border-border rounded-full px-3 sm:px-4 py-2 text-sm text-foreground focus:outline-none focus:border-primary w-full [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
@@ -3799,52 +4075,61 @@ const InvoiceDesignerContent = () => {
                       
                 </div>
                   </div>
-                </div>
+                </motion.div>
               ) : (
-                <InvoiceLivePreview
-                  invoice={convertToInvoiceFormat()}
-                  companySettings={{
-                    companyName: formData.businessName || 'Your Company',
-                      email: formData.businessEmail || '',
-                    phone: formData.businessPhone || '',
-                    website: formData.businessWebsite || '',
-                    taxId: formData.businessTaxId || '',
-                    address: {
-                      street: formData.businessAddress || '',
-                      city: formData.businessCity || '',
-                      state: formData.businessState || '',
-                      zipCode: formData.businessZipCode || '',
-                      country: formData.businessCountry || ''
-                    },
-                    logo: companySettings?.logo
-                  }}
-                  formattedAddress={getFormattedBusinessAddress()}
-                  customization={customStyles}
-                  uploadedLogo={uploadedLogo}
-                  template={selectedTemplate}
-                  availableTemplates={availableTemplates}
-                  templateConfig={templateConfig}
-                  onTemplateChange={navigateTemplate}
-                  customizationStyles={customStyles}
-                  updateCustomStyle={updateCustomStyle}
-                  showDisplayOptionsDropdown={showDisplayOptionsDropdown}
-                  setShowDisplayOptionsDropdown={setShowDisplayOptionsDropdown}
-                  isDark={isDark}
-                  // Currency props
-                  currency={formData.currency}
-                  onCurrencyChange={updateCurrency}
-                  showCurrencyDropdown={showCurrencyDropdown}
-                  setShowCurrencyDropdown={setShowCurrencyDropdown}
-                  getCurrencySymbol={getCurrencySymbol}
-                  // Download props
-                  onDownloadPDF={handleDownloadPDF}
-                  isGeneratingPDF={generatingPDF}
-                  // Form data for validation
-                  formData={formData}
-                  validationErrors={validationErrors}
-                  setValidationErrors={setValidationErrors}
-                />
+                <motion.div
+                  key="mobile-preview-panel"
+                  initial={{ x: -26 * mobileTabSlideDirection, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  exit={{ x: 26 * mobileTabSlideDirection, opacity: 0 }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                >
+                  <InvoiceLivePreview
+                    invoice={convertToInvoiceFormat()}
+                    companySettings={{
+                      companyName: formData.businessName || 'Your Company',
+                        email: formData.businessEmail || '',
+                      phone: formData.businessPhone || '',
+                      website: formData.businessWebsite || '',
+                      taxId: formData.businessTaxId || '',
+                      address: {
+                        street: formData.businessAddress || '',
+                        city: formData.businessCity || '',
+                        state: formData.businessState || '',
+                        zipCode: formData.businessZipCode || '',
+                        country: formData.businessCountry || ''
+                      },
+                      logo: companySettings?.logo
+                    }}
+                    formattedAddress={getFormattedBusinessAddress()}
+                    customization={customStyles}
+                    uploadedLogo={uploadedLogo}
+                    template={selectedTemplate}
+                    availableTemplates={availableTemplates}
+                    templateConfig={templateConfig}
+                    onTemplateChange={navigateTemplate}
+                    customizationStyles={customStyles}
+                    updateCustomStyle={updateCustomStyle}
+                    showDisplayOptionsDropdown={showDisplayOptionsDropdown}
+                    setShowDisplayOptionsDropdown={setShowDisplayOptionsDropdown}
+                    isDark={isDark}
+                    // Currency props
+                    currency={formData.currency}
+                    onCurrencyChange={updateCurrency}
+                    showCurrencyDropdown={showCurrencyDropdown}
+                    setShowCurrencyDropdown={setShowCurrencyDropdown}
+                    getCurrencySymbol={getCurrencySymbol}
+                    // Download props
+                    onDownloadPDF={handleDownloadPDF}
+                    isGeneratingPDF={generatingPDF}
+                    // Form data for validation
+                    formData={formData}
+                    validationErrors={validationErrors}
+                    setValidationErrors={setValidationErrors}
+                  />
+                </motion.div>
               )}
+              </AnimatePresence>
             </div>
           )}
         </div>
@@ -3867,7 +4152,17 @@ const InvoiceDesignerContent = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, x: 300 }}
               transition={{ layout: { duration: 0.28, ease: [0.25, 0.1, 0.25, 1] } }}
-              className="fixed bottom-6 right-6 z-[60] backdrop-blur-xl border border-white/10 rounded-lg max-w-sm shadow-lg"
+              className={`fixed z-[60] backdrop-blur-xl border border-white/10 shadow-lg ${
+                validationToastCollapsed ? 'rounded-full' : 'rounded-lg'
+              } ${
+                validationToastCollapsed
+                  ? viewMode === 'mobile'
+                    ? 'bottom-[5.75rem] right-2 sm:bottom-[6.25rem] sm:right-6 md:bottom-[6.75rem] md:right-8 w-11 h-11 sm:w-auto sm:h-auto'
+                    : 'bottom-2 right-2 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-auto sm:h-auto'
+                  : viewMode === 'mobile'
+                    ? 'bottom-[6.25rem] right-3 sm:bottom-[6.75rem] sm:right-6 md:bottom-[7.25rem] md:right-8 max-w-sm'
+                    : 'bottom-4 right-4 sm:bottom-6 sm:right-6 max-w-sm'
+              }`}
               style={{
                 background: 'rgba(225, 69, 38, 0.8)',
                 boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
@@ -3879,6 +4174,25 @@ const InvoiceDesignerContent = () => {
                   ([, error]) => error && error.trim() !== ''
                 );
                 const errorCount = errorEntries.length;
+                if (validationToastCollapsed) {
+                  return (
+                    <motion.button
+                      layout="position"
+                      type="button"
+                      onClick={() => setValidationToastCollapsed(false)}
+                      className="w-full h-full rounded-full flex items-center justify-center gap-1.5 sm:gap-2 sm:px-3 sm:py-2 hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                      aria-expanded={false}
+                      aria-label={`Expand validation list (${errorCount} ${errorCount === 1 ? 'issue' : 'issues'})`}
+                      transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
+                      animate={{ rotate: 0 }}
+                    >
+                      <AlertCircle className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 text-white" aria-hidden />
+                      <span className="hidden sm:inline text-sm font-medium leading-none text-white">Validation errors</span>
+                      <ChevronDown className="hidden sm:block w-4 h-4 text-white" aria-hidden />
+                    </motion.button>
+                  );
+                }
+
                 return (
                   <div className="px-3 py-2 sm:px-4 sm:py-3">
                     <div className="flex items-start gap-2">
@@ -3890,22 +4204,20 @@ const InvoiceDesignerContent = () => {
                         <div className="flex items-start justify-between gap-2">
                           <motion.h4
                             layout="position"
-                            className="font-medium text-sm leading-snug pr-1 text-white"
+                            className="font-medium leading-snug pr-1 text-white text-sm"
                             transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
                           >
-                            {validationToastCollapsed
-                              ? `${errorCount} validation ${errorCount === 1 ? 'issue' : 'issues'}`
-                              : 'Please fix the following errors:'}
+                            Please fix the following errors:
                           </motion.h4>
                           <motion.button
                             layout="position"
                             type="button"
                             onClick={() => setValidationToastCollapsed((c) => !c)}
-                            className="shrink-0 rounded-lg p-1.5 min-h-[36px] min-w-[36px] flex items-center justify-center hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-                            aria-expanded={!validationToastCollapsed}
-                            aria-label={validationToastCollapsed ? 'Expand validation list' : 'Collapse validation list'}
+                            className="shrink-0 rounded-lg flex items-center justify-center hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 p-1.5 min-h-[36px] min-w-[36px]"
+                            aria-expanded={true}
+                            aria-label="Collapse validation list"
                             transition={{ duration: 0.22, ease: [0.25, 0.1, 0.25, 1] }}
-                            animate={{ rotate: validationToastCollapsed ? 0 : 180 }}
+                            animate={{ rotate: 180 }}
                           >
                             <ChevronDown className="w-4 h-4 text-white" aria-hidden />
                           </motion.button>
@@ -3940,6 +4252,114 @@ const InvoiceDesignerContent = () => {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Bottom Mobile Navigation: Edit / Preview / PDF */}
+        {viewMode === 'mobile' && (
+          <div
+            className={`fixed left-3 right-3 bottom-3 sm:left-6 sm:right-6 sm:bottom-4 md:left-8 md:right-8 md:bottom-5 z-[55] rounded-[22px] border backdrop-blur-xl ${
+              isDark ? 'border-white/10' : 'border-[#d1d5db]'
+            }`}
+            style={{
+              background: 'var(--nav-background)',
+              boxShadow: 'var(--nav-shadow)',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }}
+          >
+            <div className="flex items-center gap-2 p-2">
+              <div className={`flex items-center gap-1 p-1 rounded-[18px] flex-1 min-w-0 ${isDark ? 'bg-black/20' : 'bg-[#f3f4f6]'}`}>
+                <button
+                  onClick={() => {
+                    setMobileTabSlideDirection(-1);
+                    setMobileTab('edit');
+                  }}
+                  className={`flex-1 px-3 py-2 rounded-[16px] text-sm font-medium transition-all duration-200 border ${
+                    mobileTab === 'edit'
+                      ? 'border-primary/50 text-primary'
+                      : isDark ? 'border-transparent nav-text hover:border-white/30' : 'border-transparent text-[#3f3f46] hover:border-[#cfd5df]'
+                  }`}
+                  style={{
+                    background: mobileTab === 'edit' ? 'rgba(167, 238, 67, 0.12)' : 'transparent',
+                    boxShadow: mobileTab === 'edit'
+                      ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.12)'
+                      : 'none',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  <span className="sm:hidden">Edit</span>
+                  <span className="hidden sm:inline">Edit Invoice</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setMobileTabSlideDirection(1);
+                    setMobileTab('preview');
+                  }}
+                  className={`flex-1 px-3 py-2 rounded-[16px] text-sm font-medium transition-all duration-200 border ${
+                    mobileTab === 'preview'
+                      ? 'border-primary/50 text-primary'
+                      : isDark ? 'border-transparent nav-text hover:border-white/30' : 'border-transparent text-[#3f3f46] hover:border-[#cfd5df]'
+                  }`}
+                  style={{
+                    background: mobileTab === 'preview' ? 'rgba(167, 238, 67, 0.12)' : 'transparent',
+                    boxShadow: mobileTab === 'preview'
+                      ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.12)'
+                      : 'none',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Preview
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleDownloadPDF}
+                disabled={generatingPDF}
+                title={generatingPDF ? 'Generating PDF...' : 'Download PDF'}
+                aria-label={generatingPDF ? 'Generating PDF' : 'Download PDF'}
+                className={`group flex items-center justify-center gap-1.5 rounded-[18px] border px-3 py-2 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-0 disabled:opacity-60 disabled:cursor-not-allowed ${
+                  mobileDownloadReady
+                    ? (isDark ? 'border-primary/50 text-primary' : 'border-primary/50')
+                    : isDark
+                      ? 'border-gray-600/30 text-gray-400 invalid'
+                      : 'border-gray-300 text-gray-500 invalid'
+                }`}
+                style={{
+                  background: mobileDownloadReady
+                    ? (isDark ? 'rgba(167, 238, 67, 0.12)' : '#ffffff')
+                    : (isDark ? '#1f2937' : '#f3f4f6'),
+                  color: mobileDownloadReady
+                    ? (isDark ? '#edff00' : '#1a1a1a')
+                    : (isDark ? '#9ca3af' : '#6b7280'),
+                  backdropFilter: isDark ? (mobileDownloadReady ? 'blur(20px)' : 'blur(10px)') : 'none',
+                  WebkitBackdropFilter: isDark ? (mobileDownloadReady ? 'blur(20px)' : 'blur(10px)') : 'none',
+                  boxShadow: mobileDownloadReady
+                    ? (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.1)' : '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)')
+                    : (isDark ? 'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.05)' : 'none'),
+                  height: '36px',
+                  flexShrink: 0,
+                  outline: 'none',
+                }}
+              >
+                {generatingPDF ? (
+                  <Loader2
+                    className={`w-4 h-4 animate-spin transition-colors ${mobileDownloadReady ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
+                    aria-hidden
+                  />
+                ) : (
+                  mobileDownloadReady ? (
+                    <Save
+                      className={`w-4 h-4 transition-colors ${mobileDownloadReady ? (isDark ? 'text-primary' : 'text-[#1a1a1a]') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}
+                      aria-hidden
+                    />
+                  ) : (
+                    <X className={`w-4 h-4 transition-colors ${isDark ? 'text-gray-400' : 'text-gray-500'}`} aria-hidden />
+                  )
+                )}
+                <span>{generatingPDF ? 'Saving...' : 'PDF'}</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </Layout>
   );
