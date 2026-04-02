@@ -40,6 +40,8 @@ Stop everything:
 docker compose -f docker-compose.dev.yml down
 ```
 
+**Full Docker dev reference and handoff steps for another machine:** [docs/DOCKER_DEV.md](docs/DOCKER_DEV.md).
+
 ### Key local URLs
 
 - App: `http://localhost:3000`
@@ -69,6 +71,7 @@ invo-mvp/
 ### Current docs
 
 - **Change log:** `CHANGELOG.md` (notable UI, client, and ops doc updates)
+- **Docker dev stack (build, ports, second PC):** `docs/DOCKER_DEV.md`
 - Backend overview: `php-backend/README.md`
 - Backend deployment/runtime: `php-backend/DEPLOYMENT.md`
 - PDF generation internals: `php-backend/PDF_GENERATION_SETUP.md`
