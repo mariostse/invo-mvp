@@ -15,20 +15,13 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./server/migrations:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d invo_db"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
-
-  # Mailpit (dev SMTP + web UI; matches MAIL_HOST=mailpit in server)
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: invo-mvp-mailpit-dev
-    restart: unless-stopped
-    ports:
-      - "8025:8025"
 
   # Backend Server (PHP/Laravel)
   server:
@@ -82,14 +75,11 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      mailpit:
-        condition: service_started
     command: >
       sh -c "
         echo 'Setting up Laravel application...' &&
         if [ ! -f .env ]; then cp env.example .env; fi &&
         php artisan key:generate --no-interaction &&
-        php artisan migrate --no-interaction --force &&
         echo 'Starting PHP development server...' &&
         php -S 0.0.0.0:80 -t public
       "
