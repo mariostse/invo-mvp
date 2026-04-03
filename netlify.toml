@@ -20,6 +20,11 @@
   to = "/sitemap.xml"
   status = 200
 
+[[redirects]]
+  from = "/BingSiteAuth.xml"
+  to = "/BingSiteAuth.xml"
+  status = 200
+
 # SPA catch-all must come after specific static routes
 [[redirects]]
   from = "/*"
@@ -91,3 +96,9 @@
   [headers.values]
     Cache-Control = "public, max-age=3600"
     Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/BingSiteAuth.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+    Content-Type = "application/xml; charset=utf-8"
