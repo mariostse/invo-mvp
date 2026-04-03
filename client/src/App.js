@@ -10,6 +10,7 @@ import { CompanyProvider } from './contexts/CompanyContext';
 import { InvoiceProvider } from './contexts/InvoiceContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { CurrencySyncProvider } from './components/CurrencySyncProvider';
+import SeoHead from './components/SeoHead';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -25,6 +26,33 @@ const queryClient = new QueryClient({
   },
 });
 
+function InvoiceDesignerRoute() {
+  return (
+    <>
+      <SeoHead
+        title="Free Invoice Generator & PDF Invoice Maker | Invo"
+        description="Create professional invoices online, customize invoice templates, add taxes and payment details, and download polished PDF invoices. Free for freelancers, agencies, and small businesses."
+        path="/"
+      />
+      <InvoiceDesigner />
+    </>
+  );
+}
+
+function AdminDashboardRoute() {
+  return (
+    <>
+      <SeoHead
+        title="Invo Admin Dashboard"
+        description="Internal analytics dashboard for Invo."
+        path="/admin"
+        robots="noindex,nofollow"
+      />
+      <AdminDashboard />
+    </>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -36,8 +64,8 @@ function App() {
                     <Router>
                   <div className="min-h-screen bg-background text-foreground">
                     <Routes>
-                      <Route path="/admin" element={<AdminDashboard />} />
-                      <Route path="/" element={<InvoiceDesigner />} />
+                      <Route path="/admin" element={<AdminDashboardRoute />} />
+                      <Route path="/" element={<InvoiceDesignerRoute />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </div>

@@ -65,12 +65,52 @@ const AppFooter: React.FC = () => {
 
   return (
     <footer className="w-full border-t border-border bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          {/* Left: copyright + contact */}
-          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 text-center sm:text-left">
-            <span>&copy; 2026 Invo</span>
-            <span className="hidden sm:inline">&middot;</span>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        {/* Top row: brand + tagline + navigation */}
+        <div className="flex flex-col gap-6 sm:gap-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <a
+                href="/"
+                className="text-base font-bold text-foreground hover:text-primary transition-colors"
+                aria-label="Invo — Free Invoice Generator"
+              >
+                Invo
+              </a>
+              <p className="text-sm text-muted-foreground">
+                Free online invoice generator &amp; PDF invoice maker
+              </p>
+            </div>
+
+            {/* Crawlable navigation links */}
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <a href="/" className="hover:text-foreground transition-colors">
+                Invoice Generator
+              </a>
+              <a href="/#how-to-create-invoice" className="hover:text-foreground transition-colors">
+                How It Works
+              </a>
+              <a href="/#invoice-generator-faqs" className="hover:text-foreground transition-colors">
+                FAQ
+              </a>
+              <button
+                onClick={() => setTermsOpen(true)}
+                className="hover:text-foreground transition-colors underline-offset-2 hover:underline"
+              >
+                Terms of Use
+              </button>
+              <button
+                onClick={() => setPrivacyOpen(true)}
+                className="hover:text-foreground transition-colors underline-offset-2 hover:underline"
+              >
+                Privacy Notice
+              </button>
+            </nav>
+          </div>
+
+          {/* Bottom row: copyright + contact */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-4 border-t border-border text-sm text-muted-foreground">
+            <span>&copy; {new Date().getFullYear()} Invo. Free invoice generator for freelancers, agencies, and small businesses.</span>
             <span>
               Contact:{' '}
               <a
@@ -81,26 +121,9 @@ const AppFooter: React.FC = () => {
               </a>
             </span>
           </div>
-
-          {/* Right: legal links */}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setTermsOpen(true)}
-              className="hover:text-foreground transition-colors underline-offset-2 hover:underline"
-            >
-              Terms of Use
-            </button>
-            <button
-              onClick={() => setPrivacyOpen(true)}
-              className="hover:text-foreground transition-colors underline-offset-2 hover:underline"
-            >
-              Privacy Notice
-            </button>
-          </div>
         </div>
       </div>
 
-      {/* Terms of Use Modal */}
       <Modal
         isOpen={termsOpen}
         onClose={() => setTermsOpen(false)}
@@ -111,7 +134,6 @@ const AppFooter: React.FC = () => {
         <TermsContent />
       </Modal>
 
-      {/* Privacy Notice Modal */}
       <Modal
         isOpen={privacyOpen}
         onClose={() => setPrivacyOpen(false)}

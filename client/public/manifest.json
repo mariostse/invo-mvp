@@ -1,6 +1,7 @@
 {
-  "short_name": "invo",
-  "name": "invo - Professional Invoice Generator",
+  "short_name": "Invo",
+  "name": "Invo — Free Invoice Generator & PDF Invoice Maker",
+  "description": "Create professional invoices online, customize templates, and download polished PDF invoices. Free for freelancers, agencies, and small businesses.",
   "icons": [
     {
       "src": "favicon-32x32.png",
@@ -13,8 +14,10 @@
       "type": "image/svg+xml"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "theme_color": "#96ff01",
-  "background_color": "#ffffff"
+  "background_color": "#0a0a0a",
+  "categories": ["business", "finance", "productivity"]
 }

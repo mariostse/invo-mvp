@@ -39,6 +39,7 @@ import { useInvoice } from '../contexts/InvoiceContext';
 import { useCompanySettings } from '../hooks/useCompanySettings';
 import { useCurrency } from '../contexts/CurrencyContext';
 import Layout from '../components/NewLayout';
+import SeoLandingContent from '../components/SeoLandingContent';
 import { formatDate } from '../common/utils/dateUtils';
 import { isMinimalInvoiceEmailValid } from '../common/utils/validation';
 import { InvoiceLivePreview } from '../components/invoice-creator-v2/InvoiceLivePreview';
@@ -1948,6 +1949,10 @@ const InvoiceDesignerContent = () => {
   return (
     <Layout>
       <div className="min-h-screen flex flex-col">
+        <h1 className="sr-only">
+          Free invoice generator and online invoice maker for freelancers, agencies,
+          consultants, and small businesses
+        </h1>
         {/* Page Header — stack brand + actions on narrow viewports */}
         <div className="mb-1 mt-2 px-2 sm:px-4 md:px-0">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
@@ -1974,7 +1979,7 @@ const InvoiceDesignerContent = () => {
                         </span>
                       </div>
                       <div className="min-w-0">
-                        <h1 className="text-lg font-bold text-foreground truncate">Create Invoice</h1>
+                        <p className="text-lg font-bold text-foreground truncate">Create Invoice</p>
                         <p className="text-xs text-muted-foreground truncate">{previewInvoiceTag}</p>
                       </div>
                     </div>
@@ -1998,7 +2003,7 @@ const InvoiceDesignerContent = () => {
                           invo
                         </span>
                       </div>
-                      <h1 className="text-2xl font-bold text-foreground shrink-0">Create Invoice</h1>
+                      <p className="text-2xl font-bold text-foreground shrink-0">Create Invoice</p>
                       <p className="text-sm text-muted-foreground ml-4 truncate min-w-0">{previewInvoiceTag}</p>
                     </div>
                   </div>
@@ -4360,6 +4365,8 @@ const InvoiceDesignerContent = () => {
             </div>
           </div>
         )}
+
+        <SeoLandingContent />
       </div>
     </Layout>
   );

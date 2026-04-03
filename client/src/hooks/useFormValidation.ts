@@ -85,7 +85,7 @@ export function useFormValidation<T extends Record<string, any>>(
   const isValid = useMemo(() => isFormValid(errors), [errors]);
 
   // Debounced validation for onChange
-  const [debounceTimers, setDebounceTimers] = useState<Record<string, NodeJS.Timeout>>({});
+  const [debounceTimers, setDebounceTimers] = useState<Record<string, ReturnType<typeof setTimeout>>>({});
 
   // Set field value and optionally validate
   const setFieldValue = useCallback((field: keyof T, value: any) => {

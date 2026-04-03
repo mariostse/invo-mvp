@@ -1,5 +1,7 @@
-<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Invoice SaaS Logo">
-  <rect width="200" height="60" fill="#ffffff"/>
-  <circle cx="30" cy="30" r="20" fill="#32CD32"/>
-  <text x="70" y="40" font-family="Inter, sans-serif" font-weight="700" font-size="24" fill="#1e293b">InvoiceSaaS</text>
+<svg width="200" height="60" viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Invo — Free Invoice Generator">
+  <rect width="200" height="60" rx="8" fill="#0a0a0a"/>
+  <circle cx="30" cy="30" r="16" fill="rgba(167, 238, 67, 0.25)" stroke="rgba(167, 238, 67, 0.5)" stroke-width="1"/>
+  <text x="30" y="35" font-family="Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" fill="#edff00">invo</text>
+  <text x="60" y="36" font-family="Arial, sans-serif" font-weight="700" font-size="22" fill="#ffffff">Invo</text>
+  <text x="60" y="50" font-family="Arial, sans-serif" font-weight="400" font-size="8" fill="#a1a1aa">Free Invoice Generator</text>
 </svg>

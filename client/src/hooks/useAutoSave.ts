@@ -7,7 +7,7 @@ interface UseAutoSaveOptions {
 }
 
 export const useAutoSave = ({ onSave, delay = 500, enabled = true }: UseAutoSaveOptions) => {
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSaveRef = useRef<Date>();
   const isSavingRef = useRef(false);
 
